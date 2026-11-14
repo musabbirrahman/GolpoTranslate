@@ -13,6 +13,32 @@ export interface StyleProfile {
   customNotes: string;
 }
 
+export type BanglaSecondPersonRegister = 'আপনি' | 'তুমি' | 'তুই';
+
+export type BanglaThirdPersonRegister = 'তিনি/তাঁর' | 'সে/তার';
+
+export type DirectedRegisterAuthorityLevel = 'A' | 'B' | 'C' | 'D' | 'E';
+
+export type AttributionSource = 'textual' | 'ledger' | 'continuity';
+
+export type DirectedPairingGrade =
+  | 'exact'
+  | 'corroborated'
+  | 'uncorroborated'
+  | 'contradicted';
+
+export interface DirectedAddressRule {
+  speaker: string;
+  addressee: string;
+  defaultRegister: BanglaSecondPersonRegister;
+  imperativeVerbTier: 'apni' | 'tumi' | 'tui';
+  lockedKinshipOrVocative?: string;
+  forbiddenVocativeSubstitutions?: string[];
+  allowedShiftCondition?: string;
+  authorityLevel?: DirectedRegisterAuthorityLevel;
+  provenance?: number[];
+}
+
 export interface StoryContextProfile {
   summary: string;
   narrativeTimeline: string;
@@ -24,6 +50,8 @@ export interface StoryContextProfile {
     banglaName: string;
     description: string;
   }>;
+  stage1ContractVersion?: string;
+  directedAddressRules?: DirectedAddressRule[];
 }
 
 export interface CharacterMemoryItem {
@@ -210,6 +238,9 @@ export interface VerificationIssue {
   detectedBanglaVariant?: string;
   paragraphContentFingerprint?: string;
   findingSignature?: string;
+  pairing?: DirectedPairingGrade;
+  authorityLevel?: DirectedRegisterAuthorityLevel;
+  provenance?: number[];
 }
 
 export interface VerificationReport {
@@ -263,6 +294,7 @@ export interface TranslationProject {
   storyContext: StoryContextProfile | null;
   characterMemory: CharacterMemoryItem[];
   terminologyMemory: TerminologyMemoryItem[];
+  directedAddressRules?: DirectedAddressRule[];
   styleControls: TranslationStyleControls;
   chapters: Chapter[];
 }

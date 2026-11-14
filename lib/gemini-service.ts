@@ -1,6 +1,9 @@
 import { GoogleGenAI, Type } from '@google/genai';
 import type {
+  BanglaSecondPersonRegister,
   CharacterMemoryItem,
+  DirectedAddressRule,
+  DirectedRegisterAuthorityLevel,
   EditorialChange,
   ParagraphPair,
   ParagraphRefinementAction,
@@ -17,20 +20,29 @@ import type {
 import { formatMemoryPromptBlock, formatStyleDirectiveBlock } from './chunker';
 import {
   CONTEXTUAL_VOCABULARY_GUARD_RULES,
+  STAGE1_DIRECTED_REGISTER_CONTRACT_VERSION,
   applyContextualVocabularyRepairs,
+  banglaRegisterToFamily,
+  buildChapterDialogueRegisterLedger,
   collectParagraphStage4QualityIssues,
+  convertDialogueOccurrenceRegisterSpans,
   detectSiblingCompoundCollisions,
+  directedPronounFindingToVerificationIssue,
   extractContextualSenseKey,
+  extractDialogueSecondPersonRegisterSignatures,
   extractEnglishSurfaceAndSense,
+  extractQuotedDialogueSpans,
   extractVerbatimProtectedSpans,
   filterGlossaryForChunk,
   findEnglishTermOccurrences,
+  formatDirectedPronounEditorialNote,
   formatGlossaryForPrompt,
   getVerificationIssueScorePenalty,
   hydrateProjectGlossary,
   isCraftFounderEnglishContext,
   lintChapterNumericalConsistency,
   lintChapterTerminology,
+  lintParagraphDirectedPronouns,
   lintParagraphNumericalConsistency,
   lintParagraphTerminology,
   mergeStage1WindowResults,
@@ -39,13 +51,16 @@ import {
   normalizeStage5IssueSeverity,
   normalizeStage5IssueType,
   normalizeTerminologyItem,
+  parseAndValidateAllowedShiftCondition,
   parseEnglishNumericalExpressions,
+  registerFamilyToBanglaRegister,
   repairCraftFounderBangla,
   repairHomophoneAndTypoCollisions,
   resolveUngroundedInlineOrDoublets,
   separateCanonicalAndExplanatoryBangla,
   splitTextIntoStage1Windows,
   validateStage3DiscoveredTerms,
+  type DirectedPronounDiagnostic,
   type Stage1WindowAnalysisPayload,
   type Stage1WindowExecutionOutcome,
   type Stage1WindowPlan,
@@ -230,6 +245,35 @@ const STAGE1_RESPONSE_SCHEMA = {
               description: { type: Type.STRING },
             },
             required: ['name', 'banglaName', 'description'],
+          },
+        },
+        directedAddressRules: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              speaker: { type: Type.STRING },
+              addressee: { type: Type.STRING },
+              defaultRegister: {
+                type: Type.STRING,
+                description: 'Exactly one of: আপনি, তুমি, তুই (no slash pairs).',
+              },
+              imperativeVerbTier: {
+                type: Type.STRING,
+                description: 'One of: apni, tumi, tui.',
+              },
+              lockedKinshipOrVocative: { type: Type.STRING },
+              forbiddenVocativeSubstitutions: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+              },
+              allowedShiftCondition: {
+                type: Type.STRING,
+                description:
+                  'Optional pipe-separated plain English literal trigger words/phrases (e.g. "boy" or "thief | get out"). Never use regex metacharacters.',
+              },
+            },
+            required: ['speaker', 'addressee', 'defaultRegister', 'imperativeVerbTier'],
           },
         },
       },
@@ -967,6 +1011,7 @@ Identify:
    - Distinguish (a) Third-person narrative pronouns ("সে / তার / তাকে + সাধারণ ক্রিয়া [বলল, তাকাল, দাঁড়াল]" for younger/peer characters or humble protagonists narrated in non-honorific third person vs honorific "তিনি / তাঁর / তাঁকে + সম্মানসূচক ক্রিয়া [বললেন, তাকালেন, দাঁড়ালেন]" for elders, parents, mentors, senior officials, or respected figures) and (b) Directed second-person speaker-to-addressee address conventions ("Speaker → Addressee: তুই / তুমি / আপনি" + corresponding verb conjugations) for every conversing pair, plus 3rd-person dialogue reference conventions for discussed relatives (e.g., "Father → Mother (3rd-person ref): তিনি / তাঁর / তাঁকে").
    - SINGLE-CHOICE NARRATIVE REGISTER RULE: Never hedge a character's 3rd-person narrative pronoun with parenthetical alternatives like "সে (তিনি)" or "সে (or তিনি to show status)". Commit to ONE canonical 3rd-person narrative pronoun and verb register per character for the entire story.
    - For each established relationship pair (e.g., Elder/Familiar → Younger adult, Grandparent ↔ Grandchild, Neighbour ↔ Neighbour, Friend ↔ Friend), record the exact reciprocal address pair in "pronouns" and "relationships" so dialogue never switches mid-chapter between তুই and তুমি or between তুমি and আপনি.
+   - PREFERENCE-ORDERED ALTERNATIVES: When a character's dialogue register lists slash-separated alternatives (e.g., "তুমি/তুই (Dialogue)"), always list the primary/default register FIRST and the secondary/conditional register SECOND; for each conversing pair, also populate storyContext.directedAddressRules with a single defaultRegister ("আপনি", "তুমি", or "তুই") and any literal allowedShiftCondition (using pipe-separated plain English words/phrases like "boy" or "thief | get out", never regex metacharacters).
    - UNCERTAINTY SAFEGUARD: Do NOT invent a character relationship or lock a pronoun preference when the source passage does not establish it. If a relationship or address register is not yet established by the text, explicitly mark it as "Uncertain / Not established in source" rather than guessing.
 3. Recurring terminology, places, fictional locations, titled character names, named chat groups/documents (such as "'Karim Family Chaos'"), special or clue objects (such as paired contrasting props like "gold-rimmed cup" and "blue-rimmed cup"), recurring clock-time clues (such as "twenty to seven" → "ছটা বেজে চল্লিশ মিনিট" [6:40, never "পৌনে সাতটা" which is 6:45]), specialist craft/trade/architectural terms, or deliberate literary recurring expressions/bracketed motifs/verbatim clue quotes (such as ledger annotations like "*(Fine.)*" and its later narrative callback "*(Not fine. Paid.)*", or repeated overheard clue sentences, using category: "expression") literally appearing in this passage, with recommended natural literary Bangla equivalents.
    - SPECIALIST TERMINOLOGY & HOMOPHONE SAFEGUARD: Pay close attention to domain-specific craft, printing, nautical, botanical, mechanical, and architectural terms that are prone to English homophone or phonetic false-friend traps in Bangla:
@@ -1132,8 +1177,11 @@ export async function analyzeStoryUnderstanding(params: {
         parsed.storyContext &&
         typeof parsed.storyContext === 'object' &&
         !Array.isArray(parsed.storyContext)
-          ? (parsed.storyContext as Partial<StoryContextProfile>)
-          : undefined;
+          ? ({
+              ...(parsed.storyContext as Partial<StoryContextProfile>),
+              stage1ContractVersion: STAGE1_DIRECTED_REGISTER_CONTRACT_VERSION,
+            } satisfies Partial<StoryContextProfile>)
+          : { stage1ContractVersion: STAGE1_DIRECTED_REGISTER_CONTRACT_VERSION };
 
       const windowPayload: Stage1WindowResultPayload = {
         storyContext: rawStoryContext,
@@ -1261,11 +1309,161 @@ export async function analyzeStoryUnderstanding(params: {
   });
 
   return {
-    storyContext: finalMerged.storyContext,
+    storyContext: {
+      ...finalMerged.storyContext,
+      stage1ContractVersion: STAGE1_DIRECTED_REGISTER_CONTRACT_VERSION,
+    },
     extractedCharacters: finalMerged.characterMemory,
     extractedTerminology: finalMerged.terminologyMemory,
     stage1Coverage: finalMerged.coverage,
   };
+}
+
+/**
+ * Plan §5.2 + Addendum 1 §C.2 + Addendum 3 §1:
+ * Deterministic Stage 1 character directed-register normalizer.
+ * - Never emits a rule for `"Uncertain / Not established in source"`.
+ * - Single explicit register in character profile -> `authorityLevel: 'A'`.
+ * - Slash-separated register pair (e.g. `তুমি/তুই`) -> first-listed wins (`তুমি`);
+ *   `authorityLevel: 'B'` ONLY when `storyContext?.stage1ContractVersion === 'directed-register-v1'`,
+ *   otherwise `authorityLevel: 'D'` (provisional preference on legacy/unstamped profile, never enforceable).
+ */
+export function normalizeCharacterDirectedRegisters(
+  characters: ReadonlyArray<CharacterMemoryItem>,
+  dyads: ReadonlyArray<{ speaker: string; addressee: string }>,
+  storyContext?:
+    | (StoryContextProfile & { stage1ContractVersion?: string })
+    | null,
+  options?: { diagnostics?: DirectedPronounDiagnostic[] }
+): DirectedAddressRule[] {
+  const rules: DirectedAddressRule[] = [];
+  if (!Array.isArray(characters) || !Array.isArray(dyads)) {
+    return rules;
+  }
+
+  const hasContractMarker =
+    storyContext?.stage1ContractVersion ===
+    STAGE1_DIRECTED_REGISTER_CONTRACT_VERSION;
+
+  const charByName = new Map<string, CharacterMemoryItem>();
+  for (const c of characters) {
+    const en = normalizeEnglishTerm(c?.englishName ?? '');
+    if (en) {
+      charByName.set(en.toLowerCase(), c);
+    }
+  }
+
+  const extractRegistersInOrder = (
+    text: string
+  ): Array<{ reg: BanglaSecondPersonRegister; idx: number }> => {
+    const out: Array<{ reg: BanglaSecondPersonRegister; idx: number }> = [];
+    const tokens: BanglaSecondPersonRegister[] = ['আপনি', 'তুমি', 'তুই'];
+    for (const reg of tokens) {
+      const idx = text.indexOf(reg);
+      if (idx !== -1) {
+        out.push({ reg, idx });
+      }
+    }
+    out.sort((a, b) => a.idx - b.idx);
+    return out;
+  };
+
+  for (const dyad of dyads) {
+    const speakerName = normalizeEnglishTerm(dyad?.speaker ?? '');
+    const addresseeName = normalizeEnglishTerm(dyad?.addressee ?? '');
+    if (!speakerName || !addresseeName) continue;
+
+    // 1. Check explicit directedAddressRules on storyContext first
+    const explicitRule = storyContext?.directedAddressRules?.find(
+      (r) =>
+        r.speaker.trim().toLowerCase() === speakerName.toLowerCase() &&
+        r.addressee.trim().toLowerCase() === addresseeName.toLowerCase()
+    );
+    if (explicitRule) {
+      let validatedShiftCondition: string | undefined;
+      if (explicitRule.allowedShiftCondition !== undefined) {
+        const parsedCond = parseAndValidateAllowedShiftCondition(
+          explicitRule.allowedShiftCondition
+        );
+        if (parsedCond.valid) {
+          validatedShiftCondition = parsedCond.literals.join(' | ');
+        } else {
+          options?.diagnostics?.push({
+            paragraphIndex: -1,
+            occurrenceIndex: -1,
+            reason: 'invalid_shift_condition',
+            detail: parsedCond.reason,
+          });
+        }
+      }
+      rules.push({
+        ...explicitRule,
+        speaker: speakerName,
+        addressee: addresseeName,
+        imperativeVerbTier: banglaRegisterToFamily(explicitRule.defaultRegister),
+        ...(validatedShiftCondition
+          ? { allowedShiftCondition: validatedShiftCondition }
+          : { allowedShiftCondition: undefined }),
+        authorityLevel: explicitRule.authorityLevel ?? 'A',
+      });
+      continue;
+    }
+
+    const speakerChar = charByName.get(speakerName.toLowerCase());
+    if (!speakerChar) continue;
+
+    const rawPronouns = (speakerChar.pronouns ?? '').trim();
+    if (
+      !rawPronouns ||
+      /uncertain|not\s+established/i.test(rawPronouns)
+    ) {
+      continue;
+    }
+
+    // Isolate dialogue portion if labeled `(Narrative)` / `(Dialogue)`
+    let dialogueSegment = rawPronouns;
+    const dialogueMatch = rawPronouns.match(
+      /,\s*([^,()]+?)\s*\(\s*dialogue\s*\)/i
+    );
+    if (dialogueMatch) {
+      dialogueSegment = dialogueMatch[1];
+    } else if (/\(\s*narrative\s*\)/i.test(rawPronouns)) {
+      dialogueSegment = rawPronouns.replace(
+        /^.*?\(\s*narrative\s*\)\s*[,;:]?\s*/i,
+        ''
+      );
+    }
+
+    const orderedRegs = extractRegistersInOrder(dialogueSegment);
+    if (orderedRegs.length === 0) {
+      continue;
+    }
+
+    const firstReg = orderedRegs[0].reg;
+    const isSlashOrMulti =
+      orderedRegs.length > 1 ||
+      /(?:আপনি|তুমি|তুই)\s*[/|]\s*(?:আপনি|তুমি|তুই)/u.test(dialogueSegment);
+
+    const authorityLevel: DirectedRegisterAuthorityLevel = isSlashOrMulti
+      ? hasContractMarker
+        ? 'B'
+        : 'D'
+      : 'A';
+
+    const addresseeChar = charByName.get(addresseeName.toLowerCase());
+    const lockedVoc = addresseeChar?.banglaName?.trim() || undefined;
+
+    rules.push({
+      speaker: speakerName,
+      addressee: addresseeName,
+      defaultRegister: firstReg,
+      imperativeVerbTier: banglaRegisterToFamily(firstReg),
+      ...(lockedVoc ? { lockedKinshipOrVocative: lockedVoc } : {}),
+      authorityLevel,
+    });
+  }
+
+  return rules;
 }
 
 export type RawStage2Response = Partial<Record<keyof StyleProfile, unknown>>;
@@ -1696,6 +1894,7 @@ function formatStoryContextPromptBlock(
 }
 
 export interface PriorTranslatedPair {
+  index?: number;
   englishText: string;
   banglaText: string;
 }
@@ -1799,14 +1998,18 @@ const COMMON_SENTENCE_START_SKIP_WORDS = new Set([
  *    and worldbuilding/story-fact continuity.
  */
 export function buildCrossChunkContinuityBlock(params: {
-  currentParagraphs: ReadonlyArray<string>;
+  currentParagraphs?: ReadonlyArray<string>;
+  currentChunkEnglishParagraphs?: ReadonlyArray<string>;
   previousContextParagraphs?: ReadonlyArray<string>;
   priorTranslatedPairs?: ReadonlyArray<PriorTranslatedPair>;
   storyContext?: StoryContextProfile | null;
   characters?: ReadonlyArray<CharacterMemoryItem>;
   terminology?: ReadonlyArray<TerminologyMemoryItem>;
+  directedAddressRules?: ReadonlyArray<DirectedAddressRule>;
 }): string {
-  const currentText = (params.currentParagraphs ?? []).join('\n');
+  const activeParagraphs =
+    params.currentParagraphs ?? params.currentChunkEnglishParagraphs ?? [];
+  const currentText = activeParagraphs.join('\n');
   const currentLower = currentText.toLowerCase();
 
   // Extract salient continuity features from current chunk
@@ -1936,11 +2139,110 @@ export function buildCrossChunkContinuityBlock(params: {
       ? `\nEARLIER STORY CONTINUITY ANCHORS (Established translations from earlier chunks of this chapter — DO NOT translate these again; match their character names/titles, 3rd-person narrative pronoun/verb registers, recurring objects, clock times, and repeated quotes consistently):\n${selectedAnchors.join('\n')}\n`
       : '';
 
+  // PPH-4.3 §5.6: Build 2nd-person DIALOGUE REGISTER section (tracks hasApni, hasTumi, hasTui + cumulative ledger locks)
+  const explicitRules: DirectedAddressRule[] = [
+    ...(params.directedAddressRules ?? []),
+    ...(params.storyContext?.directedAddressRules ?? []),
+  ];
+  const ledger = buildChapterDialogueRegisterLedger(priorPairs, explicitRules, {
+    characters: params.characters,
+  });
+
+  let hasApni = false;
+  let hasTumi = false;
+  let hasTui = false;
+  for (const pair of priorPairs) {
+    if (!pair?.banglaText?.trim()) continue;
+    const sig = extractDialogueSecondPersonRegisterSignatures(pair.banglaText);
+    if (sig.families.has('apni')) hasApni = true;
+    if (sig.families.has('tumi')) hasTumi = true;
+    if (sig.families.has('tui')) hasTui = true;
+  }
+
+  const activeLocks = ledger.locks.filter((lock) => {
+    if (!currentLower) return true;
+    const spLower = lock.speaker.toLowerCase();
+    const adLower = lock.addressee.toLowerCase();
+    return (
+      currentLower.includes(spLower) ||
+      currentLower.includes(adLower) ||
+      spLower
+        .split(/\s+/)
+        .some((p) => p.length >= 3 && currentLower.includes(p)) ||
+      adLower
+        .split(/\s+/)
+        .some((p) => p.length >= 3 && currentLower.includes(p))
+    );
+  });
+
+  const driftWarnings: string[] = [];
+  for (let pIdx = 0; pIdx < priorPairs.length; pIdx++) {
+    const pair = priorPairs[pIdx];
+    if (!pair?.englishText?.trim() || !pair?.banglaText?.trim()) continue;
+    const pairIdx = typeof pair.index === 'number' ? pair.index : pIdx;
+    const findings = lintParagraphDirectedPronouns(
+      {
+        index: pairIdx,
+        englishText: pair.englishText,
+        banglaText: pair.banglaText,
+      },
+      ledger.locks,
+      {
+        characters: params.characters,
+      }
+    );
+    for (const f of findings) {
+      if (f.code === 'register_violation') {
+        driftWarnings.push(
+          `[P${pairIdx + 1}] ${f.speaker} -> ${f.addressee}: expected ${f.expectedRegister}, observed ${f.foundRegister}`
+        );
+      }
+    }
+  }
+
+  let dialogueRegisterSection = '';
+  if (
+    activeLocks.length > 0 ||
+    hasApni ||
+    hasTumi ||
+    hasTui ||
+    driftWarnings.length > 0
+  ) {
+    const observedTiers = [
+      hasApni ? 'আপনি (apni)' : null,
+      hasTumi ? 'তুমি (tumi)' : null,
+      hasTui ? 'তুই (tui)' : null,
+    ]
+      .filter(Boolean)
+      .join(', ');
+    const lockLines = activeLocks.map(
+      (l) =>
+        `  * ${l.speaker} -> ${l.addressee}: ${l.defaultRegister} [imperative tier: ${l.imperativeVerbTier}, Authority Level ${l.authorityLevel ?? 'A'}]${
+          l.lockedKinshipOrVocative
+            ? ` (Kinship/Vocative: ${l.lockedKinshipOrVocative})`
+            : ''
+        }${
+          l.allowedShiftCondition
+            ? ` (Allowed shift trigger: ${l.allowedShiftCondition})`
+            : ''
+        }`
+    );
+    dialogueRegisterSection = `\n- DIALOGUE REGISTER (2ND-PERSON SPEAKER -> ADDRESSEE LOCKS):${
+      observedTiers
+        ? `\n  * Observed 2nd-person dialogue registers in chapter so far: ${observedTiers}`
+        : ''
+    }${lockLines.length > 0 ? `\n${lockLines.join('\n')}` : ''}${
+      driftWarnings.length > 0
+        ? `\n  * DRIFT ALERT (do not repeat earlier register drift): ${driftWarnings.join('; ')}`
+        : ''
+    }`;
+  }
+
   return `${anchorSection}CROSS-CHUNK NARRATIVE CONTINUITY & CONSISTENCY SAFEGUARDS:
 - CHARACTER 3RD-PERSON NARRATIVE REGISTER LOCK: Strictly obey each character's locked 3rd-person narrative register across all chunks:
   * If a character is honorific ("তিনি"), ALWAYS use nasalized "তিনি / তাঁর / তাঁকে / তাঁদের" and honorific verb endings ("বললেন, তাকালেন, উঠে দাঁড়ালেন, হাঁটলেন, রইলেন") in 3rd-person narration—NEVER drop the চন্দ্রবিন্দু ("তার / তাকে") or drift to non-honorific verbs ("বলল, তাকাল, দাঁড়াল, রইল").
   * If a character is non-honorific ("সে"), ALWAYS use "সে / তার / তাকে" and ordinary verb endings ("বলল, তাকাল, উঠে দাঁড়াল, হাঁটল, রইল") in 3rd-person narration—NEVER drift between "তিনি/বললেন" in one chunk and "সে/বলল" in another.
-  * When a speaker refers in dialogue to a respected parent, deceased mother, or elder in the 3rd person, keep one consistent honorific pronoun set ("তিনি / তাঁর / তাঁকে" + honorific verbs "কিনেছিলেন, বলতেন, বলেছিলেন") throughout the speech and across chunks—NEVER mix "উনি", "তিনি", and non-honorific "তাকে/তার" for the same person.
+  * When a speaker refers in dialogue to a respected parent, deceased mother, or elder in the 3rd person, keep one consistent honorific pronoun set ("তিনি / তাঁর / তাঁকে" + honorific verbs "কিনেছিলেন, বলতেন, বলেছিলেন") throughout the speech and across chunks—NEVER mix "উনি", "তিনি", and non-honorific "তাকে/তার" for the same person.${dialogueRegisterSection}
 - CHARACTER NAME SPELLING & TITLE CONSISTENCY: Keep every character's Bangla spelling and honorific prefix 100% identical across all chunks:
   * Never switch between "জনাব" and "মিস্টার" for the same character (e.g., if "Mr. Mahmud" is "জনাব মাহমুদ", use "জনাব মাহমুদ" in every chunk and never "মিস্টার মাহমুদ"; if "মিঃ ফারুক" is established, keep "মিঃ ফারুক" throughout).
   * Never alter the Bangla vowel/consonant spelling of a character name or titled group across chunks (e.g., always spell traditional names like "Kalipada" consistently as "কালীপদ" and its possessive "Kalipada's" as "কালীপদের", never "কালিপদা" or "কালীপদার"; always spell recurring group chat or document titles like "'Karim Family Chaos'" identically across every chunk).
@@ -2488,6 +2790,12 @@ export function sanitizeStage4EditedParagraph(params: {
   draftBanglaParagraph: string;
   editedBanglaParagraph: string;
   hydratedGlossary?: ReadonlyArray<TerminologyMemoryItem>;
+  characters?: ReadonlyArray<CharacterMemoryItem>;
+  directedAddressRules?: ReadonlyArray<DirectedAddressRule>;
+  stage4CrossWindowLocks?: ReadonlyArray<DirectedAddressRule>;
+  paragraphIndex?: number;
+  chapterParagraphs?: ReadonlyArray<ParagraphPair>;
+  diagnostics?: DirectedPronounDiagnostic[];
 }): string {
   const english = (params.englishParagraph ?? '').trim();
   const draft = (params.draftBanglaParagraph ?? '').trim();
@@ -2659,6 +2967,205 @@ export function sanitizeStage4EditedParagraph(params: {
     editedBanglaParagraph: edited,
   });
 
+  // 8. PPH-4.3: Directed Pronouns & Kinship (Rules 4.3-S1, 4.3-S2, and vocative proper-name restoration)
+  const enforceableRuleMap = new Map<string, DirectedAddressRule>();
+  const addEnforceable = (r: DirectedAddressRule) => {
+    const level = r.authorityLevel ?? 'A';
+    if (level !== 'A' && level !== 'B' && level !== 'C') return;
+    const key = `${r.speaker.trim().toLowerCase()}->${r.addressee.trim().toLowerCase()}`;
+    if (!enforceableRuleMap.has(key)) {
+      enforceableRuleMap.set(key, { ...r, authorityLevel: level });
+    }
+  };
+  for (const r of params.stage4CrossWindowLocks ?? []) {
+    addEnforceable(r);
+  }
+  for (const r of params.directedAddressRules ?? []) {
+    addEnforceable(r);
+  }
+
+  if (enforceableRuleMap.size > 0) {
+    const activeRules = Array.from(enforceableRuleMap.values());
+    const enSpans = extractQuotedDialogueSpans(english);
+    const draftSpans = extractQuotedDialogueSpans(draft);
+    const editSpans = extractQuotedDialogueSpans(edited);
+
+    if (enSpans.length > 0) {
+      if (
+        editSpans.length !== enSpans.length ||
+        draftSpans.length !== enSpans.length
+      ) {
+        // Addendum 2 §4.3: When quote counts differ, record flag-only diagnostic and preserve candidate improvements
+        const detail = `Quote counts differ (en=${enSpans.length}, draft=${draftSpans.length}, edited=${editSpans.length}); skipping register auto-repair.`;
+        params.diagnostics?.push({
+          paragraphIndex: params.paragraphIndex ?? 0,
+          occurrenceIndex: -1,
+          reason: 'register_alignment_uncertain',
+          detail,
+        });
+        (params as { editorialNotes?: string[] }).editorialNotes?.push(
+          `[PPH-4.3] register_alignment_uncertain: ${detail}`
+        );
+      } else {
+        const pIdx = params.paragraphIndex ?? 0;
+        const candidateFindings = lintParagraphDirectedPronouns(
+          {
+            index: pIdx,
+            englishText: english,
+            banglaText: edited,
+          },
+          activeRules,
+          {
+            characters: params.characters,
+            chapterParagraphs: params.chapterParagraphs,
+            diagnostics: params.diagnostics,
+          }
+        );
+
+        // Gate 1 (textual or ledger only — never continuity, never uncorroborated/contradicted) + Gate 2b (enforceable A/B/C)
+        const actionableByOcc = new Map<number, typeof candidateFindings>();
+        for (const f of candidateFindings) {
+          if (f.occurrenceIndex < 0 || f.occurrenceIndex >= editSpans.length) {
+            continue;
+          }
+          if (
+            f.attributionSource !== 'textual' &&
+            f.attributionSource !== 'ledger'
+          ) {
+            continue;
+          }
+          if (f.pairing === 'uncorroborated' || f.pairing === 'contradicted') {
+            continue;
+          }
+          const list = actionableByOcc.get(f.occurrenceIndex) ?? [];
+          list.push(f);
+          actionableByOcc.set(f.occurrenceIndex, list);
+        }
+
+        const crossWindowLockSet = new Set(
+          (params.stage4CrossWindowLocks ?? [])
+            .filter((r) => {
+              const lvl = r.authorityLevel ?? 'A';
+              return lvl === 'A' || lvl === 'B' || lvl === 'C';
+            })
+            .map(
+              (r) =>
+                `${r.speaker.trim().toLowerCase()}->${r.addressee.trim().toLowerCase()}`
+            )
+        );
+
+        // Also check intra-quote mixed-register occurrences under Rule 4.3-S2 when a cross-window lock is active
+        const replacementByOcc = new Map<number, string>();
+        for (let occIdx = 0; occIdx < editSpans.length; occIdx++) {
+          let currentQuoteText = editSpans[occIdx].text;
+          const occFindings = actionableByOcc.get(occIdx) ?? [];
+
+          for (const f of occFindings) {
+            if (
+              f.code === 'vocative_name_replaced_by_kinship' &&
+              f.suggestedRepair
+            ) {
+              currentQuoteText = f.suggestedRepair;
+            } else if (
+              f.code === 'register_violation' &&
+              f.expectedRegister &&
+              f.foundRegister
+            ) {
+              const targetFam = banglaRegisterToFamily(f.expectedRegister);
+              const foundFam = banglaRegisterToFamily(f.foundRegister);
+              const draftOccSig = extractDialogueSecondPersonRegisterSignatures(
+                draftSpans[occIdx].text
+              );
+              const draftConformsToRule =
+                draftOccSig.families.size === 1 &&
+                draftOccSig.families.has(targetFam);
+              const hasCrossWindowLock = crossWindowLockSet.has(
+                `${f.speaker.trim().toLowerCase()}->${f.addressee.trim().toLowerCase()}`
+              );
+
+              // Rule 4.3-S1 (draft conformed to rule and candidate flipped) OR Rule 4.3-S2 (cross-window lock alignment)
+              if (draftConformsToRule || hasCrossWindowLock) {
+                const converted = convertDialogueOccurrenceRegisterSpans(
+                  currentQuoteText,
+                  foundFam,
+                  targetFam
+                );
+                const convertedSig =
+                  extractDialogueSecondPersonRegisterSignatures(converted);
+                if (
+                  convertedSig.families.size === 1 &&
+                  convertedSig.families.has(targetFam)
+                ) {
+                  currentQuoteText = converted;
+                } else if (draftConformsToRule) {
+                  currentQuoteText = draftSpans[occIdx].text;
+                } else {
+                  const detail = `Occurrence ${occIdx} could not be deterministically aligned from ${f.foundRegister} to ${f.expectedRegister}.`;
+                  params.diagnostics?.push({
+                    paragraphIndex: pIdx,
+                    occurrenceIndex: occIdx,
+                    reason: 'register_alignment_uncertain',
+                    detail,
+                  });
+                  (params as { editorialNotes?: string[] }).editorialNotes?.push(
+                    `[PPH-4.3] register_alignment_uncertain: ${detail}`
+                  );
+                }
+              }
+            }
+          }
+
+          // Check if an occurrence has mixed families (e.g. both tumi and tui in the same quote) when a cross-window lock applies
+          const occSigNow =
+            extractDialogueSecondPersonRegisterSignatures(currentQuoteText);
+          if (occSigNow.families.size > 1 && crossWindowLockSet.size > 0) {
+            // Find if a single cross-window lock register applies
+            const lockRegisters = Array.from(
+              new Set(
+                (params.stage4CrossWindowLocks ?? [])
+                  .filter((r) => {
+                    const lvl = r.authorityLevel ?? 'A';
+                    return lvl === 'A' || lvl === 'B' || lvl === 'C';
+                  })
+                  .map((r) => r.defaultRegister)
+              )
+            );
+            if (lockRegisters.length === 1) {
+              const targetFam = banglaRegisterToFamily(lockRegisters[0]);
+              for (const fam of occSigNow.families) {
+                if (fam !== targetFam) {
+                  currentQuoteText = convertDialogueOccurrenceRegisterSpans(
+                    currentQuoteText,
+                    fam,
+                    targetFam
+                  );
+                }
+              }
+            }
+          }
+
+          if (currentQuoteText !== editSpans[occIdx].text) {
+            replacementByOcc.set(occIdx, currentQuoteText);
+          }
+        }
+
+        if (replacementByOcc.size > 0) {
+          let rebuilt = edited;
+          const sortedOccIndices = Array.from(replacementByOcc.keys()).sort(
+            (a, b) => b - a
+          );
+          for (const occIdx of sortedOccIndices) {
+            const span = editSpans[occIdx];
+            const rep = replacementByOcc.get(occIdx)!;
+            rebuilt =
+              rebuilt.slice(0, span.start) + rep + rebuilt.slice(span.end);
+          }
+          edited = rebuilt;
+        }
+      }
+    }
+  }
+
   return edited;
 }
 
@@ -2697,18 +3204,32 @@ export const STAGE4_RESPONSE_SCHEMA = {
   required: ['editedParagraphs', 'editorialNotes', 'editorialChanges'],
 };
 
+export interface Stage4CrossWindowLedger {
+  directedRegisterLocks: Map<string, BanglaSecondPersonRegister>;
+  enforceableLocks: DirectedAddressRule[];
+  conflictingDyads: Array<{
+    speaker: string;
+    addressee: string;
+    expectedRegister: BanglaSecondPersonRegister;
+    provenance: number[];
+  }>;
+}
+
 /**
  * Stage 4 — Windowed Literary Editing Pass with Lint-Guided Safeguards
  */
 export async function runLiteraryEditingPass(params: {
+  chapterTitle?: string;
   englishParagraphs: string[];
   banglaParagraphs: string[];
   styleProfile: StyleProfile | null;
   storyContext?: StoryContextProfile | null;
   characters: CharacterMemoryItem[];
   terminology: TerminologyMemoryItem[];
+  directedAddressRules?: ReadonlyArray<DirectedAddressRule>;
   styleControls: TranslationStyleControls;
   windowSize?: number;
+  windowSizeOverride?: number;
   maxRetries?: number;
   retryDelayMs?: number;
   stage4Executor?: Stage4Executor;
@@ -2767,8 +3288,38 @@ export async function runLiteraryEditingPass(params: {
   const windows = splitParagraphsIntoStage4Windows(
     params.englishParagraphs,
     params.banglaParagraphs,
-    params.windowSize ?? STAGE4_DEFAULT_WINDOW_SIZE
+    params.windowSizeOverride ?? params.windowSize ?? STAGE4_DEFAULT_WINDOW_SIZE
   );
+
+  // PPH-4.3 §5.7: Initialize register-only Stage4CrossWindowLedger and base Stage 1 / Normalizer rules
+  const characterDyads: Array<{ speaker: string; addressee: string }> = [];
+  for (let i = 0; i < (params.characters ?? []).length; i++) {
+    for (let j = 0; j < (params.characters ?? []).length; j++) {
+      if (i === j) continue;
+      const sp = params.characters[i]?.englishName?.trim();
+      const ad = params.characters[j]?.englishName?.trim();
+      if (sp && ad) {
+        characterDyads.push({ speaker: sp, addressee: ad });
+      }
+    }
+  }
+
+  const normalizedRules = normalizeCharacterDirectedRegisters(
+    params.characters ?? [],
+    characterDyads,
+    params.storyContext ?? null
+  );
+  const baseExplicitRules: DirectedAddressRule[] = [
+    ...(params.directedAddressRules ?? []),
+    ...(params.storyContext?.directedAddressRules ?? []),
+    ...normalizedRules,
+  ];
+
+  const crossWindowLedger: Stage4CrossWindowLedger = {
+    directedRegisterLocks: new Map<string, BanglaSecondPersonRegister>(),
+    enforceableLocks: [],
+    conflictingDyads: [],
+  };
 
   const assembledEditedParagraphs: string[] = [];
   const assembledEditorialNotes: string[] = [];
@@ -2866,12 +3417,53 @@ export async function runLiteraryEditingPass(params: {
       win.englishParagraphs
     );
 
+    // PPH-4.3 §5.7: Build cross-window register alignment or conflict block for subsequent windows (wIdx > 0)
+    let crossWindowRegisterBlock = '';
+    if (wIdx > 0) {
+      if (crossWindowLedger.enforceableLocks.length > 0) {
+        const lockLines: string[] = [];
+        const emittedPairs = new Set<string>();
+        for (const lock of crossWindowLedger.enforceableLocks) {
+          const rev = crossWindowLedger.enforceableLocks.find(
+            (other) =>
+              other.speaker.toLowerCase() === lock.addressee.toLowerCase() &&
+              other.addressee.toLowerCase() === lock.speaker.toLowerCase() &&
+              other.defaultRegister === lock.defaultRegister &&
+              other.authorityLevel === lock.authorityLevel
+          );
+          const pairKey = [
+            lock.speaker.toLowerCase(),
+            lock.addressee.toLowerCase(),
+          ]
+            .sort()
+            .join('<->');
+          if (rev && !emittedPairs.has(pairKey)) {
+            emittedPairs.add(pairKey);
+            lockLines.push(
+              `- ${lock.speaker} <-> ${lock.addressee} = ${lock.defaultRegister} (Imperative Tier: ${lock.imperativeVerbTier}, Authority Level ${lock.authorityLevel ?? 'A'})`
+            );
+          }
+          lockLines.push(
+            `- ${lock.speaker} -> ${lock.addressee} = ${lock.defaultRegister} (Imperative Tier: ${lock.imperativeVerbTier}, Authority Level ${lock.authorityLevel ?? 'A'})`
+          );
+        }
+        crossWindowRegisterBlock += `[CROSS-WINDOW REGISTER ALIGNMENT]:\nMaintain 100% consistent directed 2nd-person dialogue registers established in earlier editing windows:\n${lockLines.join('\n')}\n`;
+      }
+      if (crossWindowLedger.conflictingDyads.length > 0) {
+        const conflictLines = crossWindowLedger.conflictingDyads.map(
+          (c) =>
+            `- ${c.speaker} -> ${c.addressee}: Conflicting register evidence observed against ${c.expectedRegister} (Authority Level E — suspended; preserve accurate source-grounded register and flag for review)`
+        );
+        crossWindowRegisterBlock += `[CROSS-WINDOW REGISTER CONFLICT FLAG]:\n${conflictLines.join('\n')}\n`;
+      }
+    }
+
     const prompt = `Run Stage 4 Literary Editing on the following Bangla translation draft.
 ${windowHeader}${storyContextBlock ? `\n${storyContextBlock}\n` : ''}
 ${styleBlock}
 
 ${memoryBlock}
-${precedingContinuitySection}${lintGuidanceBlock ? `${lintGuidanceBlock}\n` : ''}${verbatimAndMeasurementBlock ? `${verbatimAndMeasurementBlock}\n` : ''}${compoundNounBoundaryBlock ? `${compoundNounBoundaryBlock}\n` : ''}${contextualVocabularyBlock ? `${contextualVocabularyBlock}\n` : ''}
+${precedingContinuitySection}${crossWindowRegisterBlock ? `${crossWindowRegisterBlock}\n` : ''}${lintGuidanceBlock ? `${lintGuidanceBlock}\n` : ''}${verbatimAndMeasurementBlock ? `${verbatimAndMeasurementBlock}\n` : ''}${compoundNounBoundaryBlock ? `${compoundNounBoundaryBlock}\n` : ''}${contextualVocabularyBlock ? `${contextualVocabularyBlock}\n` : ''}
 EDITORIAL OBJECTIVES & LITERARY BANGLA CRAFT PRINCIPLES:
 1. NATURAL BANGLA CLAUSE RESTRUCTURING & RHYTHM (ছন্দ ও প্রবাহ):
    - Stage 4 is an editorial refinement pass, NOT a mandatory rewriting stage: elevate sentence flow, reading cadence, and idiomatic চলিত বাংলা where the DRAFT BANGLA is genuinely awkward, unnatural, or translationese ("আক্ষরিক অনুবাদ-গন্ধ"), while leaving sentences that are already accurate, natural, and true to the character's voice unchanged. Never rewrite a sentence merely to demonstrate stylistic activity, and never sacrifice semantic fidelity for elegance.
@@ -3018,6 +3610,10 @@ ${pairedInput}`;
             draftBanglaParagraph: win.banglaParagraphs[idx],
             editedBanglaParagraph: trimmed,
             hydratedGlossary,
+            characters: params.characters,
+            directedAddressRules: baseExplicitRules,
+            stage4CrossWindowLocks: crossWindowLedger.enforceableLocks,
+            paragraphIndex: win.startParagraphIndex + idx,
           });
           editedList.push(sanitizedPara);
         }
@@ -3032,6 +3628,62 @@ ${pairedInput}`;
     );
 
     assembledEditedParagraphs.push(...validatedEditedParagraphs);
+
+    // PPH-4.3 §5.7: Update Stage4CrossWindowLedger after sanitizing the current window
+    const editedPairsSoFar: ParagraphPair[] = assembledEditedParagraphs.map(
+      (bnText, globalIdx) => ({
+        index: globalIdx,
+        englishText: params.englishParagraphs[globalIdx],
+        banglaText: bnText,
+      })
+    );
+    const updatedLedger = buildChapterDialogueRegisterLedger(
+      editedPairsSoFar,
+      baseExplicitRules,
+      { characters: params.characters }
+    );
+    crossWindowLedger.directedRegisterLocks.clear();
+    crossWindowLedger.enforceableLocks = [];
+    crossWindowLedger.conflictingDyads = [];
+
+    for (const ev of updatedLedger.evidenceRecord) {
+      if (ev.authorityLevel === 'E') {
+        crossWindowLedger.conflictingDyads.push({
+          speaker: ev.speaker,
+          addressee: ev.addressee,
+          expectedRegister: ev.defaultRegister,
+          provenance: [...ev.provenance],
+        });
+      } else if (
+        (ev.authorityLevel === 'A' ||
+          ev.authorityLevel === 'B' ||
+          ev.authorityLevel === 'C') &&
+        ev.observations.length > 0
+      ) {
+        const key = `${ev.speaker}->${ev.addressee}`;
+        crossWindowLedger.directedRegisterLocks.set(key, ev.defaultRegister);
+        crossWindowLedger.enforceableLocks.push({
+          speaker: ev.speaker,
+          addressee: ev.addressee,
+          defaultRegister: ev.defaultRegister,
+          imperativeVerbTier: ev.imperativeVerbTier,
+          ...(ev.lockedKinshipOrVocative
+            ? { lockedKinshipOrVocative: ev.lockedKinshipOrVocative }
+            : {}),
+          ...(ev.forbiddenVocativeSubstitutions
+            ? {
+                forbiddenVocativeSubstitutions:
+                  ev.forbiddenVocativeSubstitutions,
+              }
+            : {}),
+          ...(ev.allowedShiftCondition
+            ? { allowedShiftCondition: ev.allowedShiftCondition }
+            : {}),
+          authorityLevel: ev.authorityLevel,
+          provenance: [...ev.provenance],
+        });
+      }
+    }
 
     if (Array.isArray(parsed.editorialNotes)) {
       for (const note of parsed.editorialNotes) {

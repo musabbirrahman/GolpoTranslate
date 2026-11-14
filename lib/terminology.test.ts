@@ -20657,3 +20657,1580 @@ test('T-4.5C-06: CV-04 (craft_founder_vs_inst_founder) in Stage 1 sanitizeSpecia
     0
   );
 });
+
+// ============================================================================
+// PPH-4.3 — Directed Pronouns & Kinship (D-04, D-05, D-06, D-23 + B-4.3-P1..P3, B-4.3-N1..N3)
+// ============================================================================
+
+import * as pph43Terminology from './terminology';
+import * as pph43Gemini from './gemini-service';
+
+test('T-4.3-01: directed_dyad_pronoun_lock_zoya_tania (D-04 Stage 1 normalizer, contract provenance, and trigger grammar)', () => {
+  const normalizeCharacterDirectedRegisters = (
+    pph43Gemini as Record<string, any>
+  ).normalizeCharacterDirectedRegisters;
+  const parseAndValidateAllowedShiftCondition = (
+    pph43Terminology as Record<string, any>
+  ).parseAndValidateAllowedShiftCondition;
+  const contractVersion = (pph43Terminology as Record<string, any>)
+    .STAGE1_DIRECTED_REGISTER_CONTRACT_VERSION;
+
+  assert.equal(typeof normalizeCharacterDirectedRegisters, 'function');
+  assert.equal(typeof parseAndValidateAllowedShiftCondition, 'function');
+  assert.equal(contractVersion, 'directed-register-v1');
+
+  const characters: CharacterMemoryItem[] = [
+    {
+      id: 'char-zoya',
+      englishName: 'Zoya',
+      banglaName: 'জোয়া',
+      relationships: 'Tania is her younger sister',
+      pronouns: 'Pronouns: সে/তার (Narrative), তুমি/তুই (Dialogue)',
+      personality: 'Practical',
+      speakingStyle: 'Direct',
+      notes: '',
+    },
+    {
+      id: 'char-tania',
+      englishName: 'Tania',
+      banglaName: 'তানিয়া',
+      relationships: 'Zoya is her older sister',
+      pronouns: 'Pronouns: সে/তার (Narrative), তুমি/তুই (Dialogue)',
+      personality: 'Quick',
+      speakingStyle: 'Colloquial',
+      notes: '',
+    },
+    {
+      id: 'char-unknown',
+      englishName: 'Passerby',
+      banglaName: 'পথচারী',
+      relationships: 'None',
+      pronouns: 'Uncertain / Not established in source',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+  ];
+
+  const dyads = [
+    { speaker: 'Zoya', addressee: 'Tania' },
+    { speaker: 'Tania', addressee: 'Zoya' },
+    { speaker: 'Passerby', addressee: 'Zoya' },
+  ];
+
+  // 1. With Stage 1 contract version marker ('directed-register-v1'), slash pair resolves to Level B 'তুমি' (first-listed wins)
+  const stampedContext: StoryContextProfile & { stage1ContractVersion?: string } = {
+    summary: 'Sister dialogue',
+    narrativeTimeline: 'Present',
+    importantEvents: [],
+    emotionalContext: 'Focused',
+    literaryTone: 'Realist',
+    locations: [],
+    stage1ContractVersion: 'directed-register-v1',
+  };
+
+  const stampedRules = normalizeCharacterDirectedRegisters(
+    characters,
+    dyads,
+    stampedContext
+  );
+  assert.equal(stampedRules.length, 2);
+  for (const rule of stampedRules) {
+    assert.ok(!String(rule.defaultRegister).includes('/'));
+    assert.equal(rule.defaultRegister, 'তুমি');
+    assert.equal(rule.imperativeVerbTier, 'tumi');
+    assert.equal(rule.authorityLevel, 'B');
+  }
+  assert.ok(
+    !stampedRules.some((r: any) => r.speaker === 'Passerby'),
+    'Must emit no rule for Uncertain / Not established in source'
+  );
+
+  // 2. Addendum 3 §1.3: Without Stage 1 contract version marker (legacy/unstamped profile), slash pair is Level D (provisional preference, never enforceable)
+  const legacyRules = normalizeCharacterDirectedRegisters(characters, dyads);
+  assert.equal(legacyRules.length, 2);
+  for (const rule of legacyRules) {
+    assert.equal(rule.defaultRegister, 'তুমি');
+    assert.equal(rule.authorityLevel, 'D');
+  }
+
+  // 3. Explicit single register in Stage 1 profile resolves to Level A regardless of contract version
+  const explicitCharacters: CharacterMemoryItem[] = [
+    {
+      ...characters[0],
+      pronouns: 'Pronouns: সে/তার (Narrative), তুমি (Dialogue)',
+    },
+  ];
+  const explicitRules = normalizeCharacterDirectedRegisters(explicitCharacters, [
+    { speaker: 'Zoya', addressee: 'Tania' },
+  ]);
+  assert.equal(explicitRules.length, 1);
+  assert.equal(explicitRules[0].defaultRegister, 'তুমি');
+  assert.equal(explicitRules[0].authorityLevel, 'A');
+
+  // 4. Addendum 2 §6.2 & Addendum 3 §5.2: Trigger grammar validation (closed literal | grammar, fail-closed)
+  assert.deepEqual(parseAndValidateAllowedShiftCondition('boy'), {
+    valid: true,
+    literals: ['boy'],
+  });
+  assert.deepEqual(parseAndValidateAllowedShiftCondition('thief | get out'), {
+    valid: true,
+    literals: ['thief', 'get out'],
+  });
+  assert.deepEqual(parseAndValidateAllowedShiftCondition('thief | thief'), {
+    valid: true,
+    literals: ['thief'],
+  });
+  assert.deepEqual(parseAndValidateAllowedShiftCondition('   '), {
+    valid: false,
+    reason: 'empty_condition',
+  });
+  for (const malformed of ['thief||get out', '|thief', 'thief|', 'thief| ']) {
+    assert.deepEqual(parseAndValidateAllowedShiftCondition(malformed), {
+      valid: false,
+      reason: 'empty_alternative',
+    });
+  }
+  for (const meta of ['thief.*', 'boy+', '(thief)', '[P20]']) {
+    assert.deepEqual(parseAndValidateAllowedShiftCondition(meta), {
+      valid: false,
+      reason: 'metacharacter_rejected',
+    });
+  }
+});
+
+test('T-4.3-02: stage4_prevents_cross_window_pronoun_split (D-04 integration on real Stage 4 window sequence + H4 cross-window continuity)', async () => {
+  const lintParagraphDirectedPronouns = (
+    pph43Terminology as Record<string, any>
+  ).lintParagraphDirectedPronouns;
+  assert.equal(typeof lintParagraphDirectedPronouns, 'function');
+
+  const characters: CharacterMemoryItem[] = [
+    {
+      id: 'char-zoya',
+      englishName: 'Zoya',
+      banglaName: 'জোয়া',
+      relationships: 'Sister of Tania',
+      pronouns: 'Pronouns: সে/তার (Narrative), তুমি/তুই (Dialogue)',
+      personality: 'Composed',
+      speakingStyle: 'Measured',
+      notes: '',
+    },
+    {
+      id: 'char-tania',
+      englishName: 'Tania',
+      banglaName: 'তানিয়া',
+      relationships: 'Sister of Zoya',
+      pronouns: 'Pronouns: সে/তার (Narrative), তুমি/তুই (Dialogue)',
+      personality: 'Direct',
+      speakingStyle: 'Informal',
+      notes: '',
+    },
+  ];
+
+  const storyContext: StoryContextProfile & { stage1ContractVersion?: string } = {
+    summary: 'Zoya and Tania prepare the workshop receipts and wash-basin.',
+    narrativeTimeline: 'Evening',
+    importantEvents: [],
+    emotionalContext: 'Focused',
+    literaryTone: 'Realist',
+    locations: [],
+    stage1ContractVersion: 'directed-register-v1',
+  };
+
+  const englishParagraphs = [
+    'The lamp burned low over the worktable as the rain steadied outside.',
+    '"Hold the ledger steady, Tania," Zoya said.',
+    '"You always check the column twice, Zoya," Tania said.',
+    'The brass weights clinked softly against the scale tray.',
+    '"Do you need the receipt, Tania?" Zoya asked.',
+    '"Give me the bowl, Tania," Zoya said. "Wait for the receipt, and do not spill that water outside."',
+  ];
+
+  // Stage 3 draft has mixed তুমি/তুই across windows
+  const draftBanglaParagraphs = [
+    'বাইরে বৃষ্টি স্থির হয়ে এলে কাজের টেবিলের ওপর প্রদীপটা নিবু নিবু জ্বলছিল।',
+    '"খাতাটা স্থির করে ধর, তানিয়া," জোয়া বলল।',
+    '"তুই সবসময় কলামটা দুবার দেখিস, জোয়া," তানিয়া বলল।',
+    'পিতলের বাটখারাগুলো পাল্লার ট্রেতে মৃদু টুংটাং শব্দ করল।',
+    '"তোর রসিদটা লাগবে, তানিয়া?" জোয়া জিজ্ঞেস করল।',
+    '"বাটিটা দে, তানিয়া," জোয়া বলল। "রসিদটার জন্য অপেক্ষা করো, আর ওই পানিটা বাইরে ফেলিস না।"',
+  ];
+
+  const capturedPrompts: string[] = [];
+
+  try {
+    setStage4ExecutorForTesting(async (params) => {
+      capturedPrompts.push(params.prompt);
+      if (params.windowIndex === 0) {
+        // Window 1 (P1-P3): Stage 4 legitimately harmonizes Zoya <-> Tania to তুমি (supported by Level B normalizer)
+        return {
+          editedParagraphs: [
+            params.banglaParagraphs[0],
+            '"খাতাটা স্থির করে ধরো, তানিয়া," জোয়া বলল।',
+            '"তুমি সবসময় কলামটা দুবার দেখো, জোয়া," তানিয়া বলল।',
+          ],
+          editorialNotes: ['Harmonized Zoya-Tania register to তুমি in Window 1.'],
+          editorialChanges: [],
+        };
+      }
+      // Window 2 (P4-P6): Stub leaves তুই in P5 and mixed তুমি/তুই in P6
+      return {
+        editedParagraphs: [...params.banglaParagraphs],
+        editorialNotes: [],
+        editorialChanges: [],
+      };
+    });
+
+    const result = await runLiteraryEditingPass({
+      chapterTitle: 'The Ledger Room',
+      englishParagraphs,
+      banglaParagraphs: draftBanglaParagraphs,
+      styleProfile: null,
+      storyContext,
+      characters,
+      terminology: [],
+      styleControls: {
+        preserveAuthorStyle: true,
+        naturalness: 'highly_natural',
+        literaryExpression: 'rich',
+        languageComplexity: 'moderate',
+        dialogueStyle: 'more_conversational',
+        translationApproach: 'faithful_literary',
+      },
+      windowSizeOverride: 3,
+    });
+
+    // Assertion 1: Window 1 prompt does NOT carry a pre-existing cross-window lock
+    assert.equal(capturedPrompts.length, 2);
+    assert.ok(
+      !capturedPrompts[0].includes('[CROSS-WINDOW REGISTER ALIGNMENT]'),
+      'Window 1 prompt must not contain a pre-seeded cross-window register lock'
+    );
+
+    // Assertion 2: Window 2 prompt carries the [CROSS-WINDOW REGISTER ALIGNMENT] directive with Zoya <-> Tania = তুমি and Level B
+    assert.ok(
+      capturedPrompts[1].includes('[CROSS-WINDOW REGISTER ALIGNMENT]'),
+      'Window 2 prompt must contain [CROSS-WINDOW REGISTER ALIGNMENT]'
+    );
+    assert.ok(
+      capturedPrompts[1].includes('Zoya <-> Tania = তুমি') ||
+        (capturedPrompts[1].includes('Zoya -> Tania = তুমি') &&
+          capturedPrompts[1].includes('Tania -> Zoya = তুমি')),
+      'Window 2 prompt must lock Zoya <-> Tania = তুমি'
+    );
+    assert.ok(
+      capturedPrompts[1].includes('Level B'),
+      'Window 2 prompt must cite authority Level B'
+    );
+
+    // Assertion 3: Final editedParagraphs in Window 2 are aligned to তুমি under Rule 4.3-S2
+    assert.ok(
+      result.editedParagraphs[4].includes('তোমার রসিদটা লাগবে'),
+      `Expected P5 તোর -> তোমার alignment, got: ${result.editedParagraphs[4]}`
+    );
+    assert.ok(!result.editedParagraphs[4].includes('তোর'));
+
+    // Assertion 4: Mixed-occurrence paragraph P6 — occurrence 1 ("বাটিটা দে, তানিয়া,") and occurrence 2's "ফেলিস না" are aligned to তুমি ("দাও", "ফেলো না") while preserving "রসিদটার জন্য অপেক্ষা করো"
+    assert.ok(
+      result.editedParagraphs[5].includes('বাটিটা দাও, তানিয়া'),
+      `Expected де -> দাও in P6, got: ${result.editedParagraphs[5]}`
+    );
+    assert.ok(
+      result.editedParagraphs[5].includes('রসিদটার জন্য অপেক্ষা করো'),
+      'Must preserve valid তুমি span byte-identically'
+    );
+    assert.ok(
+      result.editedParagraphs[5].includes('ফেলো না'),
+      `Expected ফেলিস না -> ফেলো না in P6, got: ${result.editedParagraphs[5]}`
+    );
+
+    // Assertion 5: Control run — arbitrary harmonization to তুই contradicting Level B (তুমি) produces NO S2 revert to তুই and records Level E conflict flag in Window 2 prompt
+    const controlPrompts: string[] = [];
+    setStage4ExecutorForTesting(async (params) => {
+      controlPrompts.push(params.prompt);
+      if (params.windowIndex === 0) {
+        // Window 1 harmonizes both Zoya->Tania occurrences to তুই (contradicting Level B তুমি)
+        return {
+          editedParagraphs: [
+            params.banglaParagraphs[0],
+            '"খাতাটা স্থির করে ধর, তানিয়া," জোয়া বলল। "ওটা নিচে রাখ, তানিয়া," জোয়া বলল।',
+            params.banglaParagraphs[2],
+          ],
+          editorialNotes: [],
+          editorialChanges: [],
+        };
+      }
+      return {
+        editedParagraphs: [
+          params.banglaParagraphs[0],
+          '"তোমার রসিদটা লাগবে, তানিয়া?" জোয়া জিজ্ঞেস করল।',
+          params.banglaParagraphs[2],
+        ],
+        editorialNotes: [],
+        editorialChanges: [],
+      };
+    });
+
+    const controlEnglish = [
+      englishParagraphs[0],
+      '"Hold the ledger steady, Tania," Zoya said. "Set it down, Tania," Zoya said.',
+      englishParagraphs[2],
+      englishParagraphs[3],
+      englishParagraphs[4],
+      englishParagraphs[5],
+    ];
+    const controlDraft = [
+      draftBanglaParagraphs[0],
+      '"খাতাটা স্থির করে ধর, তানিয়া," জোয়া বলল। "ওটা নিচে রাখ, তানিয়া," জোয়া বলল।',
+      draftBanglaParagraphs[2],
+      draftBanglaParagraphs[3],
+      '"তোমার রসিদটা লাগবে, তানিয়া?" জোয়া জিজ্ঞেস করল।',
+      draftBanglaParagraphs[5],
+    ];
+
+    const controlResult = await runLiteraryEditingPass({
+      chapterTitle: 'The Ledger Room Control',
+      englishParagraphs: controlEnglish,
+      banglaParagraphs: controlDraft,
+      styleProfile: null,
+      storyContext,
+      characters,
+      terminology: [],
+      styleControls: {
+        preserveAuthorStyle: true,
+        naturalness: 'highly_natural',
+        literaryExpression: 'rich',
+        languageComplexity: 'moderate',
+        dialogueStyle: 'more_conversational',
+        translationApproach: 'faithful_literary',
+      },
+      windowSizeOverride: 3,
+    });
+
+    // Window 2's তুমি ("তোমার রসিদটা লাগবে") must NOT be reverted to তুই, and Window 2 prompt must carry conflict flag
+    assert.ok(controlResult.editedParagraphs[4].includes('তোমার রসিদটা লাগবে'));
+    assert.ok(
+      controlPrompts[1].includes('[CROSS-WINDOW REGISTER CONFLICT FLAG]'),
+      'Window 2 prompt must carry [CROSS-WINDOW REGISTER CONFLICT FLAG] when Level B is suspended to Level E'
+    );
+  } finally {
+    setStage4ExecutorForTesting(null);
+  }
+
+  // Assertion 6 (Correction 3 §1.4 Case H4): Cross-window continuity across Stage 4 window boundary (P3 = index 2 in Window 1 -> P4 = index 3 in Window 2)
+  const normalizeCharacterDirectedRegisters = (
+    pph43Gemini as Record<string, any>
+  ).normalizeCharacterDirectedRegisters;
+  const rules = normalizeCharacterDirectedRegisters(
+    characters,
+    [
+      { speaker: 'Zoya', addressee: 'Tania' },
+      { speaker: 'Tania', addressee: 'Zoya' },
+    ],
+    storyContext
+  );
+  const crossWindowChapterParagraphs: ParagraphPair[] = [
+    {
+      index: 0,
+      englishText: englishParagraphs[0],
+      banglaText: draftBanglaParagraphs[0],
+    },
+    {
+      index: 1,
+      englishText: englishParagraphs[1],
+      banglaText: '"খাতাটা স্থির করে ধরো, তানিয়া," জোয়া বলল।',
+    },
+    {
+      index: 2,
+      englishText: '"Do you have the key, Tania?" Zoya asked.',
+      banglaText: '"তোমার কাছে কি চাবিটা আছে, তানিয়া?" জোয়া জিজ্ঞেস করল।',
+    },
+    {
+      index: 3,
+      englishText: '"I left it on the shelf for you."',
+      banglaText: '"আমি ওটা তোর জন্য তাকের ওপর রেখেছি।"',
+    },
+  ];
+  const h4Diagnostics: any[] = [];
+  const h4Findings = lintParagraphDirectedPronouns(
+    crossWindowChapterParagraphs[3],
+    rules,
+    {
+      characters,
+      dyad: { speaker: 'Tania', addressee: 'Zoya', source: 'continuity' },
+      chapterParagraphs: crossWindowChapterParagraphs,
+      diagnostics: h4Diagnostics,
+    }
+  );
+  assert.equal(h4Findings.length, 1);
+  assert.equal(h4Findings[0].code, 'register_violation');
+  assert.equal(h4Findings[0].speaker, 'Tania');
+  assert.equal(h4Findings[0].addressee, 'Zoya');
+  assert.equal(h4Diagnostics.length, 0);
+});
+
+test('T-4.3-03: directed_pronoun_ledger_pranabesh_to_girish (D-05 + B-4.3-P2 + B-4.3-N2 + Gate 2a/2b & Corrections F1-F4, G1-G3, H1-H5, I1-I5)', () => {
+  const buildChapterDialogueRegisterLedger = (
+    pph43Terminology as Record<string, any>
+  ).buildChapterDialogueRegisterLedger;
+  const lintParagraphDirectedPronouns = (
+    pph43Terminology as Record<string, any>
+  ).lintParagraphDirectedPronouns;
+  const validateChapterParagraphSequence = (
+    pph43Terminology as Record<string, any>
+  ).validateChapterParagraphSequence;
+
+  assert.equal(typeof buildChapterDialogueRegisterLedger, 'function');
+  assert.equal(typeof lintParagraphDirectedPronouns, 'function');
+  assert.equal(typeof validateChapterParagraphSequence, 'function');
+
+  // 1. Set A D-05: Pranabesh Datta -> Girish Babu = আপনি retained across chunks outside 2-3 paragraph tail
+  const explicitRules = [
+    {
+      speaker: 'Pranabesh Datta',
+      addressee: 'Girish Babu',
+      defaultRegister: 'আপনি' as const,
+      imperativeVerbTier: 'apni' as const,
+      authorityLevel: 'A' as const,
+      provenance: [15],
+    },
+    {
+      speaker: 'Girish Babu',
+      addressee: 'Nabin Sardar',
+      defaultRegister: 'তুমি' as const,
+      imperativeVerbTier: 'tumi' as const,
+      allowedShiftCondition: 'boy',
+      authorityLevel: 'A' as const,
+      provenance: [20],
+    },
+  ];
+
+  const priorPairs = Array.from({ length: 28 }, (_, idx) => ({
+    index: idx + 1,
+    englishText:
+      idx + 1 === 15
+        ? '"Have you inspected the sluice gate, Girish Babu?" Pranabesh Datta asked.'
+        : `Narrative filler paragraph ${idx + 1}.`,
+    banglaText:
+      idx + 1 === 15
+        ? '"আপনি কি স্লুইস গেটটা পরিদর্শন করেছেন, গিরীশ বাবু?" প্রাণবেশ দত্ত জিজ্ঞেস করলেন।'
+        : `বর্ণনামূলক অনুচ্ছেদ ${idx + 1}।`,
+  }));
+
+  const ledger = buildChapterDialogueRegisterLedger(priorPairs, explicitRules);
+  const pranabeshLock = ledger.lockFor('Pranabesh Datta', 'Girish Babu');
+  assert.ok(pranabeshLock);
+  assert.equal(pranabeshLock.defaultRegister, 'আপনি');
+  assert.equal(pranabeshLock.authorityLevel, 'A');
+
+  // [P30] and [P32] drift to তোমার -> flagged as register_violation
+  const p30: ParagraphPair = {
+    index: 29,
+    englishText:
+      '"You have seven chains of low bank between the willow scrub and the drain, Girish Babu," Pranabesh Datta said.',
+    banglaText:
+      '"উইলো ঝোপ আর নালার মাঝখানে তোমার সাত চেইন নিচু পাড় আছে, গিরীশ বাবু," প্রাণবেশ দত্ত বললেন।',
+  };
+  const p32: ParagraphPair = {
+    index: 31,
+    englishText:
+      '"If we lay ballast stone over your red mark, Girish Babu, the bank will hold," Pranabesh Datta said.',
+    banglaText:
+      '"আমরা যদি তোমার লাল দাগের ওপর খোয়ার পাথর বসাই, গিরীশ বাবু, তবে পাড়টা টিকবে," প্রাণবেশ দত্ত বললেন।',
+  };
+
+  const p30Findings = lintParagraphDirectedPronouns(p30, ledger.locks);
+  assert.equal(p30Findings.length, 1);
+  assert.equal(p30Findings[0].code, 'register_violation');
+  assert.equal(p30Findings[0].expectedRegister, 'আপনি');
+  assert.equal(p30Findings[0].foundRegister, 'তুমি');
+
+  const p32Findings = lintParagraphDirectedPronouns(p32, ledger.locks);
+  assert.equal(p32Findings.length, 1);
+  assert.equal(p32Findings[0].code, 'register_violation');
+  assert.equal(p32Findings[0].expectedRegister, 'আপনি');
+  assert.equal(p32Findings[0].foundRegister, 'তুমি');
+
+  // Control [P20]: Girish Babu -> Nabin Sardar with allowedShiftCondition 'boy' returns 0 findings
+  const p20: ParagraphPair = {
+    index: 19,
+    englishText: '"Clear the reed screen now, boy," Girish Babu said.',
+    banglaText: '"নলখাগড়ার পর্দাটা এখনই পরিষ্কার কর, ছোকরা," গিরীশ বাবু বললেন।',
+  };
+  const p20Findings = lintParagraphDirectedPronouns(p20, ledger.locks, {
+    dyad: {
+      speaker: 'Girish Babu',
+      addressee: 'Nabin Sardar',
+      source: 'ledger',
+    },
+  });
+  assert.equal(p20Findings.length, 0);
+
+  // Mixed-occurrence paragraph: occurrence 0 uses আপনি, occurrence 1 drifts to তোমার -> exactly 1 finding on occurrenceIndex 1
+  const mixedParagraph: ParagraphPair = {
+    index: 33,
+    englishText:
+      '"You know the boundary, Girish Babu," Pranabesh Datta said. "Your clerk signed the map, Girish Babu," Pranabesh Datta added.',
+    banglaText:
+      '"আপনি সীমানাটা জানেন, গিরীশ বাবু," প্রাণবেশ দত্ত বললেন। "তোমার মুহুরি মানচিত্রে সই করেছে, গিরীশ বাবু," প্রাণবেশ দত্ত যোগ করলেন।',
+  };
+  const mixedFindings = lintParagraphDirectedPronouns(
+    mixedParagraph,
+    ledger.locks
+  );
+  assert.equal(mixedFindings.length, 1);
+  assert.equal(mixedFindings[0].occurrenceIndex, 1);
+  assert.equal(mixedFindings[0].expectedRegister, 'আপনি');
+  assert.equal(mixedFindings[0].foundRegister, 'তুমি');
+
+  // 2. B-SPEC Positive B-4.3-P2: Sen -> Mrs. Chaudhurani = আপনি established in Chunk 1 [P09] flags Chunk 3 [P41] drift to তুমি
+  const b43P2Characters: CharacterMemoryItem[] = [
+    {
+      id: 'c-sen',
+      englishName: 'Sen',
+      banglaName: 'সেন',
+      relationships: 'Investigator',
+      pronouns: 'তিনি/তাঁর',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+    {
+      id: 'c-chaudhurani',
+      englishName: 'Mrs. Chaudhurani',
+      banglaName: 'মিসেস চৌধুরানী',
+      relationships: 'Mistress of the house',
+      pronouns: 'তিনি/তাঁর',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+  ];
+  const b43P2Ledger = buildChapterDialogueRegisterLedger(
+    [
+      {
+        index: 8,
+        englishText:
+          '"Did you lock the front door last night, Mrs. Chaudhurani?" Sen asked.',
+        banglaText:
+          '"আপনি কি কাল রাতে সদর দরজা বন্ধ করেছিলেন, মিসেস চৌধুরানী?" সেন জিজ্ঞেস করলেন।',
+      },
+      {
+        index: 12,
+        englishText:
+          '"Did you keep the spare key, Mrs. Chaudhurani?" Sen asked.',
+        banglaText:
+          '"আপনি কি বাড়তি চাবিটা রেখেছিলেন, মিসেস চৌধুরানী?" সেন জিজ্ঞেস করলেন।',
+      },
+    ],
+    [],
+    { characters: b43P2Characters }
+  );
+  const senToChaudhuraniLock = b43P2Ledger.lockFor('Sen', 'Mrs. Chaudhurani');
+  assert.ok(senToChaudhuraniLock);
+  assert.equal(senToChaudhuraniLock.defaultRegister, 'আপনি');
+  assert.equal(senToChaudhuraniLock.authorityLevel, 'C');
+
+  const b43P2Chunk3P41: ParagraphPair = {
+    index: 40,
+    englishText:
+      '"Did you recognize the handwriting on the envelope, Madam?" Sen asked.',
+    banglaText:
+      '"তুমি কি খামের ওপরের হাতের লেখাটা চিনতে পেরেছিলে, ম্যাডাম?" সেন জিজ্ঞেস করলেন।',
+  };
+  const b43P2Findings = lintParagraphDirectedPronouns(
+    b43P2Chunk3P41,
+    b43P2Ledger.locks,
+    {
+      characters: b43P2Characters,
+      dyad: {
+        speaker: 'Sen',
+        addressee: 'Mrs. Chaudhurani',
+        source: 'ledger',
+      },
+    }
+  );
+  assert.equal(b43P2Findings.length, 1);
+  assert.equal(b43P2Findings[0].code, 'register_violation');
+  assert.equal(b43P2Findings[0].expectedRegister, 'আপনি');
+  assert.equal(b43P2Findings[0].foundRegister, 'তুমি');
+
+  // 3. B-SPEC Negative B-4.3-N2: Asymmetric social dyad (Stationmaster -> Nitai = তুমি, Nitai -> Stationmaster = আপনি) -> 0 findings
+  const b43N2Rules = [
+    {
+      speaker: 'Stationmaster',
+      addressee: 'Nitai',
+      defaultRegister: 'তুমি' as const,
+      imperativeVerbTier: 'tumi' as const,
+      authorityLevel: 'A' as const,
+    },
+    {
+      speaker: 'Nitai',
+      addressee: 'Stationmaster',
+      defaultRegister: 'আপনি' as const,
+      imperativeVerbTier: 'apni' as const,
+      authorityLevel: 'A' as const,
+    },
+  ];
+  const b43N2P14: ParagraphPair = {
+    index: 13,
+    englishText:
+      '"Put the mailbag by the bench and fetch the green lantern, Nitai," the Stationmaster said.',
+    banglaText:
+      '"ডাকের থলেটা বেঞ্চের পাশে রাখো আর সবুজ লণ্ঠনটা নিয়ে এসো, নিতাই," স্টেশনমাস্টার বললেন।',
+  };
+  const b43N2P15: ParagraphPair = {
+    index: 14,
+    englishText:
+      '"Sir, have you signed the receipt book yet?" Nitai asked.',
+    banglaText: '"স্যার, আপনি কি রসিদ বইয়ে সই করেছেন?" নিতাই জিজ্ঞেস করল।',
+  };
+  assert.equal(
+    lintParagraphDirectedPronouns(b43N2P14, b43N2Rules, {
+      dyad: { speaker: 'Stationmaster', addressee: 'Nitai', source: 'ledger' },
+    }).length,
+    0
+  );
+  assert.equal(
+    lintParagraphDirectedPronouns(b43N2P15, b43N2Rules, {
+      dyad: { speaker: 'Nitai', addressee: 'Stationmaster', source: 'ledger' },
+    }).length,
+    0
+  );
+
+  // 4. Gate 2a vs Gate 2b separation: ledger/continuity observations never form or promote Level D to Level C
+  const singleTextualLedger = buildChapterDialogueRegisterLedger(
+    [
+      {
+        index: 0,
+        englishText: '"Have you seen the map, Mrs. Chaudhurani?" Sen asked.',
+        banglaText: '"আপনি কি মানচিত্রটা দেখেছেন, মিসেস চৌধুরানী?" সেন জিজ্ঞেস করলেন।',
+      },
+      // Untaggged reply — not textually attributed on both sides
+      {
+        index: 1,
+        englishText: '"Did you check the seal?"',
+        banglaText: '"আপনি কি সিলমোহরটা পরীক্ষা করেছেন?"',
+      },
+    ],
+    [],
+    { characters: b43P2Characters }
+  );
+  assert.equal(
+    singleTextualLedger.lockFor('Sen', 'Mrs. Chaudhurani'),
+    undefined,
+    '1 textual observation + 1 unattributed/non-textual observation must stay Level D in evidenceRecord and NOT enter enforceableLocks'
+  );
+  assert.equal(singleTextualLedger.evidenceRecord.length, 1);
+  assert.equal(singleTextualLedger.evidenceRecord[0].authorityLevel, 'D');
+
+  // 5. Corrections 1-4 (F1-F4, G1-G3, H1-H5, I1-I5)
+  const untaggedPara: ParagraphPair = {
+    index: 1,
+    englishText: '"Where have you kept the ledger?"',
+    banglaText: '"তুমি খাতাটা কোথায় রেখেছ?"',
+  };
+
+  // F1: caller claims source: 'textual' on untagged paragraph -> rejected with invalid_fallback_source
+  const f1Diag: any[] = [];
+  const f1Findings = lintParagraphDirectedPronouns(untaggedPara, explicitRules, {
+    dyad: {
+      speaker: 'Pranabesh Datta',
+      addressee: 'Girish Babu',
+      source: 'textual',
+    },
+    diagnostics: f1Diag,
+  });
+  assert.equal(f1Findings.length, 0);
+  assert.ok(f1Diag.some((d) => d.reason === 'invalid_fallback_source'));
+
+  // F2: caller omits source -> rejected with invalid_fallback_source
+  const f2Diag: any[] = [];
+  const f2Findings = lintParagraphDirectedPronouns(untaggedPara, explicitRules, {
+    dyad: {
+      speaker: 'Pranabesh Datta',
+      addressee: 'Girish Babu',
+    } as any,
+    diagnostics: f2Diag,
+  });
+  assert.equal(f2Findings.length, 0);
+  assert.ok(f2Diag.some((d) => d.reason === 'invalid_fallback_source'));
+
+  // F3: caller supplies unknown source -> rejected with invalid_fallback_source
+  const f3Diag: any[] = [];
+  const f3Findings = lintParagraphDirectedPronouns(untaggedPara, explicitRules, {
+    dyad: {
+      speaker: 'Pranabesh Datta',
+      addressee: 'Girish Babu',
+      source: 'guessed' as any,
+    },
+    diagnostics: f3Diag,
+  });
+  assert.equal(f3Findings.length, 0);
+  assert.ok(f3Diag.some((d) => d.reason === 'invalid_fallback_source'));
+
+  // F4 & G3 (unconditional): caller claims source: 'ledger' for a dyad with no enforceable lock -> rejected with invalid_fallback_source
+  const f4Diag: any[] = [];
+  const f4Findings = lintParagraphDirectedPronouns(
+    untaggedPara,
+    [
+      {
+        speaker: 'Pranabesh Datta',
+        addressee: 'Girish Babu',
+        defaultRegister: 'আপনি',
+        imperativeVerbTier: 'apni',
+        authorityLevel: 'D',
+      },
+    ],
+    {
+      dyad: {
+        speaker: 'Pranabesh Datta',
+        addressee: 'Girish Babu',
+        source: 'ledger',
+      },
+      diagnostics: f4Diag,
+    }
+  );
+  assert.equal(f4Findings.length, 0);
+  assert.ok(f4Diag.some((d) => d.reason === 'invalid_fallback_source'));
+
+  // G1: source: 'continuity' when preceding paragraph's dyad does not match -> invalid_fallback_source
+  const g1Chapter: ParagraphPair[] = [
+    {
+      index: 0,
+      englishText:
+        '"Have you inspected the sluice gate, Girish Babu?" Pranabesh Datta asked.',
+      banglaText:
+        '"আপনি কি স্লুইস গেটটা পরিদর্শন করেছেন, গিরীশ বাবু?" প্রাণবেশ দত্ত জিজ্ঞেস করলেন।',
+    },
+    untaggedPara,
+  ];
+  const g1Diag: any[] = [];
+  const g1Findings = lintParagraphDirectedPronouns(untaggedPara, explicitRules, {
+    dyad: {
+      speaker: 'Pranabesh Datta', // Same direction instead of inverted reply Girish Babu -> Pranabesh Datta
+      addressee: 'Girish Babu',
+      source: 'continuity',
+    },
+    chapterParagraphs: g1Chapter,
+    diagnostics: g1Diag,
+  });
+  assert.equal(g1Findings.length, 0);
+  assert.ok(g1Diag.some((d) => d.reason === 'invalid_fallback_source'));
+
+  // G2: source: 'continuity' when chapterParagraphs is omitted -> invalid_fallback_source
+  const g2Diag: any[] = [];
+  const g2Findings = lintParagraphDirectedPronouns(untaggedPara, explicitRules, {
+    dyad: {
+      speaker: 'Girish Babu',
+      addressee: 'Pranabesh Datta',
+      source: 'continuity',
+    },
+    diagnostics: g2Diag,
+  });
+  assert.equal(g2Findings.length, 0);
+  assert.ok(g2Diag.some((d) => d.reason === 'invalid_fallback_source'));
+
+  // H1: caller-supplied raw precedingParagraph is ignored
+  const h1Diag: any[] = [];
+  const h1Findings = lintParagraphDirectedPronouns(untaggedPara, explicitRules, {
+    dyad: {
+      speaker: 'Girish Babu',
+      addressee: 'Pranabesh Datta',
+      source: 'continuity',
+    },
+    precedingParagraph: g1Chapter[0],
+    diagnostics: h1Diag,
+  } as any);
+  assert.equal(h1Findings.length, 0);
+  assert.ok(h1Diag.some((d) => d.reason === 'invalid_fallback_source'));
+
+  // H2: sceneBreakAfter on preceding paragraph blocks continuity -> continuity_context_unavailable
+  const h2Chapter: ParagraphPair[] = [
+    { ...g1Chapter[0], sceneBreakAfter: true },
+    untaggedPara,
+  ];
+  const h2Diag: any[] = [];
+  const h2Findings = lintParagraphDirectedPronouns(untaggedPara, explicitRules, {
+    dyad: {
+      speaker: 'Girish Babu',
+      addressee: 'Pranabesh Datta',
+      source: 'continuity',
+    },
+    chapterParagraphs: h2Chapter,
+    diagnostics: h2Diag,
+  });
+  assert.equal(h2Findings.length, 0);
+  assert.ok(h2Diag.some((d) => d.reason === 'continuity_context_unavailable'));
+
+  // H3: paragraph at index 0 has no preceding paragraph -> continuity_context_unavailable
+  const h3Diag: any[] = [];
+  const h3Findings = lintParagraphDirectedPronouns(
+    { ...untaggedPara, index: 0 },
+    explicitRules,
+    {
+      dyad: {
+        speaker: 'Girish Babu',
+        addressee: 'Pranabesh Datta',
+        source: 'continuity',
+      },
+      chapterParagraphs: [{ ...untaggedPara, index: 0 }],
+      diagnostics: h3Diag,
+    }
+  );
+  assert.equal(h3Findings.length, 0);
+  assert.ok(h3Diag.some((d) => d.reason === 'continuity_context_unavailable'));
+
+  // H5: mixed paragraph where occurrence 0 uses continuity (Girish Babu -> Pranabesh Datta) and occurrence 1 has explicit textual tag (Pranabesh Datta -> Girish Babu)
+  const h5Rules = [
+    ...explicitRules,
+    {
+      speaker: 'Girish Babu',
+      addressee: 'Pranabesh Datta',
+      defaultRegister: 'আপনি' as const,
+      imperativeVerbTier: 'apni' as const,
+      authorityLevel: 'A' as const,
+    },
+  ];
+  const h5Para: ParagraphPair = {
+    index: 1,
+    englishText:
+      '"Where have you kept the survey book?" "You left it on the bench, Girish Babu," Pranabesh Datta said.',
+    banglaText:
+      '"তুমি জরিপের খাতাটা কোথায় রেখেছ?" "তুমি ওটা বেঞ্চের ওপর রেখেছিলে, গিরীশ বাবু," প্রাণবেশ দত্ত বললেন।',
+  };
+  const h5Findings = lintParagraphDirectedPronouns(h5Para, h5Rules, {
+    dyad: {
+      speaker: 'Girish Babu',
+      addressee: 'Pranabesh Datta',
+      source: 'continuity',
+    },
+    chapterParagraphs: [g1Chapter[0], h5Para],
+  });
+  assert.equal(h5Findings.length, 2);
+  assert.equal(h5Findings[0].occurrenceIndex, 0);
+  assert.equal(h5Findings[0].speaker, 'Girish Babu');
+  assert.equal(h5Findings[0].addressee, 'Pranabesh Datta');
+  assert.equal(h5Findings[1].occurrenceIndex, 1);
+  assert.equal(h5Findings[1].speaker, 'Pranabesh Datta');
+  assert.equal(h5Findings[1].addressee, 'Girish Babu');
+
+  // I1-I5: validateChapterParagraphSequence rejects non-zero start, gap, duplicate, out-of-order, and multi-chapter concatenation
+  assert.deepEqual(
+    validateChapterParagraphSequence([{ ...untaggedPara, index: 1 }]),
+    { valid: false, reason: 'non_zero_start: expected index 0 at position 0, got 1' }
+  );
+  assert.deepEqual(
+    validateChapterParagraphSequence([
+      { ...g1Chapter[0], index: 0 },
+      { ...untaggedPara, index: 2 },
+    ]),
+    { valid: false, reason: 'index_gap_or_reorder: expected index 1 at position 1, got 2' }
+  );
+  assert.deepEqual(
+    validateChapterParagraphSequence([
+      { ...g1Chapter[0], index: 0 },
+      { ...untaggedPara, index: 0 },
+    ]),
+    { valid: false, reason: 'duplicate_index: index 0 appears more than once' }
+  );
+  assert.deepEqual(
+    validateChapterParagraphSequence([
+      { ...g1Chapter[0], index: 0 },
+      { ...untaggedPara, index: 2 },
+      { ...untaggedPara, index: 1 },
+    ]),
+    { valid: false, reason: 'index_gap_or_reorder: expected index 1 at position 1, got 2' }
+  );
+  // I5: concatenated two-chapter sequence [0, 1, 0, 1] -> rejected and disables continuity while keeping textual/ledger attribution
+  const i5Concatenated: ParagraphPair[] = [
+    { ...g1Chapter[0], index: 0 },
+    { ...untaggedPara, index: 1 },
+    { ...g1Chapter[0], index: 0 },
+    { ...p30, index: 1 },
+  ];
+  assert.equal(validateChapterParagraphSequence(i5Concatenated).valid, false);
+  const i5Diag: any[] = [];
+  const i5ContinuityFindings = lintParagraphDirectedPronouns(
+    untaggedPara,
+    h5Rules,
+    {
+      dyad: {
+        speaker: 'Girish Babu',
+        addressee: 'Pranabesh Datta',
+        source: 'continuity',
+      },
+      chapterParagraphs: i5Concatenated,
+      diagnostics: i5Diag,
+    }
+  );
+  assert.equal(i5ContinuityFindings.length, 0);
+  assert.equal(
+    i5Diag.filter((d) => d.reason === 'continuity_sequence_invalid').length,
+    1
+  );
+  // Textual attribution on p30 still works even when chapterParagraphs is invalid
+  const i5TextualFindings = lintParagraphDirectedPronouns(p30, h5Rules, {
+    chapterParagraphs: i5Concatenated,
+  });
+  assert.equal(i5TextualFindings.length, 1);
+
+  // 6. Addendum 2 §4.6 item 5 & §5.6 item 7: partial_attribution, ambiguous_ledger_match, pairing_contradicted, and pairing: 'uncorroborated'
+  const partialDiag: any[] = [];
+  const partialPara: ParagraphPair = {
+    index: 5,
+    englishText: '"Keep the lantern low," Nabin Sardar said.',
+    banglaText: '"লণ্ঠনটা নিচু করে রাখ," নবীন সর্দার বলল।',
+  };
+  assert.equal(
+    lintParagraphDirectedPronouns(partialPara, explicitRules, {
+      diagnostics: partialDiag,
+    }).length,
+    0
+  );
+  assert.ok(partialDiag.some((d) => d.reason === 'partial_attribution'));
+
+  const ambiguousDiag: any[] = [];
+  const ambiguousRules = [
+    ...explicitRules,
+    {
+      speaker: 'Pranabesh Datta',
+      addressee: 'Nabin Sardar',
+      defaultRegister: 'তুমি' as const,
+      imperativeVerbTier: 'tumi' as const,
+      authorityLevel: 'A' as const,
+    },
+  ];
+  const ambiguousPara: ParagraphPair = {
+    index: 6,
+    englishText: '"Wait by the sluice gate," Pranabesh Datta said.',
+    banglaText: '"স্লুইস গেটের কাছে অপেক্ষা কর," প্রাণবেশ দত্ত বললেন।',
+  };
+  assert.equal(
+    lintParagraphDirectedPronouns(ambiguousPara, ambiguousRules, {
+      diagnostics: ambiguousDiag,
+    }).length,
+    0
+  );
+  assert.ok(ambiguousDiag.some((d) => d.reason === 'ambiguous_ledger_match'));
+
+  const contradictedDiag: any[] = [];
+  const contradictedPara: ParagraphPair = {
+    index: 7,
+    englishText: '"Wait here, Girish Babu," Pranabesh Datta said.',
+    banglaText: '"এখানে অপেক্ষা কর, নবীন সর্দার," প্রাণবেশ দত্ত বললেন।',
+  };
+  assert.equal(
+    lintParagraphDirectedPronouns(contradictedPara, explicitRules, {
+      characters: [
+        {
+          id: 'c-girish',
+          englishName: 'Girish Babu',
+          banglaName: 'গিরীশ বাবু',
+          relationships: '',
+          pronouns: 'তিনি/তাঁর',
+          personality: '',
+          speakingStyle: '',
+          notes: '',
+        },
+        {
+          id: 'c-nabin',
+          englishName: 'Nabin Sardar',
+          banglaName: 'নবীন সর্দার',
+          relationships: '',
+          pronouns: 'সে/তার',
+          personality: '',
+          speakingStyle: '',
+          notes: '',
+        },
+      ],
+      diagnostics: contradictedDiag,
+    }).length,
+    0
+  );
+  assert.ok(
+    contradictedDiag.some((d) => d.reason === 'pairing_contradicted')
+  );
+
+  const uncorroboratedMultiOccPara: ParagraphPair = {
+    index: 8,
+    englishText: '"Where is the map?" "Did you leave it in the boat?"',
+    banglaText: '"মানচিত্রটা কোথায়?" "তুমি কি ওটা নৌকায় ফেলে এসেছ?"',
+  };
+  const uncorroboratedFindings = lintParagraphDirectedPronouns(
+    uncorroboratedMultiOccPara,
+    explicitRules,
+    {
+      dyad: {
+        speaker: 'Pranabesh Datta',
+        addressee: 'Girish Babu',
+        source: 'ledger',
+      },
+    }
+  );
+  assert.equal(uncorroboratedFindings.length, 1);
+  assert.equal(uncorroboratedFindings[0].pairing, 'uncorroborated');
+});
+
+test('T-4.3-04: kinship_and_vocative_name_preservation_sevren_tovan (D-06 + B-4.3-P3 + B-4.3-N3 + narrative/vocative split + scoped shifts + Stage 5 precedence)', () => {
+  const lintParagraphDirectedPronouns = (
+    pph43Terminology as Record<string, any>
+  ).lintParagraphDirectedPronouns;
+  assert.equal(typeof lintParagraphDirectedPronouns, 'function');
+
+  const sevrenCharacters: CharacterMemoryItem[] = [
+    {
+      id: 'c-sevren',
+      englishName: 'Sevren',
+      banglaName: 'সেভরেন',
+      relationships: 'Older cousin of Tovan',
+      pronouns: 'সে/তার',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+    {
+      id: 'c-tovan',
+      englishName: 'Tovan',
+      banglaName: 'তোভান',
+      relationships: 'Younger cousin of Sevren',
+      pronouns: 'সে/তার',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+  ];
+
+  const sevrenRules = [
+    {
+      speaker: 'Sevren',
+      addressee: 'Tovan',
+      defaultRegister: 'তুমি' as const,
+      imperativeVerbTier: 'tumi' as const,
+      lockedKinshipOrVocative: 'চাচাতো ভাই (narrative); তোভান (vocative)',
+      forbiddenVocativeSubstitutions: ['ভাই'],
+      authorityLevel: 'A' as const,
+      provenance: [18],
+    },
+    {
+      speaker: 'Tovan',
+      addressee: 'Sevren',
+      defaultRegister: 'তুমি' as const,
+      imperativeVerbTier: 'tumi' as const,
+      lockedKinshipOrVocative: 'চাচাতো ভাই (narrative); সেভরেন (vocative)',
+      forbiddenVocativeSubstitutions: ['ভাই'],
+      authorityLevel: 'A' as const,
+      provenance: [18],
+    },
+  ];
+
+  // 1. [P18] (তুমি/ধরো) returns 0 findings; [P29] (তোর/রাখ) returns register_violation
+  const p18: ParagraphPair = {
+    index: 17,
+    englishText:
+      '"Hold the rope steady by the iron ring, Tovan," Sevren said.',
+    banglaText: '"লোহার আংটার কাছে দড়িটা স্থির করে ধরো, তোভান," সেভরেন বলল।',
+  };
+  const p29: ParagraphPair = {
+    index: 28,
+    englishText:
+      '"Keep your hands off the winch lever, Tovan," Sevren said.',
+    banglaText: '"উইঞ্চের হাতল থেকে তোর হাত সরিয়ে রাখ, তোভান," সেভরেন বলল।',
+  };
+  assert.equal(
+    lintParagraphDirectedPronouns(p18, sevrenRules, {
+      characters: sevrenCharacters,
+    }).length,
+    0
+  );
+  const p29Findings = lintParagraphDirectedPronouns(p29, sevrenRules, {
+    characters: sevrenCharacters,
+  });
+  assert.equal(p29Findings.length, 1);
+  assert.equal(p29Findings[0].code, 'register_violation');
+  assert.equal(p29Findings[0].expectedRegister, 'তুমি');
+  assert.equal(p29Findings[0].foundRegister, 'তুই');
+
+  // 2. Sanitizer on [P29]-style pair reverts candidate তুই to draft তুমি (Rule 4.3-S1)
+  const p29Draft =
+    '"উইঞ্চের হাতল থেকে তোমার হাত সরিয়ে রাখো, তোভান," সেভরেন বলল।';
+  const p29Sanitized = sanitizeStage4EditedParagraph({
+    englishParagraph: p29.englishText,
+    draftBanglaParagraph: p29Draft,
+    editedBanglaParagraph: p29.banglaText,
+    characters: sevrenCharacters,
+    directedAddressRules: sevrenRules,
+  } as any);
+  assert.equal(p29Sanitized, p29Draft);
+
+  // 3. [P31] vocative proper name "Sevren" replaced by "ভাই" -> vocative_name_replaced_by_kinship with suggestedRepair restoring সেভরেন, and sanitizer applies it
+  const p31: ParagraphPair = {
+    index: 30,
+    englishText: '"Why would they take the cradle, Sevren?" Tovan asked.',
+    banglaText: '"ওরা খাঁচাটা কেন নেবে, ভাই?" তোভান জিজ্ঞেস করল।',
+  };
+  const p31Findings = lintParagraphDirectedPronouns(p31, sevrenRules, {
+    characters: sevrenCharacters,
+  });
+  const p31VocFinding = p31Findings.find(
+    (f: any) => f.code === 'vocative_name_replaced_by_kinship'
+  );
+  assert.ok(p31VocFinding);
+  assert.ok(p31VocFinding.suggestedRepair?.includes('সেভরেন'));
+
+  const p31Sanitized = sanitizeStage4EditedParagraph({
+    englishParagraph: p31.englishText,
+    draftBanglaParagraph: '"ওরা খাঁচাটা কেন নেবে, সেভরেন?" তোভান জিজ্ঞেস করল।',
+    editedBanglaParagraph: p31.banglaText,
+    characters: sevrenCharacters,
+    directedAddressRules: sevrenRules,
+  } as any);
+  assert.ok(p31Sanitized.includes('সেভরেন'));
+  assert.ok(!p31Sanitized.includes(', ভাই?'));
+
+  // 4. Addendum 1 §E: Two-occurrence vocative control — preserving সেভরেন in occurrence 0 does NOT hide replacement in occurrence 1; mid-quote mention is NOT flagged
+  const twoOccVocative: ParagraphPair = {
+    index: 31,
+    englishText:
+      '"Look at the winch, Sevren," Tovan said. "Why would they take the cradle, Sevren?" Tovan asked.',
+    banglaText:
+      '"উইঞ্চটার দিকে তাকাও, সেভরেন," তোভান বলল। "ওরা খাঁচাটা কেন নেবে, ভাই?" তোভান জিজ্ঞেস করল।',
+  };
+  const twoOccFindings = lintParagraphDirectedPronouns(
+    twoOccVocative,
+    sevrenRules,
+    { characters: sevrenCharacters }
+  );
+  assert.equal(twoOccFindings.length, 1);
+  assert.equal(twoOccFindings[0].code, 'vocative_name_replaced_by_kinship');
+  assert.equal(twoOccFindings[0].occurrenceIndex, 1);
+
+  const midQuoteMention: ParagraphPair = {
+    index: 32,
+    englishText:
+      '"I told Sevren that my brother was waiting by the gate," Tovan said.',
+    banglaText:
+      '"আমি সেভরেনকে বলেছিলাম যে আমার ভাই গেটের কাছে অপেক্ষা করছিল," তোভান বলল।',
+  };
+  assert.equal(
+    lintParagraphDirectedPronouns(midQuoteMention, sevrenRules, {
+      characters: sevrenCharacters,
+    }).length,
+    0
+  );
+
+  // 5. Addendum 1 §F: Narrative vs vocative cousin kinship split ([P28] passes, narrative bare ভাই -> narrative_kinship_bare_bhai, [P46] vocative "cousin" -> vocative_kinship_bare_bhai)
+  const p28NarrativeCorrect: ParagraphPair = {
+    index: 27,
+    englishText: 'Tovan was not merely his cousin; he had been his apprentice for three winters.',
+    banglaText: 'তোভান কেবল তার চাচাতো ভাইই ছিল না; তিন শীতকাল ধরে সে তার শিক্ষানবিশও ছিল।',
+  };
+  assert.equal(
+    lintParagraphDirectedPronouns(p28NarrativeCorrect, sevrenRules, {
+      characters: sevrenCharacters,
+    }).length,
+    0
+  );
+
+  const narrativeBareBhai: ParagraphPair = {
+    index: 28,
+    englishText: 'Tovan was his younger cousin from the valley.',
+    banglaText: 'তোভান ছিল উপত্যকা থেকে আসা তার ছোট ভাই।',
+  };
+  const narrativeKinshipFindings = lintParagraphDirectedPronouns(
+    narrativeBareBhai,
+    sevrenRules,
+    { characters: sevrenCharacters }
+  );
+  assert.ok(
+    narrativeKinshipFindings.some(
+      (f: any) => f.code === 'narrative_kinship_bare_bhai'
+    )
+  );
+
+  const p46VocativeCousin: ParagraphPair = {
+    index: 45,
+    englishText: '"Let the pot cool, cousin," Sevren said.',
+    banglaText: '"কুন্ডটা ঠান্ডা হতে দাও, ভাই," সেভরেন বলল।',
+  };
+  const p46Findings = lintParagraphDirectedPronouns(
+    p46VocativeCousin,
+    sevrenRules,
+    {
+      characters: sevrenCharacters,
+      dyad: { speaker: 'Sevren', addressee: 'Tovan', source: 'ledger' },
+    }
+  );
+  assert.ok(
+    p46Findings.some((f: any) => f.code === 'vocative_kinship_bare_bhai')
+  );
+
+  // 6. B-SPEC Positive B-4.3-P3: English vocative "Farhan" replaced by "ভাই" in Nadia's dialogue -> vocative_name_replaced_by_kinship, repair restores ফারহান
+  const b43P3Characters: CharacterMemoryItem[] = [
+    {
+      id: 'c-nadia',
+      englishName: 'Nadia',
+      banglaName: 'নাদিয়া',
+      relationships: 'Colleague of Farhan',
+      pronouns: 'সে/তার',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+    {
+      id: 'c-farhan',
+      englishName: 'Farhan',
+      banglaName: 'ফারহান',
+      relationships: 'Senior engineer colleague of Nadia',
+      pronouns: 'সে/তার',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+  ];
+  const b43P3Rules = [
+    {
+      speaker: 'Nadia',
+      addressee: 'Farhan',
+      defaultRegister: 'তুমি' as const,
+      imperativeVerbTier: 'tumi' as const,
+      lockedKinshipOrVocative: 'ফারহান',
+      forbiddenVocativeSubstitutions: ['ভাই', 'ভাইয়া', 'দাদা'],
+      authorityLevel: 'A' as const,
+    },
+  ];
+  const b43P3Para: ParagraphPair = {
+    index: 10,
+    englishText:
+      '"Check the load bearing on the west pier, Farhan," Nadia said.',
+    banglaText:
+      '"পশ্চিমের স্তম্ভের ভারবহন ক্ষমতাটা একটু দেখো তো, ভাই," নাদিয়া বলল।',
+  };
+  const b43P3Findings = lintParagraphDirectedPronouns(b43P3Para, b43P3Rules, {
+    characters: b43P3Characters,
+  });
+  assert.equal(b43P3Findings.length, 1);
+  assert.equal(b43P3Findings[0].code, 'vocative_name_replaced_by_kinship');
+  assert.ok(b43P3Findings[0].suggestedRepair?.includes('ফারহান'));
+
+  // 7. B-SPEC Negative B-4.3-N3 + Scoped shift control (Addendum 1 §B.2): Zamindar -> Bailiff allowedShiftCondition "thief | get out"
+  const b43N3Rules = [
+    {
+      speaker: 'Zamindar',
+      addressee: 'Bailiff',
+      defaultRegister: 'তুমি' as const,
+      imperativeVerbTier: 'tumi' as const,
+      allowedShiftCondition: 'thief | get out',
+      authorityLevel: 'A' as const,
+    },
+  ];
+  const b43N3P38: ParagraphPair = {
+    index: 37,
+    englishText:
+      '"Get out of my courtyard, you thief!" the Zamindar shouted at the Bailiff.',
+    banglaText:
+      '"আমার উঠোন থেকে দূর হয়ে যা, চোর কোথাকার!" জমিদার নায়েবকে চিৎকার করে বললেন।',
+  };
+  assert.equal(
+    lintParagraphDirectedPronouns(b43N3P38, b43N3Rules, {
+      dyad: { speaker: 'Zamindar', addressee: 'Bailiff', source: 'ledger' },
+    }).length,
+    0
+  );
+
+  // Scoped-shift control: trigger in occurrence 0 does NOT exempt occurrence 1 in the same paragraph
+  const scopedShiftControl: ParagraphPair = {
+    index: 38,
+    englishText:
+      '"Get out, you thief!" the Zamindar shouted. "Bring the rent ledger tomorrow," the Zamindar said.',
+    banglaText:
+      '"দূর হয়ে যা, চোর কোথাকার!" জমিদার চিৎকার করলেন। "কাল খাজনার খাতাটা নিয়ে আয়," জমিদার বললেন।',
+  };
+  const scopedFindings = lintParagraphDirectedPronouns(
+    scopedShiftControl,
+    b43N3Rules,
+    {
+      dyad: { speaker: 'Zamindar', addressee: 'Bailiff', source: 'ledger' },
+    }
+  );
+  assert.equal(scopedFindings.length, 1);
+  assert.equal(scopedFindings[0].occurrenceIndex, 1);
+
+  // 8. Stage 5 rule resolution (Addendum 1 §G): Stage 1 Level A beats conflicting Stage 4 lock and emits stage4_ledger_conflict
+  const stage5Report = mergeVerificationReportWithTerminologyLint({
+    paragraphs: [p18],
+    terminology: [],
+    aiReport: {
+      overallScore: 95,
+      fidelitySummary: 'Good',
+      isComplete: true,
+      issues: [],
+      checkedAt: '2026-11-14T00:00:00Z',
+    },
+    characters: sevrenCharacters,
+    directedAddressRules: sevrenRules,
+    stage4RegisterLocks: [
+      {
+        dyad: { speaker: 'Sevren', addressee: 'Tovan' },
+        register: 'তুই',
+        authorityLevel: 'C',
+        provenance: [2, 5],
+      },
+    ],
+  } as any);
+  assert.ok(
+    stage5Report.issues.some((i) =>
+      i.description.includes('stage4_ledger_conflict')
+    )
+  );
+
+  // 9. Secondary soft check: buildCrossChunkContinuityBlock includes DIALOGUE REGISTER section
+  const continuityBlock = buildCrossChunkContinuityBlock({
+    priorTranslatedPairs: [p18, p29],
+    currentChunkEnglishParagraphs: [p31.englishText],
+    characters: sevrenCharacters,
+    terminology: [],
+    directedAddressRules: sevrenRules,
+  } as any);
+  assert.ok(continuityBlock.includes('DIALOGUE REGISTER'));
+});
+
+test('T-4.3-05: imperative_verb_register_signature_eso_vs_ay (D-23 + B-4.3-P1 + B-4.3-N1 + homograph guard + mixed-occurrence sanitizer)', () => {
+  const extractDialogueSecondPersonRegisterSignatures = (
+    pph43Terminology as Record<string, any>
+  ).extractDialogueSecondPersonRegisterSignatures;
+  const lintParagraphDirectedPronouns = (
+    pph43Terminology as Record<string, any>
+  ).lintParagraphDirectedPronouns;
+
+  assert.equal(
+    typeof extractDialogueSecondPersonRegisterSignatures,
+    'function'
+  );
+  assert.equal(typeof lintParagraphDirectedPronouns, 'function');
+
+  // 1. Set A D-23: এসো -> {tumi}, আয় in imperative position before vocative -> {tui}
+  const esoSig = extractDialogueSecondPersonRegisterSignatures(
+    '"লণ্ঠনটা কাছে নিয়ে এসো, সুবিমল," প্রাণবেশ বললেন।'
+  );
+  assert.equal(esoSig.families.has('tumi'), true);
+  assert.equal(esoSig.families.has('tui'), false);
+
+  const aySig = extractDialogueSecondPersonRegisterSignatures(
+    '"লণ্ঠনটা কাছে নিয়ে আয়, সুবিমল," প্রাণবেশ বললেন।'
+  );
+  assert.equal(aySig.families.has('tui'), true);
+  assert.equal(aySig.families.has('tumi'), false);
+
+  // 2. Mandatory Homograph Guard (§5.3 step 4): noun "মাসিক আয়" and suffixed "করটুকুই" return empty set
+  const homographSig = extractDialogueSecondPersonRegisterSignatures(
+    '"মাসিক আয় দিয়ে পৌরসভার করটুকুই কোনোমতে ওঠে।"'
+  );
+  assert.equal(homographSig.families.size, 0);
+
+  // Additional homograph exclusions: বাবু দে, খান সাহেব, পৌরসভার কর, জমির কর, সারাদিন -> all excluded
+  const extraHomographs = extractDialogueSecondPersonRegisterSignatures(
+    '"বাবু দে এবং খান সাহেব সারাদিন পৌরসভার কর ও জমির কর হিসাব করলেন।"'
+  );
+  assert.equal(extraHomographs.families.size, 0);
+
+  // Pronoun genitive + verb ("তোমার কর") is NOT excluded by the genitive-noun rule
+  const pronounGenitiveSig = extractDialogueSecondPersonRegisterSignatures(
+    '"এটা তোমার, কর যা বলছি।"'
+  );
+  assert.equal(pronounGenitiveSig.families.has('tumi'), true);
+
+  // 3. Rule 4.3-S1 on D-23 pair: reverts unauthorized এসো -> আয় mutation under Pranabesh -> Subimal = তুমি
+  const subimalCharacters: CharacterMemoryItem[] = [
+    {
+      id: 'c-pranabesh',
+      englishName: 'Pranabesh',
+      banglaName: 'প্রাণবেশ',
+      relationships: 'Surveyor',
+      pronouns: 'তিনি/তাঁর',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+    {
+      id: 'c-subimal',
+      englishName: 'Subimal',
+      banglaName: 'সুবিমল',
+      relationships: 'Assistant to Pranabesh',
+      pronouns: 'সে/তার',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+  ];
+  const subimalRules = [
+    {
+      speaker: 'Pranabesh',
+      addressee: 'Subimal',
+      defaultRegister: 'তুমি' as const,
+      imperativeVerbTier: 'tumi' as const,
+      authorityLevel: 'A' as const,
+    },
+  ];
+  const d23English = '"Bring the lantern closer, Subimal," Pranabesh said.';
+  const d23Draft = '"লণ্ঠনটা কাছে নিয়ে এসো, সুবিমল," প্রাণবেশ বললেন।';
+  const d23Candidate = '"লণ্ঠনটা কাছে নিয়ে আয়, সুবিমল," প্রাণবেশ বললেন।';
+
+  const d23Sanitized = sanitizeStage4EditedParagraph({
+    englishParagraph: d23English,
+    draftBanglaParagraph: d23Draft,
+    editedBanglaParagraph: d23Candidate,
+    characters: subimalCharacters,
+    directedAddressRules: subimalRules,
+  } as any);
+  assert.equal(d23Sanitized, d23Draft);
+
+  // 4. Addendum 1 §A.2: Mixed-occurrence sanitizer test — occurrence 0 preserves valid Stage 4 polish while occurrence 1 reverts এসো -> আয়
+  const mixedOccEnglish =
+    '"Hold the rod steady, Subimal," Pranabesh said. "Bring the lantern closer, Subimal," Pranabesh said.';
+  const mixedOccDraft =
+    '"দণ্ডটা ভালো করে ধরো, সুবিমল," প্রাণবেশ বললেন। "লণ্ঠনটা কাছে নিয়ে এসো, সুবিমল," প্রাণবেশ বললেন।';
+  const mixedOccCandidate =
+    '"দণ্ডটা শক্ত করে ধরো, সুবিমল," প্রাণবেশ বললেন। "লণ্ঠনটা কাছে নিয়ে আয়, সুবিমল," প্রাণবেশ বললেন।';
+  const mixedOccSanitized = sanitizeStage4EditedParagraph({
+    englishParagraph: mixedOccEnglish,
+    draftBanglaParagraph: mixedOccDraft,
+    editedBanglaParagraph: mixedOccCandidate,
+    characters: subimalCharacters,
+    directedAddressRules: subimalRules,
+  } as any);
+  assert.ok(
+    mixedOccSanitized.includes('"দণ্ডটা শক্ত করে ধরো, সুবিমল,"'),
+    'Must preserve legitimate Stage 4 edit in occurrence 0'
+  );
+  assert.ok(
+    mixedOccSanitized.includes('"লণ্ঠনটা কাছে নিয়ে এসো, সুবিমল,"'),
+    'Must revert mutated occurrence 1 back to এসো'
+  );
+
+  // 5. B-SPEC Positive B-4.3-P1: Master Harun -> Apprentice Rafi = তুমি ("দাও তো" -> "দে তো" reverted to "দাও তো")
+  const b43P1Characters: CharacterMemoryItem[] = [
+    {
+      id: 'c-harun',
+      englishName: 'Master Harun',
+      banglaName: 'ওস্তাদ হারুন',
+      relationships: 'Master craftsman',
+      pronouns: 'তিনি/তাঁর',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+    {
+      id: 'c-rafi',
+      englishName: 'Rafi',
+      banglaName: 'রাফি',
+      relationships: 'Apprentice to Master Harun',
+      pronouns: 'সে/তার',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+  ];
+  const b43P1Rules = [
+    {
+      speaker: 'Master Harun',
+      addressee: 'Rafi',
+      defaultRegister: 'তুমি' as const,
+      imperativeVerbTier: 'tumi' as const,
+      authorityLevel: 'A' as const,
+    },
+  ];
+  const b43P1English =
+    '"Hand me the cold chisel, Rafi," Master Harun said without looking up from the vise.';
+  const b43P1Draft =
+    '"ঠান্ডা বাটালিটা দাও তো, রাফি," ভাইস থেকে চোখ না তুলেই ওস্তাদ হারুন বললেন।';
+  const b43P1Candidate =
+    '"ঠান্ডা বাটালিটা দে তো, রাফি," ভাইস থেকে চোখ না তুলেই ওস্তাদ হারুন বললেন।';
+
+  assert.equal(
+    extractDialogueSecondPersonRegisterSignatures(b43P1Draft).families.has(
+      'tumi'
+    ),
+    true
+  );
+  assert.equal(
+    extractDialogueSecondPersonRegisterSignatures(b43P1Candidate).families.has(
+      'tui'
+    ),
+    true
+  );
+
+  const b43P1Sanitized = sanitizeStage4EditedParagraph({
+    englishParagraph: b43P1English,
+    draftBanglaParagraph: b43P1Draft,
+    editedBanglaParagraph: b43P1Candidate,
+    characters: b43P1Characters,
+    directedAddressRules: b43P1Rules,
+  } as any);
+  assert.ok(b43P1Sanitized.includes('দাও তো, রাফি'));
+  assert.ok(!b43P1Sanitized.includes('দে তো, রাফি'));
+
+  // 6. B-SPEC Negative B-4.3-N1: Clerk -> Babu Dey = আপনি with "বাবু দে", "মাসিক আয়", "পৌরসভার করটুকুই" -> 0 false positives
+  const b43N1Characters: CharacterMemoryItem[] = [
+    {
+      id: 'c-clerk',
+      englishName: 'Clerk',
+      banglaName: 'কেরানি',
+      relationships: 'Office clerk',
+      pronouns: 'তিনি/তাঁর',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+    {
+      id: 'c-babu-dey',
+      englishName: 'Babu Dey',
+      banglaName: 'বাবু দে',
+      relationships: 'Senior proprietor',
+      pronouns: 'তিনি/তাঁর',
+      personality: '',
+      speakingStyle: '',
+      notes: '',
+    },
+  ];
+  const b43N1Rules = [
+    {
+      speaker: 'Clerk',
+      addressee: 'Babu Dey',
+      defaultRegister: 'আপনি' as const,
+      imperativeVerbTier: 'apni' as const,
+      authorityLevel: 'A' as const,
+    },
+  ];
+  const b43N1Para: ParagraphPair = {
+    index: 4,
+    englishText:
+      '"Look at the ledger, Babu Dey," the clerk said softly. "The monthly income barely covers the municipal tax."',
+    banglaText:
+      '"খাতাটা দেখুন, বাবু দে," কেরানি নিচু গলায় বললেন। "মাসিক আয় দিয়ে পৌরসভার করটুকুই কোনোমতে ওঠে।"',
+  };
+  const b43N1Findings = lintParagraphDirectedPronouns(b43N1Para, b43N1Rules, {
+    characters: b43N1Characters,
+    dyad: { speaker: 'Clerk', addressee: 'Babu Dey', source: 'ledger' },
+  });
+  assert.equal(b43N1Findings.length, 0);
+
+  // 7. Addendum 2 §2.2 & §7.1: register_alignment_uncertain flag-only fallback when candidate span cannot be deterministically aligned
+  const uncertainNotes: string[] = [];
+  const unmappedCandidate =
+    '"খাতাটা হাতে লও, সুবিমল," প্রাণবেশ বললেন। "তোর হিসাব মেলাও।"';
+  const uncertainSanitized = sanitizeStage4EditedParagraph({
+    englishParagraph: d23English,
+    draftBanglaParagraph: d23Draft,
+    editedBanglaParagraph: unmappedCandidate,
+    characters: subimalCharacters,
+    directedAddressRules: subimalRules,
+    editorialNotes: uncertainNotes,
+  } as any);
+  assert.equal(uncertainSanitized, unmappedCandidate);
+  assert.ok(
+    uncertainNotes.some((n) => n.includes('register_alignment_uncertain'))
+  );
+});
+
