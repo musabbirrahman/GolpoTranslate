@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import type {
   BanglaSecondPersonRegister,
   CharacterMemoryItem,
@@ -120,6 +120,8 @@ export function clearModelExecutionHistory(): void {
   modelExecutionHistory.length = 0;
 }
 
+const DEFAULT_MODEL_ATTEMPT_TIMEOUT_MS = 25_000;
+
 async function generateJsonWithModelFallback(
   ai: GoogleGenAI,
   params: {
@@ -128,6 +130,7 @@ async function generateJsonWithModelFallback(
     responseSchema: Record<string, unknown>;
     models?: ReadonlyArray<string>;
     preferredModel?: string;
+    timeoutMs?: number;
   }
 ) {
   let lastModelError: unknown;
@@ -143,6 +146,7 @@ async function generateJsonWithModelFallback(
         : FALLBACK_MODELS;
   const attemptedModels: string[] = [];
   const startTime = Date.now();
+  const attemptTimeoutMs = params.timeoutMs ?? DEFAULT_MODEL_ATTEMPT_TIMEOUT_MS;
   for (let idx = 0; idx < candidateModels.length; idx++) {
     const modelName = candidateModels[idx];
     const maxAttemptsForModel = idx === 0 ? 2 : 1;
@@ -152,7 +156,14 @@ async function generateJsonWithModelFallback(
       } else {
         await new Promise((r) => setTimeout(r, 1500));
       }
+      const controller = new AbortController();
+      const timeoutTimer = setTimeout(() => {
+        controller.abort(
+          new Error(`Model ${modelName} request timed out after ${attemptTimeoutMs}ms`)
+        );
+      }, attemptTimeoutMs);
       try {
+        const isGemini3Or4 = /^gemini-[34]/i.test(modelName);
         const response = await ai.models.generateContent({
           model: modelName,
           contents: params.contents,
@@ -160,6 +171,14 @@ async function generateJsonWithModelFallback(
             systemInstruction: params.systemInstruction,
             responseMimeType: 'application/json',
             responseSchema: params.responseSchema,
+            abortSignal: controller.signal,
+            ...(isGemini3Or4
+              ? {
+                  thinkingConfig: {
+                    thinkingLevel: ThinkingLevel.LOW,
+                  },
+                }
+              : {}),
           },
         });
         modelExecutionHistory.push({
@@ -177,13 +196,26 @@ async function generateJsonWithModelFallback(
       } catch (err: unknown) {
         lastModelError = err;
         const msg = err instanceof Error ? err.message : String(err ?? '');
+        const errName = err instanceof Error ? err.name : '';
+        const isTimeoutOrAbort =
+          controller.signal.aborted ||
+          errName === 'AbortError' ||
+          errName === 'TimeoutError' ||
+          /abort|timeout|timed out|deadline|504/i.test(msg);
         const isTransientOrModelUnavailable =
+          isTimeoutOrAbort ||
           /503|429|500|502|504|404|UNAVAILABLE|RESOURCE_EXHAUSTED|NOT_FOUND|high demand|overloaded|deadline|timeout|fetch failed/i.test(
             msg
           );
         if (!isTransientOrModelUnavailable) {
           throw err;
         }
+        if (isTimeoutOrAbort) {
+          // Fail over immediately to the next model instead of stalling another timeout window.
+          break;
+        }
+      } finally {
+        clearTimeout(timeoutTimer);
       }
     }
   }
@@ -2552,8 +2584,12 @@ ${numberedSource}`;
     ? parsed.translatedParagraphs.map((p) => (typeof p === 'string' ? p : String(p ?? '')))
     : [];
 
-  // Ensure exact 1-to-1 length alignment
-  const alignedParagraphs = params.paragraphs.map((_, idx) => (output[idx] ?? '').trim());
+  // Ensure exact 1-to-1 length alignment and guard against back-to-back model repetition
+  const alignedParagraphs = params.paragraphs.map((engPara, idx) =>
+    deduplicateRepeatedParagraphText((output[idx] ?? '').trim(), {
+      englishParagraph: engPara,
+    })
+  );
 
   // Extract and validate optional `discoveredTerms` against current chunk source, Bangla translation, and glossary snapshot
   const rawCandidates = extractRawStage3DiscoveredCandidates(parsed.discoveredTerms);
@@ -2785,6 +2821,95 @@ MANDATORY LINT-GUIDED CORRECTION SAFEGUARDS (CRITICAL):
  * 3. Introduce a new high-severity definite glossary violation that was not present in the Stage 3 draft.
  * 4. Drop required Markdown italics (*...*) that were present in both the English source and Stage 3 draft.
  */
+function isBackToBackTokenRepeat(text: string, normFn: (s: string) => string): boolean {
+  const tokens = text.trim().split(/\s+/).filter(Boolean);
+  if (tokens.length < 4 || tokens.length % 2 !== 0) return false;
+  const half = tokens.length / 2;
+  return (
+    normFn(tokens.slice(0, half).join(' ')) ===
+    normFn(tokens.slice(half).join(' '))
+  );
+}
+
+/**
+ * Strips accidental back-to-back full-paragraph duplication emitted by an LLM
+ * (e.g. returning `X\n\nX`, `X X`, or in Stage 4 returning `DRAFT BANGLA` followed
+ * immediately by the revised paragraph), unless the English source itself repeats.
+ */
+export function deduplicateRepeatedParagraphText(
+  text: string,
+  options?: {
+    englishParagraph?: string;
+    draftBanglaParagraph?: string;
+  }
+): string {
+  const trimmed = (text ?? '').trim();
+  if (!trimmed) return '';
+
+  const eng = (options?.englishParagraph ?? '').trim();
+  if (eng && isBackToBackTokenRepeat(eng, (s) => normalizeEnglishTerm(s).toLowerCase())) {
+    return trimmed;
+  }
+
+  const normBnCollapse = (s: string) =>
+    normalizeBanglaUnicode(s.replace(/\s+/g, ' ').trim());
+
+  // 1. Check newline-delimited back-to-back repetition first to preserve single-copy formatting
+  const lineBreaks = [...trimmed.matchAll(/\n+/g)];
+  for (const br of lineBreaks) {
+    const idx = br.index ?? -1;
+    if (idx <= 0) continue;
+    const first = trimmed.slice(0, idx).trim();
+    const second = trimmed.slice(idx + br[0].length).trim();
+    if (
+      first &&
+      second &&
+      first.split(/\s+/).length >= 2 &&
+      normBnCollapse(first) === normBnCollapse(second)
+    ) {
+      return first;
+    }
+  }
+
+  // 2. Check whitespace-token back-to-back repetition (e.g. `Sentence1. Sentence2. Sentence1. Sentence2.`)
+  const tokens = trimmed.split(/\s+/).filter(Boolean);
+  if (tokens.length >= 4 && tokens.length % 2 === 0) {
+    const half = tokens.length / 2;
+    const firstHalf = tokens.slice(0, half).join(' ');
+    const secondHalf = tokens.slice(half).join(' ');
+    if (normBnCollapse(firstHalf) === normBnCollapse(secondHalf)) {
+      return firstHalf;
+    }
+  }
+
+  // 3. Stage 4 specific check: if edited output starts with an echoed complete Stage 3 draft
+  //    followed by another complete translation of the same English paragraph, keep only the revision.
+  const draft = (options?.draftBanglaParagraph ?? '').trim();
+  if (draft && draft.split(/\s+/).length >= 3 && /[।?!]["”'’)\]*]*$/u.test(draft)) {
+    const normEdited = normalizeBanglaUnicode(trimmed);
+    const normDraft = normalizeBanglaUnicode(draft);
+    if (normEdited.startsWith(normDraft) && normEdited.length > normDraft.length) {
+      const remainderRaw = normEdited.slice(normDraft.length);
+      if (/^\s+/.test(remainderRaw)) {
+        const remainder = remainderRaw.trim();
+        const draftSentCount = splitBanglaSentences(normDraft).length;
+        const remainderSentCount = splitBanglaSentences(remainder).length;
+        const engSentCount = eng ? splitEnglishSentences(eng).length : 1;
+        if (
+          remainder.split(/\s+/).length >= 3 &&
+          draftSentCount >= Math.max(1, engSentCount) &&
+          (remainderSentCount >= Math.max(1, engSentCount) ||
+            remainder.length >= normDraft.length * 0.65)
+        ) {
+          return remainder;
+        }
+      }
+    }
+  }
+
+  return trimmed;
+}
+
 export function sanitizeStage4EditedParagraph(params: {
   englishParagraph: string;
   draftBanglaParagraph: string;
@@ -2799,7 +2924,10 @@ export function sanitizeStage4EditedParagraph(params: {
 }): string {
   const english = (params.englishParagraph ?? '').trim();
   const draft = (params.draftBanglaParagraph ?? '').trim();
-  let edited = (params.editedBanglaParagraph ?? '').trim();
+  let edited = deduplicateRepeatedParagraphText(params.editedBanglaParagraph ?? '', {
+    englishParagraph: english,
+    draftBanglaParagraph: draft,
+  });
   if (!english || !draft || !edited) {
     return edited || draft;
   }

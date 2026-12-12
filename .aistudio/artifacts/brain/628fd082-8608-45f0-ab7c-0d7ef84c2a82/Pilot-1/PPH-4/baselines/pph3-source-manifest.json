@@ -1,0 +1,140 @@
+{
+  "milestone": "PPH-3 Frozen Baseline Snapshot (Pre-PPH-4 — Protocol 3A Reference)",
+  "recordedAt": "2026-11-12T10:54:01Z",
+  "hardenedAt": "2026-11-13T02:42:45Z",
+  "runtimeEnvironment": {
+    "nodeVersion": "v22.23.2",
+    "tsxVersion": "v4.23.15",
+    "npmVersion": "10.9.8",
+    "bunVersion": "1.4.4",
+    "platform": "linux",
+    "originalSnapshotDirectory": "/tmp/pph3-frozen-snapshot",
+    "durableSnapshotDirectory": "Pilot-1/PPH-4/baselines/pph3-frozen-files"
+  },
+  "dependencies": {
+    "@google/genai": "^2.32.0",
+    "@hookform/resolvers": "^5.2.1",
+    "autoprefixer": "^10.4.21",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.553.0",
+    "mammoth": "^1.13.0",
+    "motion": "^12.23.24",
+    "next": "^15.4.9",
+    "postcss": "^8.5.6",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "tailwind-merge": "^3.3.1",
+    "typescript": "5.9.3"
+  },
+  "resolvedCriticalPackages": {
+    "@google/genai": {
+      "declaredRange": "^2.32.0",
+      "resolvedInstalledVersion": "2.32.0",
+      "lockfileEntry": "@google/genai@2.32.0",
+      "evidenceLabel": "Directly verified"
+    }
+  },
+  "sourceAndConfigFiles": [
+    {
+      "path": "lib/types.ts",
+      "sha256": "6341e8daadaab90aeb4e669dc9960846807554be0578a8952266144ab015bb23",
+      "lines": 318,
+      "bytes": 8104
+    },
+    {
+      "path": "lib/chunker.ts",
+      "sha256": "741e899c19474fdaf8bdbd863f88df9c90c0093e432ae10103688d187ef65703",
+      "lines": 1453,
+      "bytes": 49987
+    },
+    {
+      "path": "lib/chunker.test.ts",
+      "sha256": "8fc07bc4cecbd423c882282ce0d3d1276907daea3fe32ebc45e21b48c144c31f",
+      "lines": 1716,
+      "bytes": 75281,
+      "unitTestsCount": 36
+    },
+    {
+      "path": "lib/terminology.ts",
+      "sha256": "22ef13acac7e8427a831da7480dc9467362a2bacba01e69e8524aa199f594fe4",
+      "lines": 11681,
+      "bytes": 406007
+    },
+    {
+      "path": "lib/gemini-service.ts",
+      "sha256": "81d0575a2e98bd1f22a5d8f5b8c5c50acb73b82cc499096a4ab41bd59f917ba6",
+      "lines": 4518,
+      "bytes": 219178
+    },
+    {
+      "path": "lib/terminology.test.ts",
+      "sha256": "b431a6253eceaa35571be870cb0bc90bdcea89a1cc32d4ef3b40f5a1f4dface8",
+      "lines": 19450,
+      "bytes": 803576,
+      "unitTestsCount": 176
+    },
+    {
+      "path": "app/api/translate/route.ts",
+      "sha256": "317c547e3dc559b3b0ca3855f4a3c0b1dca9e138089e42b2726adfe35bb6fbe8",
+      "lines": 144,
+      "bytes": 5225
+    },
+    {
+      "path": "package.json",
+      "sha256": "be1a944c0337bc5d06f9c815f7a13911565d502bfe1c64211f4db6dd1b5a88df",
+      "lines": 40,
+      "bytes": 999
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "68015f80f40f7f7523e2575b8ddac5f410455a3a9148da9a037df33ed7193c8d",
+      "lines": 29,
+      "bytes": 658
+    },
+    {
+      "path": "next.config.ts",
+      "sha256": "f850c0166355ee9c296bdf04a6c0f2a598b70550e0d62ff3c8f758a17a325e85",
+      "lines": 36,
+      "bytes": 870
+    }
+  ],
+  "hardeningAdditions_2026_11_13": {
+    "lockfile": {
+      "path": "bun.lock",
+      "archivedCopyPath": "Pilot-1/PPH-4/baselines/pph3-frozen-files/bun.lock",
+      "sha256": "90ad43a18985a8fbf6d08fcd6017d021b3134aa8ad6c13d11070880cf9cd0428",
+      "lines": 2122,
+      "bytes": 242303,
+      "matchesPublicRepoAndExport": true,
+      "evidenceLabel": "Directly verified"
+    },
+    "evaluationRunner": {
+      "path": "Pilot-1/diagnostics/run-pilot-1.ts",
+      "sha256": "4a351bdad69a8120b864e9885f89e448ee8b758944391a0695749cfb8ae2c22e",
+      "lines": 717,
+      "newlineCount": 716,
+      "bytes": 25678,
+      "evidenceLabel": "Directly verified"
+    },
+    "lockfileRestoreVerification": {
+      "command": "bun install --frozen-lockfile",
+      "bunVersion": "1.4.4",
+      "packagesInstalled": 887,
+      "installDurationMs": 3420,
+      "restoredGoogleGenAiVersion": "2.32.0",
+      "legacyUnitTestVerificationCommand": "npx tsx --test lib/chunker.test.ts lib/terminology.test.ts",
+      "legacyUnitTestsPassed": 212,
+      "legacyUnitTestsFailed": 0,
+      "legacyUnitTestDurationMs": 3304.9,
+      "status": "PASS",
+      "evidenceLabel": "Independently reproduced"
+    }
+  },
+  "totals": {
+    "filesCount": 10,
+    "totalLines": 39385,
+    "totalBytes": 1569885,
+    "legacyUnitTestsTotal": 212
+  }
+}

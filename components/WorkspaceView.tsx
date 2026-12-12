@@ -24,6 +24,7 @@ import type {
   AppSettings,
   CharacterMemoryItem,
   Chapter,
+  EditorialChange,
   HistoryActionType,
   ParagraphPair,
   ParagraphRefinementAction,
@@ -73,6 +74,7 @@ import {
 import VoiceAndControlsPanel from './VoiceAndControlsPanel';
 import ContextAndMemoryPanel from './ContextAndMemoryPanel';
 import VerificationAndEditorialPanel from './VerificationAndEditorialPanel';
+import { parseJsonResponse } from '@/lib/api-client';
 
 export interface WorkspaceViewProps {
   project: TranslationProject;
@@ -912,10 +914,12 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Stage 1 Literary Understanding failed');
-      }
+      const data = await parseJsonResponse<{
+        storyContext?: StoryContextProfile | null;
+        extractedCharacters?: CharacterMemoryItem[];
+        extractedTerminology?: TerminologyMemoryItem[];
+        stage1Coverage?: Chapter['stage1Coverage'];
+      }>(res, '/api/translate', 'Stage 1 Literary Understanding failed');
 
       // 2. Read authoritative latest project state after async boundary
       const latestProj = ctx.getProject();
@@ -1064,10 +1068,9 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Stage 2 Author Voice Analysis failed');
-      }
+      const data = await parseJsonResponse<{
+        styleProfile?: Partial<Record<keyof StyleProfile, unknown>> | null;
+      }>(res, '/api/translate', 'Stage 2 Author Voice Analysis failed');
 
       const outcome = applyStage2ResponseToLatestProject({
         targetProjectId,
@@ -1724,13 +1727,14 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
           }),
         });
 
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(
-            data.error ||
-              `Failed on chunk ${chunk.chunkIndex + 1} of ${currentPlan.chunks.length}`
-          );
-        }
+        const data = await parseJsonResponse<{
+          translatedParagraphs?: unknown[];
+          discoveredTerms?: Partial<TerminologyMemoryItem>[];
+        }>(
+          res,
+          '/api/translate',
+          `Failed on chunk ${chunk.chunkIndex + 1} of ${currentPlan.chunks.length}`
+        );
 
         // 3. Verify sequence and project/chapter identity after async boundary
         if (!isCurrentStage3Run()) {
@@ -2330,10 +2334,11 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Stage 4 Literary Editing failed');
-      }
+      const data = await parseJsonResponse<{
+        editedParagraphs?: string[];
+        editorialNotes?: string[];
+        editorialChanges?: EditorialChange[];
+      }>(res, '/api/translate', 'Stage 4 Literary Editing failed');
 
       if (!Array.isArray(data.editedParagraphs)) {
         throw new Error(
@@ -2583,9 +2588,14 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Stage 5 Accuracy Verification failed');
+      const data = await parseJsonResponse<{
+        report?: VerificationReport;
+      }>(res, '/api/translate', 'Stage 5 Accuracy Verification failed');
+
+      if (!data.report || typeof data.report !== 'object') {
+        throw new Error(
+          'Stage 5 Accuracy Verification returned an invalid response: missing verification report.'
+        );
       }
 
       // 3. Verify project identity first
@@ -3025,10 +3035,11 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Paragraph refinement failed');
-      }
+      const data = await parseJsonResponse<{
+        refinedBangla: string;
+        rationale: string;
+        retainedExisting?: boolean;
+      }>(res, '/api/translate', 'Paragraph refinement failed');
 
       // Check if this request is still active (not superseded by a newer request for the same paragraph)
       const currentActive = ctx.getActiveRefineRequests();

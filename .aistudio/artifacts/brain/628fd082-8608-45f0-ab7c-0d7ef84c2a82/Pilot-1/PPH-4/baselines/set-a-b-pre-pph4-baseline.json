@@ -1,0 +1,101 @@
+{
+  "milestone": "PPH-3 Frozen Pre-PPH-4 Baseline Execution",
+  "executedAt": "2026-11-12T07:50:56.974Z",
+  "summary": {
+    "legacyBaselineTests": {
+      "command": "npx tsx --test lib/chunker.test.ts lib/terminology.test.ts",
+      "chunkerTestCount": 36,
+      "terminologyTestCount": 176,
+      "total": 212,
+      "passed": 212,
+      "failed": 0,
+      "durationMs": 3013.62,
+      "rawLogSha256": "18b06e30020a4f79d864482f638dfc9934859d5c75783dfa95a0e17cea57fe88"
+    },
+    "setA_KnownRegressions": {
+      "total": 27,
+      "passedOnUnmodifiedPPH3": 0,
+      "failedOnUnmodifiedPPH3_FailBeforeConfirmed": 27,
+      "notes": "All 27 Set A defect-protection assertions fail on unmodified PPH-3 (including T-4.1-04 where 'ninety-two hundredths' is parsed as quantity 92 rather than fraction 92/100, and T-4.3-01 where buildCrossChunkContinuityBlock omits directed 2nd-person dialogue pronoun locks altogether)."
+    },
+    "setBSpec_PositiveChallenge": {
+      "total": 18,
+      "passedOnUnmodifiedPPH3": 0,
+      "failedOnUnmodifiedPPH3_FailBeforeConfirmed": 18
+    },
+    "setBSpec_NegativeOvercorrectionGuards": {
+      "total": 18,
+      "passedOnUnmodifiedPPH3_ZeroFalsePositives": 18,
+      "failedOnUnmodifiedPPH3": 0
+    }
+  },
+  "setA_Results": [
+    { "id": "T-4.1-01", "milestone": "PPH-4.1", "passedOnPPH3": false, "observation": "englishFacts=['four hundred percent'], issues=0 (77777ggggg ignored)" },
+    { "id": "T-4.1-02", "milestone": "PPH-4.1", "passedOnPPH3": false, "observation": "sanitizedContains77777=false (Stage 4 *]]]]]]৪০০ggggg* accepted)" },
+    { "id": "T-4.1-03", "milestone": "PPH-4.1", "passedOnPPH3": false, "observation": "englishFacts=[seven inches, ninety-two hundredths, fifty-nine carried], issues=0 ('৯২ শতাংশের' not flagged)" },
+    { "id": "T-4.1-04", "milestone": "PPH-4.1", "passedOnPPH3": false, "observation": "'ninety-two hundredths' parsed as kind='quantity' (value 92) instead of kind='fraction' (92/100)" },
+    { "id": "T-4.4-01", "milestone": "PPH-4.4", "passedOnPPH3": false, "observation": "p11Findings=0, p41Findings=0 (ungrounded 'টিম্বার ট্রাস্ট' not flagged on 'timber lease' / 'timber brokerage')" },
+    { "id": "T-4.4-02", "milestone": "PPH-4.4", "passedOnPPH3": false, "observation": "keptLease=false (Stage 4 overwrite 'সিলেটের টিম্বার ট্রাস্টের' accepted)" },
+    { "id": "T-4.4-03", "milestone": "PPH-4.4", "passedOnPPH3": false, "observation": "chapterIssues=0 (unfiltered chapter glossary passed to Stage 4 Window 1)" },
+    { "id": "T-4.5A-01", "milestone": "PPH-4.5A", "passedOnPPH3": false, "observation": "collapsed=false ('ক্যানভাস বা ক্যানভাসের ঝাঁপগুলো' retained)" },
+    { "id": "T-4.5A-02", "milestone": "PPH-4.5A", "passedOnPPH3": false, "observation": "collapsed=false ('একটা নার্ভাস টিক বা কাঁপুনি' retained)" },
+    { "id": "T-4.5B-01", "milestone": "PPH-4.5B", "passedOnPPH3": false, "observation": "repaired=false ('ম্যাকিন্টশের পশমি কফিতে' retained)" },
+    { "id": "T-4.5B-02", "milestone": "PPH-4.5B", "passedOnPPH3": false, "observation": "normalized=false ('পকেট-ছাকুর' retained)" },
+    { "id": "T-4.5C-01", "milestone": "PPH-4.5C", "passedOnPPH3": false, "observation": "findings=0 ('লিখে দিয়েছিলাম' for 'dictated' not flagged)" },
+    { "id": "T-4.5C-02", "milestone": "PPH-4.5C", "passedOnPPH3": false, "observation": "findings=0 ('লুকিয়ে ছিলেন' for 'lingered' not flagged)" },
+    { "id": "T-4.5C-03", "milestone": "PPH-4.5C", "passedOnPPH3": false, "observation": "repaired=false ('ওজন ও মেজাজে' for iron 'weight and temper' retained)" },
+    { "id": "T-4.5C-04", "milestone": "PPH-4.5C", "passedOnPPH3": false, "observation": "preservedDry=false (Stage 4 dropped 'শুষ্ক' from 'bone-dry heat')" },
+    { "id": "T-4.5C-05", "milestone": "PPH-4.5C", "passedOnPPH3": false, "observation": "normalized=false ('দয়া করে' for WhatsApp 'pls' retained)" },
+    { "id": "T-4.5C-06", "milestone": "PPH-4.5C", "passedOnPPH3": false, "observation": "sanitizedOutput='কাঁচ-প্রতিষ্ঠাতা' ('glass-founder' not caught by sanitizeSpecialistFalseFriendTranslation)" },
+    { "id": "T-4.3-01", "milestone": "PPH-4.3", "passedOnPPH3": false, "observation": "buildCrossChunkContinuityBlock emits 3rd-person 'সে/তার' only and omits directed 2nd-person dialogue register lock for Zoya <-> Tania" },
+    { "id": "T-4.3-02", "milestone": "PPH-4.3", "passedOnPPH3": false, "observation": "detectsSplit=false (cross-window তুমি vs তুই split on Zoya <-> Tania not detected)" },
+    { "id": "T-4.3-03", "milestone": "PPH-4.3", "passedOnPPH3": false, "observation": "locksApniFromP15=false ([P15] 'আপনি' is outside 3-paragraph tail [P16-P18])" },
+    { "id": "T-4.3-04", "milestone": "PPH-4.3", "passedOnPPH3": false, "observation": "tracksTui=false (buildCrossChunkContinuityBlock only checks hasApni and hasTumi, never hasTui)" },
+    { "id": "T-4.3-05", "milestone": "PPH-4.3", "passedOnPPH3": false, "observation": "revertedImperative=false (Stage 4 'নিয়ে এসো -> নিয়ে আয়' accepted)" },
+    { "id": "T-4.2-01", "milestone": "PPH-4.2", "passedOnPPH3": false, "observation": "issues=0 ('colander': 'ঝাঝরি' vs 'চালনিটা' not in KNOWN_EQUIVALENT_CLUSTERS)" },
+    { "id": "T-4.2-02", "milestone": "PPH-4.2", "passedOnPPH3": false, "observation": "issues=0 ('slip-bolt': 'স্লিপ-বোল্ট' vs 'ছিটকিনি' not in KNOWN_EQUIVALENT_CLUSTERS)" },
+    { "id": "T-4.2-03", "milestone": "PPH-4.2", "passedOnPPH3": false, "observation": "issues=0 ('plank table' and 'copper token/disc' splits not flagged)" },
+    { "id": "T-4.2-04", "milestone": "PPH-4.2", "passedOnPPH3": false, "observation": "issues=0 ('hemp' and 'climbers' splits not flagged)" },
+    { "id": "T-4.2-05", "milestone": "PPH-4.2", "passedOnPPH3": false, "observation": "filteredCount=0, lintFindings=0 ('seventy cold nights' does not match 'fifty cold nights')" }
+  ],
+  "setBSpec_PositiveResults": [
+    { "id": "B-4.1-P1", "milestone": "PPH-4.1", "passedOnPPH3": false, "observation": "containsOriginalCode=false (#ZX//90909-kk# -> #ZX//৮০-kk# accepted)" },
+    { "id": "B-4.1-P2", "milestone": "PPH-4.1", "passedOnPPH3": false, "observation": "contains4444xYz99=false (4444xYz99 -> 4444xYz১৫ accepted)" },
+    { "id": "B-4.1-P3", "milestone": "PPH-4.1", "passedOnPPH3": false, "observation": "issues=0 ('thirty-five thousandths' -> '৩৫ শতাংশ' not flagged)" },
+    { "id": "B-4.1-P4", "milestone": "PPH-4.1", "passedOnPPH3": false, "observation": "issues=0 ('six tenths of a millimetre' -> 'ছয় শতাংশ মিলিমিটারের' not flagged)" },
+    { "id": "B-4.4-P1", "milestone": "PPH-4.4", "passedOnPPH3": false, "observation": "lintFindings=0, keptSaltPans=false ('সল্ট সিন্ডিকেটের' overwrite on 'salt pans' accepted)" },
+    { "id": "B-4.4-P2", "milestone": "PPH-4.4", "passedOnPPH3": false, "observation": "lintFindings=0 ('Tea Board' + 'tea auctions' both rendered as 'টি বোর্ড' not flagged)" },
+    { "id": "B-4.5A-P1", "milestone": "PPH-4.5A", "passedOnPPH3": false, "observation": "collapsed=false ('স্লেট বা স্লেটের খড়খড়িটা' retained)" },
+    { "id": "B-4.5A-P2", "milestone": "PPH-4.5A", "passedOnPPH3": false, "observation": "collapsed=false ('দোলকের বব বা পিন্ডটার' retained)" },
+    { "id": "B-4.5B-P1", "milestone": "PPH-4.5B", "passedOnPPH3": false, "observation": "repaired=false ('সুতির ছেঁড়া কফিতে' retained)" },
+    { "id": "B-4.5B-P2", "milestone": "PPH-4.5B", "passedOnPPH3": false, "observation": "repaired=false ('কয়েন' and 'ছাকু' in prose retained)" },
+    { "id": "B-4.5C-P1", "milestone": "PPH-4.5C", "passedOnPPH3": false, "observation": "findings=0 ('ঘণ্টা-প্রতিষ্ঠাতা', 'মেজাজ', 'লুকিয়ে ছিল', 'লিখে দেবেন' not flagged)" },
+    { "id": "B-4.3-P1", "milestone": "PPH-4.3", "passedOnPPH3": false, "observation": "reverted=false ('দাও তো, রাফি' -> 'দে তো, রাফি' accepted)" },
+    { "id": "B-4.3-P2", "milestone": "PPH-4.3", "passedOnPPH3": false, "observation": "locksApni=false ('আপনি' >3 paragraphs back omitted by buildCrossChunkContinuityBlock)" },
+    { "id": "B-4.3-P3", "milestone": "PPH-4.3", "passedOnPPH3": false, "observation": "keptFarhan=false (vocative 'Farhan' -> 'ভাই' accepted)" },
+    { "id": "B-4.2-P1", "milestone": "PPH-4.2", "passedOnPPH3": false, "observation": "issues=0 ('brass mortar': 'হামানদিস্তা' vs 'খল' not flagged)" },
+    { "id": "B-4.2-P2", "milestone": "PPH-4.2", "passedOnPPH3": false, "observation": "issues=0 ('wire sieve': 'তারের চালনি' vs 'তারের ছাঁকনি' not flagged)" },
+    { "id": "B-4.2-P3", "milestone": "PPH-4.2", "passedOnPPH3": false, "observation": "filtered=0, findings=0 ('twelve monsoon tides' does not match 'nine monsoon tides')" },
+    { "id": "B-4.2-P4", "milestone": "PPH-4.2", "passedOnPPH3": false, "observation": "findings=0 ('silver coin' -> 'রুপালি মুদ্রা' not flagged)" }
+  ],
+  "setBSpec_NegativeResults": [
+    { "id": "B-4.1-N1", "milestone": "PPH-4.1", "passedOnPPH3": true, "observation": "issues=0" },
+    { "id": "B-4.1-N2", "milestone": "PPH-4.1", "passedOnPPH3": true, "observation": "issues=0" },
+    { "id": "B-4.1-N3", "milestone": "PPH-4.1", "passedOnPPH3": true, "observation": "issues=0" },
+    { "id": "B-4.4-N1", "milestone": "PPH-4.4", "passedOnPPH3": true, "observation": "findings=0" },
+    { "id": "B-4.4-N2", "milestone": "PPH-4.4", "passedOnPPH3": true, "observation": "findings=0" },
+    { "id": "B-4.4-N3", "milestone": "PPH-4.4", "passedOnPPH3": true, "observation": "findings=0" },
+    { "id": "B-4.5A-N1", "milestone": "PPH-4.5A", "passedOnPPH3": true, "observation": "preservedExact=true" },
+    { "id": "B-4.5A-N2", "milestone": "PPH-4.5A", "passedOnPPH3": true, "observation": "preservedExact=true" },
+    { "id": "B-4.5B-N1", "milestone": "PPH-4.5B", "passedOnPPH3": true, "observation": "preservedExact=true" },
+    { "id": "B-4.5B-N2", "milestone": "PPH-4.5B", "passedOnPPH3": true, "observation": "preservedExact=true" },
+    { "id": "B-4.5C-N1", "milestone": "PPH-4.5C", "passedOnPPH3": true, "observation": "preservedExact=true" },
+    { "id": "B-4.5C-N2", "milestone": "PPH-4.5C", "passedOnPPH3": true, "observation": "preservedExact=true" },
+    { "id": "B-4.3-N1", "milestone": "PPH-4.3", "passedOnPPH3": true, "observation": "preservedExact=true" },
+    { "id": "B-4.3-N2", "milestone": "PPH-4.3", "passedOnPPH3": true, "observation": "preservedExact=true" },
+    { "id": "B-4.3-N3", "milestone": "PPH-4.3", "passedOnPPH3": true, "observation": "preservedExact=true" },
+    { "id": "B-4.2-N1", "milestone": "PPH-4.2", "passedOnPPH3": true, "observation": "issues=0" },
+    { "id": "B-4.2-N2", "milestone": "PPH-4.2", "passedOnPPH3": true, "observation": "findings=0" },
+    { "id": "B-4.2-N3", "milestone": "PPH-4.2", "passedOnPPH3": true, "observation": "issues=0" }
+  ]
+}

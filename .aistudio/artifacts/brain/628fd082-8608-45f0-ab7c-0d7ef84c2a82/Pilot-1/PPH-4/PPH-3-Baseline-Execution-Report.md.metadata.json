@@ -1,0 +1,5 @@
+{
+  "summary":  "PPH-3 Baseline Execution Report documenting the completed source manifest, model configuration, 212 legacy unit test results, 27 Set A and 36 Set B-SPEC empirical fail-before/zero-false-positive baselines, reconciliation notes, and the Step 5 blocker for translating the externally held Set C corpus.",
+  "updatedAt":  "2026-11-12T07:54:52.548485038Z",
+  "userFacing":  true
+}

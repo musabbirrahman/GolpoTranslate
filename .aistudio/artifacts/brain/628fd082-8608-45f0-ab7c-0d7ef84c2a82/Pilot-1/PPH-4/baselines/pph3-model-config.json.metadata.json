@@ -1,0 +1,5 @@
+{
+  "summary":  "Corrected pph3-model-config.json preserving the original 2026-11-12T07:52:44Z record alongside the documented 2026-11-13 corrections for maxWordsPerChunk (500), contextWindow (2), Stage 3 continuity tail (3), Stage 4 windowSize (15) and continuity (2), Stage 5 windowSize (12), and fallback telemetry provenance.",
+  "updatedAt":  "2026-11-13T10:47:32.205780278Z",
+  "userFacing":  true
+}

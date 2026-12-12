@@ -1,0 +1,5 @@
+{
+  "summary":  "Updated pph3-source-manifest.json preserving the original 2026-11-12T10:54:01Z manifest and adding the 2026-11-13 hardening additions: durable pph3-frozen-files directory, live bun.lock SHA-256 hash, run-pilot-1.ts SHA-256 hash, declared and resolved @google/genai version (2.32.0), and clean lockfile restore verification record.",
+  "updatedAt":  "2026-11-13T10:47:31.013924502Z",
+  "userFacing":  true
+}

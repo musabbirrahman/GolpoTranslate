@@ -1,0 +1,4 @@
+{
+  "summary":  "Fix extractManuscriptBody to slice strictly after ## MANUSCRIPT, pass latestOriginalText/latestParagraphs to finalizeStage3ChapterState, and pass ParagraphPair[] to joinParagraphsWithSceneBreaks.",
+  "updatedAt":  "2026-11-11T06:03:57.820260673Z"
+}

@@ -1,0 +1,88 @@
+{
+  "milestone": "PPH-3 Frozen Baseline (Pre-PPH-4)",
+  "recordedAt": "2026-11-12T07:52:44Z",
+  "correctedAt": "2026-11-13T02:42:45Z",
+  "models": {
+    "DEFAULT_MODEL": "gemini-3-flash-preview",
+    "FALLBACK_MODELS": [
+      "gemini-3-flash-preview",
+      "gemini-3.1-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-flash-latest"
+    ],
+    "STAGE5_MODELS": [
+      "gemini-3-flash-preview",
+      "gemini-3.1-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-flash-latest"
+    ],
+    "pilot1ObservedRuntimeModels": {
+      "provenanceStatus": "Reported in Pilot-1/diagnostics/pilot-1-consolidated-metrics.md and Pilot-1/reports/Pilot-1-Final-Evaluation-Report.md (76 primary calls across 5 stories: 10 gemini-3-flash-preview [13.2%], 66 gemini-3.1-flash-lite [86.8%]; plus 1 isolated Test B call on gemini-3.1-flash-lite verified in Pilot-1/diagnostics/pph3-test-b-isolated-result.json). Raw per-story story-01..05-diagnostics.json files are not present in Pilot-1/diagnostics/; per-stage attribution below (except Stories 04 and 05 which were 100% gemini-3.1-flash-lite) is Reported, not independently reproduced.",
+      "stage1_understanding": "gemini-3-flash-preview -> gemini-3.1-flash-lite fallback chain (Note: original 2026-11-12 config erroneously cited gemini-2.5-flash, which is not in FALLBACK_MODELS)",
+      "stage2_author_voice": "gemini-3.1-flash-lite (predominant fallback) / gemini-3-flash-preview",
+      "stage3_chunk_translation": "gemini-3.1-flash-lite (predominant fallback) / gemini-3-flash-preview",
+      "stage4_literary_editing": "gemini-3.1-flash-lite (predominant fallback) / gemini-3-flash-preview",
+      "stage5_verification": "gemini-3.1-flash-lite (predominant fallback) / gemini-3-flash-preview"
+    }
+  },
+  "pipelineParameters": {
+    "chunking": {
+      "defaultMaxWordsPerChunk": 500,
+      "defaultContextWindow": 2,
+      "pilot1RunnerMaxWordsPerChunk": 500,
+      "pilot1RunnerContextWindow": 2,
+      "evidence": "Directly verified in lib/types.ts:289 (DEFAULT_APP_SETTINGS.maxWordsPerChunk = 500) and Pilot-1/diagnostics/run-pilot-1.ts:132-133 (const maxWordsPerChunk = DEFAULT_APP_SETTINGS.maxWordsPerChunk; const contextWindow = 2;)"
+    },
+    "stage3": {
+      "STAGE3_DEFAULT_CONTEXT_WINDOW": 4,
+      "crossChunkContinuityTailParagraphs": 3,
+      "evidence": "Directly verified in lib/gemini-service.ts:1509-1511 and 1566 (STAGE3_DEFAULT_CONTEXT_WINDOW = 4; buildCrossChunkContinuityBlock slices priorTranslatedPairs.slice(-3))"
+    },
+    "stage4": {
+      "STAGE4_DEFAULT_WINDOW_SIZE": 15,
+      "pilot1RunnerWindowSizeOverride": null,
+      "effectivePilot1RunnerWindowSize": 15,
+      "STAGE4_CONTINUITY_PARAGRAPH_COUNT": 2,
+      "evidence": "Directly verified in lib/gemini-service.ts:2181-2182 (STAGE4_DEFAULT_WINDOW_SIZE = 15, STAGE4_CONTINUITY_PARAGRAPH_COUNT = 2) and Pilot-1/diagnostics/run-pilot-1.ts:372-380 (runLiteraryEditingPass called with no windowSize override)"
+    },
+    "stage5": {
+      "STAGE5_DEFAULT_WINDOW_SIZE": 12,
+      "pilot1RunnerWindowSizeOverride": null,
+      "effectivePilot1RunnerWindowSize": 12,
+      "perChunkStage5InRunner": false,
+      "autoHealInRunner": false,
+      "evidence": "Directly verified in lib/gemini-service.ts:2859 (STAGE5_DEFAULT_WINDOW_SIZE = 12) and Pilot-1/diagnostics/run-pilot-1.ts:401-406 (verifyTranslationAccuracy called once on full manuscript after Stage 4 with no windowSize override, no per-chunk Stage 5 call, and no healTranslationIssues call)"
+    }
+  },
+  "historicalOriginalRecord_2026_11_12": {
+    "recordedAt": "2026-11-12T07:52:44Z",
+    "note": "Preserved verbatim for historical audit trail. Contained erroneous runner override values (maxWordsPerChunk: 600, stage4/stage5 windowSizeOverride: 20) originating from PPH-3-Baseline-Execution-Report.md Section 3.",
+    "pilot1ObservedRuntimeModels": {
+      "stage1_understanding": "gemini-2.5-flash (or gemini-3-flash-preview -> gemini-3.1-flash-lite fallback chain)",
+      "stage2_author_voice": "gemini-3.1-flash-lite",
+      "stage3_chunk_translation": "gemini-3.1-flash-lite",
+      "stage4_literary_editing": "gemini-3.1-flash-lite",
+      "stage5_verification": "gemini-3.1-flash-lite"
+    },
+    "pipelineParameters": {
+      "chunking": {
+        "defaultMaxWordsPerChunk": 500,
+        "defaultContextWindow": 2,
+        "pilot1RunnerMaxWordsPerChunk": 600
+      },
+      "stage3": {
+        "STAGE3_DEFAULT_CONTEXT_WINDOW": 4,
+        "crossChunkContinuityTailParagraphs": 3
+      },
+      "stage4": {
+        "STAGE4_DEFAULT_WINDOW_SIZE": 15,
+        "pilot1RunnerWindowSizeOverride": 20,
+        "STAGE4_CONTINUITY_PARAGRAPH_COUNT": 2
+      },
+      "stage5": {
+        "STAGE5_DEFAULT_WINDOW_SIZE": 12,
+        "pilot1RunnerWindowSizeOverride": 20
+      }
+    }
+  }
+}

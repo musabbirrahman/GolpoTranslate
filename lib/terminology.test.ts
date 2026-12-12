@@ -136,6 +136,7 @@ import {
   buildStage2VoicePrompt,
   buildStage4WindowLintGuidanceBlock,
   buildStage5VerificationPrompt,
+  deduplicateRepeatedParagraphText,
   enforceMinimalChangeParagraphRepair,
   extractRawStage3DiscoveredCandidates,
   formatStage2CustomNotesBlock,
@@ -158,6 +159,7 @@ import {
   translateChunkFaithfully,
   verifyTranslationAccuracy,
 } from './gemini-service';
+import { ApiResponseError, parseJsonResponse } from './api-client';
 import { POST as translateRoutePost } from '../app/api/translate/route';
 import type { NextRequest } from 'next/server';
 import VerificationAndEditorialPanel from '../components/VerificationAndEditorialPanel';
@@ -22233,4 +22235,97 @@ test('T-4.3-05: imperative_verb_register_signature_eso_vs_ay (D-23 + B-4.3-P1 + 
     uncertainNotes.some((n) => n.includes('register_alignment_uncertain'))
   );
 });
+
+test('Safe API client JSON parser rejects proxy HTML and preserves endpoint/status context', async () => {
+  const htmlErrorRes = new Response('<!doctype html><html><body>504 Gateway Timeout</body></html>', {
+    status: 504,
+    statusText: 'Gateway Timeout',
+    headers: { 'Content-Type': 'text/html' },
+  });
+
+  await assert.rejects(
+    () =>
+      parseJsonResponse(
+        htmlErrorRes,
+        '/api/translate',
+        'Stage 5 Accuracy Verification failed'
+      ),
+    (err: unknown) => {
+      assert.ok(err instanceof ApiResponseError);
+      assert.equal(err.endpoint, '/api/translate');
+      assert.equal(err.status, 504);
+      assert.ok(err.message.includes('/api/translate'));
+      assert.ok(err.message.includes('504'));
+      assert.ok(!err.message.includes("Unexpected token '<'"));
+      return true;
+    }
+  );
+
+  const html200Res = new Response('<!doctype html><html><body>Login required</body></html>', {
+    status: 200,
+    headers: { 'Content-Type': 'text/html' },
+  });
+
+  await assert.rejects(
+    () => parseJsonResponse(html200Res, '/api/parse-docx', 'Failed to parse DOCX file'),
+    (err: unknown) => {
+      assert.ok(err instanceof Error);
+      assert.ok(err.message.includes('/api/parse-docx'));
+      assert.ok(err.message.includes('HTML'));
+      return true;
+    }
+  );
+
+  const structuredErrRes = new Response(
+    JSON.stringify({ error: 'Model overloaded' }),
+    { status: 500, headers: { 'Content-Type': 'application/json' } }
+  );
+
+  await assert.rejects(
+    () => parseJsonResponse(structuredErrRes, '/api/translate', 'Fallback'),
+    /\/api\/translate \(HTTP 500\): Model overloaded/
+  );
+});
+
+test('Stage 3 and Stage 4 back-to-back paragraph duplication guard prevents doubled Bangla text', async () => {
+  const eng =
+    'The morning light fell softly on the quiet street. A small bird sang near the window, and the old house felt calm again.';
+  const singleBn =
+    'ভোরের আলো নিস্তব্ধ রাস্তায় আলতো করে এসে পড়ল। জানলার কাছে ছোট্ট একটা পাখি গান গাইছিল, আর পুরনো বাড়িটা আবার শান্ত হয়ে এল।';
+
+  assert.equal(
+    deduplicateRepeatedParagraphText(`${singleBn}\n\n${singleBn}`, {
+      englishParagraph: eng,
+    }),
+    singleBn
+  );
+
+  assert.equal(
+    deduplicateRepeatedParagraphText(`${singleBn} ${singleBn}`, {
+      englishParagraph: eng,
+    }),
+    singleBn
+  );
+
+  // Stage 4 echoed draft + revised translation guard
+  const draftBn =
+    'ভোরের আলো মৃদুভাবে এসে পড়ল শান্ত রাস্তাটার ওপর। জানলার কাছে একটা ছোট পাখি গান গাইছিল, আর পুরনো বাড়িটা আবারও শান্ত হয়ে উঠল।';
+  const sanitized = sanitizeStage4EditedParagraph({
+    englishParagraph: eng,
+    draftBanglaParagraph: draftBn,
+    editedBanglaParagraph: `${draftBn}\n\n${singleBn}`,
+  });
+  assert.equal(sanitized, singleBn);
+
+  // Source-grounded repetition is preserved when English itself repeats identically
+  const repeatedEng = 'Wait here. Wait here.';
+  const repeatedBn = 'এখানে অপেক্ষা করো। এখানে অপেক্ষা করো।';
+  assert.equal(
+    deduplicateRepeatedParagraphText(repeatedBn, {
+      englishParagraph: repeatedEng,
+    }),
+    repeatedBn
+  );
+});
+
 

@@ -1,0 +1,719 @@
+# Pilot 1 Consolidated Diagnostics Summary
+
+## Story 01: The Apricot Pit (Literary Fiction)
+- **Metrics:** {"wordCount":1803,"paragraphCount":59,"sceneBreakAfterIndices":[18,34,47],"chunkCount":4,"chunkParagraphCounts":[17,17,14,11],"chunkWordCounts":[494,477,472,357]}
+- **Durations (ms):** {"stage1":17459,"stage2":12040,"stage3":78023,"stage4":62800,"stage5":9799} | Total: 180126ms
+- **Stage 1 Coverage:** {"totalChars":10386,"analyzedChars":10386,"totalWindows":1,"successfulWindows":1,"failedWindowIndices":[],"skippedWindowIndices":[],"isComplete":true,"isPartial":false}
+- **Stage 1 Characters (4):**
+  - `undefined` -> `নাইমা` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `জালাল মামা` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `বিশু` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `মোজাম্মেল` | Role: undefined | Register: undefined | Narrative Pronoun: 
+- **Stage 1 Initial Glossary (16):**
+  - `Apricot pit` (object, source=stage1_ai) -> `এপ্রিকট ফলের আঁটি` | Explanatory: `The hard seed inside an apricot.`
+  - `Cedar seed-cabinet` (object, source=stage1_ai) -> `সিডার কাঠের বীজের বাক্স` | Explanatory: `A cabinet made of cedar wood used to store seeds.`
+  - `Dovetail joint` (object, source=stage1_ai) -> `ডোভটেইল জোয়েন্ট` | Explanatory: `A joint formed by interlocking tenons.`
+  - `Master-moshai` (title, source=stage1_ai) -> `মাস্টার-মশাই` | Explanatory: `Schoolteacher (honorific).`
+  - `Kathas` (object, source=stage1_ai) -> `কাঠা` | Explanatory: `Unit of land area.`
+  - `Chhataks` (object, source=stage1_ai) -> `ছটাক` | Explanatory: `Small unit of land area.`
+  - `Mustard cake` (object, source=stage1_ai) -> `সরষের খৈল` | Explanatory: `Residual cake left after extracting oil from mustard seeds.`
+  - `River silt` (object, source=stage1_ai) -> `নদীর পলি` | Explanatory: `Fine sand, clay, or other material carried by running water.`
+  - `Partition sketch` (object, source=stage1_ai) -> `বাঁটোয়ারা নকশা` | Explanatory: `A drawing representing land division.`
+  - `Link and foot` (object, source=stage1_ai) -> `লিঙ্ক ও ফুট` | Explanatory: `Units of measurement used by land surveyors.`
+  - `Pruning shears` (object, source=stage1_ai) -> `ছাঁটাই করার কাঁচি` | Explanatory: `Scissors used for clipping plants.`
+  - `Tracing paper` (object, source=stage1_ai) -> `ট্রেসিং পেপার` | Explanatory: `Semi-transparent paper used for tracing.`
+  - `The Verandah` (place, source=location_sync) -> `বারান্দা`
+  - `Elephant Road` (place, source=location_sync) -> `এলিফ্যান্ট রোড`
+  - `The Southern Wall / Orchard` (place, source=location_sync) -> `দক্ষিণের প্রাচীর`
+  - `Padma River` (place, source=location_sync) -> `পদ্মা`
+- **Stage 3 Chunk-Discovered Terms (1):**
+  - `Agricultural officer` (title) -> `কৃষি কর্মকর্তা`
+- **Stage 3 Chunk Prompt Glossary Lines (Sample/Summary):**
+  - Chunk 1 (paras 1-17, 494w, 15302ms): activeTerms=6, discovered=0
+  - Chunk 2 (paras 18-34, 477w, 28400ms): activeTerms=7, discovered=0
+  - Chunk 3 (paras 35-48, 472w, 18593ms): activeTerms=13, discovered=1
+  - Chunk 4 (paras 49-59, 357w, 15717ms): activeTerms=8, discovered=0
+- **Stage 4 Literary Editing:** changedParagraphs=22/59, editorialChanges=11
+  - Para 12: undefined | Before: `নদীর এই নোনা বাতাস` -> After: `নদীর এই স্যাঁতসেঁতে বাতাস`
+  - Para 20: undefined | Before: `মিলিমিটার করে করে` -> After: `মিলিমিটার করে`
+  - Para 25: undefined | Before: `টনটন করে উঠল` -> After: `টনটন করে উঠল`
+  - Para 30: undefined | Before: `শীতের সফরের` -> After: `উত্তরের সেই সফরের`
+  - Para 31: undefined | Before: `বাস সফরের কথা তাঁর ঠিক ততটাই পরিষ্কার মনে আছে` -> After: `বাসযাত্রার কথা তাঁর ঠিক ততটাই স্পষ্ট মনে আছে`
+  - Para 37: undefined | Before: `সে ছিল পঞ্চাশোর্ধ্ব এক কর্মতৎপর মানুষ, কাঁধ দুটো সামান্য ঝোঁকা` -> After: `সে ছিল বছর পঞ্চাশের এক কর্মচঞ্চল মানুষ, কাঁধ দুটো সামান্য ঝোঁকা`
+  - Para 42: undefined | Before: `ওনার শ্যালক` -> After: `তাঁর শ্যালক`
+  - Para 45: undefined | Before: `পচা পাতার পরিখাসদৃশ সরু একটা অংশ` -> After: `পচা পাতার সরু পরিখাটা`
+  - Para 47: undefined | Before: `ড্রেনের` -> After: `পরিখার`
+  - Para 54: undefined | Before: `বড্ড বেশি প্রতিধ্বনিত হয়` -> After: `বড্ড বেশি ফাঁকা লাগে`
+  - Para 58: undefined | Before: `পুঁতপো` -> After: `পুঁতো`
+- **Stage 4 Actual Diffs (Paragraphs where Stage 3 != Stage 4):**
+  - **P12**
+    - EN: "The carpenter from Ghoramara made that box out of seasoned Himalayan cedar," he said quietly. "Even so, the river air finds its way into everything."
+    - S3: “ঘোড়ামারার ছুতোর মিস্ত্রি ভালো করে শুকিয়ে নেওয়া হিমালয় অঞ্চলের সিডার কাঠ দিয়ে বাক্সটা বানিয়েছিল,” তিনি নিচু স্বরে বললেন। “তা সত্ত্বেও, নদীর এই নোনা বাতাস সব কিছুর ভেতরেই পথ খুঁজে নেয়।”
+    - S4: “ঘোড়ামারার ছুতোর মিস্ত্রি ভালো করে শুকিয়ে নেওয়া হিমালয় অঞ্চলের সিডার কাঠ দিয়ে বাক্সটা বানিয়েছিল,” তিনি নিচু স্বরে বললেন। “তা সত্ত্বেও, নদীর এই স্যাঁতসেঁতে বাতাস সব কিছুর ভেতরেই পথ খুঁজে নেয়।”
+  - **P20**
+    - EN: By half past eight the sun had climbed above the neighbour's corrugated tin roof, laying a warm oblong across the cedar cabinet. Naima knelt on the woven mat, placed her thumbs against the sides of the bottom drawer, and eased it forward a millimetre at a time.
+    - S3: সাড়ে আটটার মধ্যে রোদ প্রতিবেশীর ঢেউখেলানো টিনের চালের ওপর উঠে এল, সিডার কাঠের বীজের বাক্সের গায়ে রোদের একটা লম্বাটে উষ্ণ আভা এসে পড়ল। নাইমা মাদুরের ওপর হাঁটু গেড়ে বসল, তার দুই বৃদ্ধাঙ্গুলি নিচের ড্রয়ারটার দুই পাশে চেপে ধরল এবং খুব সাবধানে মিলিমিটার করে করে ওটাকে সামনের দিকে টেনে আনতে লাগল।
+    - S4: সাড়ে আটটার মধ্যে রোদ প্রতিবেশীর ঢেউখেলানো টিনের চালের ওপর উঠে এল, সিডার কাঠের বীজের বাক্সের গায়ে রোদের একটা লম্বাটে উষ্ণ আভা এসে পড়ল। নাইমা মাদুরের ওপর হাঁটু গেড়ে বসল, তার দুই বৃদ্ধাঙ্গুলি নিচের ড্রয়ারটার দুই পাশে চেপে ধরল এবং খুব সাবধানে মিলিমিটার করে ওটাকে সামনের দিকে টেনে আনতে লাগল।
+  - **P31**
+    - EN: Silence settled over the verandah, broken only by the distant horn of a cargo launch out beyond the embankment. Jalal Mama did not ask to see the paper, and yet Naima knew from the stillness of his shoulders that he remembered the November bus trip as clearly as she did.
+    - S3: বারান্দায় একটা নিস্তব্ধতা নেমে এল, শুধু বাঁধের ওপার থেকে কোনো পণ্যবাহী লঞ্চের দূরবর্তী হর্নের শব্দ সেই নিস্তব্ধতা ভাঙছিল। জালাল মামা কাগজটা দেখতে চাইলেন না, তবুও তাঁর কাঁধের স্থিরতা দেখে নাইমা বুঝল যে নভেম্বরের সেই বাস সফরের কথা তাঁর ঠিক ততটাই পরিষ্কার মনে আছে যতটা ওর নিজের।
+    - S4: বারান্দায় এক নিস্তব্ধতা নেমে এল, শুধু বাঁধের ওপার থেকে ভেসে আসা কোনো পণ্যবাহী লঞ্চের দূরবর্তী হর্নের শব্দ মাঝেমধ্যে সে নিস্তব্ধতা ভেঙে দিচ্ছিল। জালাল মামা কাগজটা দেখতে চাইলেন না, তবে তাঁর কাঁধের স্থিরভঙ্গি দেখে নাইমা বুঝল যে নভেম্বরের সেই বাসযাত্রার কথা তাঁর ঠিক ততটাই স্পষ্ট মনে আছে যতটা ওর নিজের।
+  - **P32**
+    - EN: "He always believed hill fruit would take to alluvial soil if one coaxed it long enough," Jalal Mama said after a moment. "When he was sixteen, he planted four walnut saplings behind the cowshed. Not one of them survived the monsoon waterlogging, and still he went out every morning with a bucket of wood ash to scatter around their roots."
+    - S3: “সে সব সময় বিশ্বাস করত যে যথেষ্ট যত্ন নিলে পাহাড়ি ফলও এই পলিমাটিতে মানিয়ে নেবে,” কিছুক্ষণ পর জালাল মামা বললেন। “ওর যখন ষোলো বছর বয়স, তখন ও গোয়ালঘরের পেছনে চারটে আখরোটের চারা লাগিয়েছিল। বর্ষার জমা জলে একটা চারাও বাঁচেনি, তবুও সে প্রতিদিন সকালে এক বালতি কাঠের ছাই নিয়ে বেরিয়ে পড়ত চারাগুলোর গোড়ায় ছড়িয়ে দেওয়ার জন্য।”
+    - S4: “সে সব সময় বিশ্বাস করত যে যথেষ্ট তোয়াজ করলে পাহাড়ি ফলও এই পলিমাটিতে মানিয়ে নেবে,” কিছুক্ষণ পর জালাল মামা বললেন। “ওর যখন ষোলো বছর বয়স, ও গোয়ালঘরের পেছনে চারটে আখরোটের চারা লাগিয়েছিল। বর্ষার জমা জলে একটা চারাও বাঁচেনি, তবুও সে প্রতিদিন সকালে এক বালতি কাঠের ছাই নিয়ে বের হতো চারাগুলোর গোড়ায় ছড়িয়ে দেওয়ার জন্য।”
+  - **P33**
+    - EN: "He hated being told that a climate was unsuitable," Naima said.
+    - S3: “কোনো পরিবেশ ওর জন্য উপযুক্ত নয়—এমন কথা শুনতে ও অপছন্দ করত,” নাইমা বলল।
+    - S4: “আবহাওয়া অনুকূল নয়—এমন কথা শুনতে ও খুব অপছন্দ করত,” নাইমা বলল।
+  - **P34**
+    - EN: "He did not recognise the word unsuitable," Jalal Mama corrected gently. "If a book said a seed required frost, he put the earthen pot beside the ice-box for a week and considered the obligation settled."
+    - S3: “অনুপযুক্ত শব্দটাই ও মানত না,” জালাল মামা মৃদুভাবে শুধরে দিলেন। “কোনো বইয়ে যদি লেখা থাকত যে বীজের জন্য তুষারপাত দরকার, তবে সে মাটির টবটা এক সপ্তাহের জন্য আইসবক্সের পাশে রেখে দিত এবং মনে করত দায়িত্ব পালন করা হয়েছে।”
+    - S4: “অনুপযুক্ত শব্দটাই ও চিনত না,” জালাল মামা মৃদুস্বরে শুধরে দিলেন। “কোনো বইয়ে যদি লেখা থাকত যে বীজের জন্য তুষারপাত দরকার, তবে সে মাটির টবটা এক সপ্তাহের জন্য আইসবক্সের পাশে রেখে দিত এবং ভাবত দায়িত্ব পালন হয়ে গেছে।”
+  - **P35**
+    - EN: A faint, involuntary smile touched Naima's mouth, though her eyes stung. She folded the tracing paper back around the apricot pit, pressing the original creases with her thumbnail so the ink stayed inside.
+    - S3: নাইমার ঠোঁটের কোণে ক্ষীণ এক চিলতে হাসি ফুটে উঠল, যদিও তার চোখের কোণ জ্বালা করছিল। সে এপ্রিকট ফলের আঁটিটার ওপর ট্রেসিং পেপারটা আবার ভাঁজ করে রাখল, বুড়ো আঙুলের নখ দিয়ে আগের ভাঁজগুলো চেপে চেপে বসিয়ে দিল যাতে ভেতরের কালি ঢাকা থাকে।
+    - S4: নাইমার ঠোঁটে এক চিলতে ম্লান হাসি ফুটে উঠল, যদিও তার চোখ দুটো জ্বালা করছিল। সে এপ্রিকট ফলের আঁটিটার ওপর ট্রেসিং পেপারটা আবার ভাঁজ করে রাখল; বুড়ো আঙুলের নখ দিয়ে পুরোনো ভাঁজগুলো ভালো করে চেপে দিল যাতে ভেতরের কালি ঢাকা থাকে।
+  - **P36**
+    - EN: At six minutes past nine, the iron latch of the wicket gate clicked. Mozammel entered the courtyard with a leather satchel slung over one shoulder and a rolled brass-fitted linen tape under his arm.
+    - S3: নয়টা বেজে ছয় মিনিটে লোহার ছোট গেটটার খিল খোলার শব্দ হলো। মোজাম্মেল কাঁধে একটা চামড়ার ব্যাগ আর বগলে পিতলের কবজি লাগানো লিনেন মাপার ফিতে নিয়ে উঠোনে ঢুকল।
+    - S4: নয়টা বেজে ছয় মিনিটে লোহার ছোট গেটটার খিল খোলার শব্দ হলো। কাঁধে একটা চামড়ার ব্যাগ আর বগলে গুটানো লিনেন মাপার ফিতে নিয়ে মোজাম্মেল উঠোনে ঢুকল।
+  - **P37**
+    - EN: He was a brisk, round-shouldered man of fifty with spectacles mended at the bridge by a twist of black thread. Stopping at the foot of the verandah steps, he touched his forehead in greeting.
+    - S3: সে ছিল পঞ্চাশোর্ধ্ব এক কর্মতৎপর মানুষ, কাঁধ দুটো সামান্য ঝোঁকা, আর চশমার মাঝখানে কালো সুতোর প্যাঁচ দিয়ে মেরামত করা। বারান্দার সিঁড়ির গোড়ায় দাঁড়িয়ে সে কপালে হাত ঠেকিয়ে সালাম জানাল।
+    - S4: সে ছিল বছর পঞ্চাশের এক কর্মচঞ্চল মানুষ, কাঁধ দুটো সামান্য ঝোঁকা, আর চশমার মাঝখানটা কালো সুতোর প্যাঁচ দিয়ে মেরামত করা। বারান্দার সিঁড়ির গোড়ায় দাঁড়িয়ে সে কপালে হাত ঠেকিয়ে অভিবাদন জানাল।
+  - **P39**
+    - EN: "Come up, Mozammel," Jalal Mama said, rising from the cane chair with formal composure. "Naima has brought out the municipal register and the 1978 partition sketch."
+    - S3: “এসো মোজাম্মেল,” জালাল মামা আনুষ্ঠানিক গাম্ভীর্যের সাথে বেতের চেয়ার থেকে উঠে দাঁড়িয়ে বললেন। “নাইমা মিউনিসিপ্যাল রেজিস্টার আর ১৯৭৮ সালের বাঁটোয়ারা নকশাটা বের করে রেখেছে।”
+    - S4: “উপরে এসো, মোজাম্মেল,” জালাল মামা আনুষ্ঠানিক গাম্ভীর্যের সাথে বেতের চেয়ার থেকে উঠে দাঁড়িয়ে বললেন। “নাইমা মিউনিসিপ্যাল রেজিস্টার আর ১৯৭৮ সালের বাঁটোয়ারা নকশাটা বের করে রেখেছে।”
+  - **P40**
+    - EN: "There will be no difficulty with the eastern boundary," Mozammel said, stepping onto the verandah and setting his satchel beside the pillar. "The wall there is two bricks thick and dates from your father's time. It is only the orchard line along the drainage ditch that requires fresh pegs."
+    - S3: “পূর্ব দিকের সীমানা নিয়ে কোনো সমস্যা হবে না,” বারান্দায় উঠে খুঁটির পাশে নিজের ঝোলাটা নামিয়ে রেখে মোজাম্মেল বলল। “ওখানকার দেয়ালটা দুই ইটের গাঁথুনি আর সেটা আপনার বাবার আমলের। শুধু ড্রেন বরাবর ফলবাগানের লাইনে নতুন করে খুঁটি পোঁতা লাগবে।”
+    - S4: “পূর্ব দিকের সীমানা নিয়ে কোনো সমস্যা হবে না,” বারান্দায় উঠে খুঁটির পাশে নিজের ঝোলাটা নামিয়ে রেখে মোজাম্মেল বলল। “ওখানকার দেয়ালটা দুই ইটের গাঁথুনি, আর তা আপনার বাবার আমলের। শুধু ড্রেন বরাবর ফলবাগানের রেখা ধরে নতুন করে খুঁটি পোঁতা লাগবে।”
+  - **P41**
+    - EN: Naima handed him the cardboard folder containing the tax receipts. "The plot measures four *kathas* and twelve *chhataks* up to the ditch," she said. "Does the new buyer want the well included in the residential parcel or the orchard parcel?"
+    - S3: নাইমা ট্যাক্স রসিদগুলো রাখা কার্ডবোর্ড ফোল্ডারটা ওর দিকে বাড়িয়ে দিল। “ড্রেন পর্যন্ত এই প্লটটা চার *কাঠা* বারো *ছটাক*,” সে বলল। “নতুন ক্রেতা কি কুয়োটা বসতভিটার মধ্যে রাখতে চান নাকি ফলবাগানের মধ্যে?”
+    - S4: নাইমা ট্যাক্স রসিদগুলো রাখা কার্ডবোর্ড ফোল্ডারটা ওর দিকে বাড়িয়ে দিল। “ড্রেন পর্যন্ত এই প্লটটা চার *কাঠা* বারো *ছটাক*,” সে বলল। “নতুন ক্রেতা কি কুয়াটা বসতভিটার মধ্যে রাখতে চান নাকি ফলবাগানের মধ্যে?”
+  - **P42**
+    - EN: Mozammel adjusted his spectacles and ran a stubby forefinger down the faded blue ink of the partition sketch. "The orchard parcel, Apa. His brother-in-law is an agricultural officer in Natore. He says the soil at the back has been worked so carefully with leaf-mould that it would be a sin to pour concrete over it straightaway."
+    - S3: মোজাম্মেল তার চশমাটা ঠিক করে নিয়ে বাঁটোয়ারা নকশার ফিকে হয়ে যাওয়া নীল কালির ওপর ভোঁতা তর্জনী বুলাল। “ফলবাগানের মধ্যে, আপা। ওনার শ্যালক নাটোরে একজন কৃষি কর্মকর্তা। তিনি বলেছেন যে পেছনের মাটি পচা পাতা দিয়ে এত যত্ন করে তৈরি করা হয়েছে যে এর ওপর এখনই ঢালাই করে ফেলাটা পাপ হবে।”
+    - S4: মোজাম্মেল তার চশমাটা ঠিক করে নিয়ে বাঁটোয়ারা নকশার ফিকে হয়ে যাওয়া নীল কালির ওপর ভোঁতা তর্জনী বুলাল। “ফলবাগানের মধ্যেই, আপা। তাঁর শ্যালক নাটোরে একজন কৃষি কর্মকর্তা। তিনি বলেছেন যে পেছনের মাটি পচা পাতা দিয়ে এত যত্ন করে তৈরি করা হয়েছে যে এর ওপর এখনই ঢালাই দেওয়াটা পাপ হবে।”
+  - **P43**
+    - EN: Naima glanced up swiftly. "He intends to keep the beds?"
+    - S3: নাইমা দ্রুত এক পলক তাকাল। “সে কি বাগানটা রেখে দিতে চায়?”
+    - S4: নাইমা দ্রুত এক পলক তাকাল। “সে কি বাগানটা রেখে দিতে চায়?”
+  - **P44**
+    - EN: "For a year or two, at least," Mozammel said, oblivious to the sudden quiet between uncle and niece. "He asked me yesterday what sort of fertiliser your late brother used along the southern wall, where the soil is so dark. I told him I only measure land by the link and foot; I do not cross-examine the earthworms."
+    - S3: “অন্তত এক-দুই বছরের জন্য তো বটেই,” মোজাম্মেল বলল, মামা আর ভাগ্নির মধ্যে হঠাৎ নেমে আসা নিস্তব্ধতার কথা খেয়াল না করেই। “সে কাল আমাকে জিজ্ঞেস করছিল যে আপনার প্রয়াত ভাই দক্ষিণের প্রাচীর ঘেঁষে কী ধরনের সার ব্যবহার করতেন, কারণ ওখানকার মাটি খুব কালো। আমি তাকে বললাম যে আমি শুধু লিঙ্ক আর ফুট দিয়ে জমি মাপি; কেঁচোদের জেরা করা আমার কাজ নয়।”
+    - S4: “অন্তত এক-দুই বছরের জন্য তো বটেই,” মোজাম্মেল বলল; মামা আর ভাগ্নির মধ্যে হঠাৎ নেমে আসা নিস্তব্ধতার কথা সে টেরই পেল না। “সে কাল আমাকে জিজ্ঞেস করছিল যে আপনার প্রয়াত ভাই দক্ষিণের প্রাচীর ঘেঁষে কী ধরনের সার ব্যবহার করতেন, কারণ ওখানকার মাটি খুব কালো। আমি তাকে বললাম যে আমি শুধু লিঙ্ক আর ফুট দিয়ে জমি মাপি; কেঁচোদের জেরা করা আমার কাজ নয়।”
+  - **P45**
+    - EN: Jalal Mama looked out toward the three litchi trees, where a narrow trench of composted leaves still bordered the brick wall.
+    - S3: জালাল মামা সেই তিনটে লিচু গাছের দিকে তাকালেন, যেখানে পচা পাতার পরিখাসদৃশ সরু একটা অংশ এখনো ইটের দেয়াল ঘেঁষে রয়ে গেছে।
+    - S4: জালাল মামা সেই তিনটে লিচু গাছের দিকে তাকালেন, যেখানে ইটের দেয়াল ঘেঁষে পচা পাতার সরু পরিখাটা এখনও রয়ে গেছে।
+  - **P47**
+    - EN: "I will write it in the margin of my field book, Master-moshai," Mozammel said respectfully. "If I may go round to the ditch now, I will drive the corner stakes before the sun grows hot."
+    - S3: “আমি এটা আমার ফিল্ড বুকের মার্জিনে লিখে রাখব, মাস্টার-মশাই,” মোজাম্মেল শ্রদ্ধার সাথে বলল। “আমি যদি এখন ড্রেনের ওদিকে যেতে পারি, তবে রোদ কড়া হওয়ার আগেই কোণার খুঁটিগুলো পুঁতে ফেলব।”
+    - S4: “আমি এটা আমার ফিল্ড বুকের মার্জিনে লিখে রাখব, মাস্টার-মশাই,” মোজাম্মেল শ্রদ্ধার সাথে বলল। “আমি যদি এখন পরিখার ওদিকে যেতে পারি, তবে রোদ কড়া হওয়ার আগেই কোণার খুঁটিগুলো পুঁতে ফেলব।”
+  - **P52**
+    - EN: "Keep it in my room in the new flat, then," Jalal Mama said. "Your brass callipers and your porcelain drills can have the top six drawers. The bottom six can remain as they are."
+    - S3: “তাহলে নতুন ফ্ল্যাটে আমার ঘরেই এটা রেখে দাও,” জালাল মামা বললেন। “তোমার পিতলের ক্যালিপার্স আর পর্সেলিন ড্রিলগুলো উপরের ছটা ড্রয়ারে রাখতে পারো। নিচের ছটা যে অবস্থায় আছে সেভাবেই থাকুক না হয়।”
+    - S4: “তাহলে নতুন ফ্ল্যাটে আমার ঘরেই এটা রেখে দাও,” জালাল মামা বললেন। “তোমার পিতলের ক্যালিপার্স আর পর্সেলিন ড্রিলগুলো উপরের ছটা ড্রয়ারে রাখতে পারো। নিচের ছটা যে অবস্থায় আছে সেভাবেই থাকুক।”
+  - **P54**
+    - EN: "A room with nothing old in it echoes too much when one reads at night," he replied simply. He glanced down at her closed right hand, where she still held the folded square of tracing paper. "Are you packing that stone in the drawer as well?"
+    - S3: “পুরানো কোনো জিনিস না থাকলে রাতে বই পড়ার সময় ঘরটা বড্ড বেশি প্রতিধ্বনিত হয়,” তিনি সহজভাবে উত্তর দিলেন। তারপর তিনি তার মুষ্টিবদ্ধ ডান হাতের দিকে তাকালেন, যেখানে সে তখনও সেই ভাজ করা চারকোনা ট্রেসিং পেপারটা ধরে রেখেছিল। “তুমি কি ওই আঁটিটাও ড্রয়ারেই রেখে দিচ্ছ?”
+    - S4: “পুরানো কোনো জিনিস না থাকলে রাতে বই পড়ার সময় ঘরটা বড্ড বেশি ফাঁকা লাগে,” তিনি সহজভাবে উত্তর দিলেন। তারপর তিনি তার মুষ্টিবদ্ধ ডান হাতের দিকে তাকালেন, যেখানে সে তখনও সেই ভাজ করা চারকোনা ট্রেসিং পেপারটা ধরে রেখেছিল। “তুমি কি ওই আঁটিটাও ড্রয়ারেই রেখে দিচ্ছ?”
+  - **P57**
+    - EN: Jalal Mama regarded her for a long moment. Then he reached into the open twelfth drawer, lifted out the rusted pruning shears and a small iron trowel that had lain hidden behind the partition, and held the trowel out to her by its wooden handle.
+    - S3: জালাল মামা দীর্ঘক্ষণ তার দিকে তাকিয়ে রইলেন। তারপর তিনি খোলা বারো নম্বর ড্রয়ারের ভেতর হাত বাড়িয়ে দিয়ে সেখান থেকে একটা মরিচা ধরা ছাঁটাই করার কাঁচি আর একটা ছোট লোহার খুন্তি বের করে আনলেন, যা এতক্ষণ ড্রয়ারের ভেতরের খাঁজের আড়ালে লুকিয়ে ছিল। তিনি কাঠের হাতলটা ধরে খুন্তিটি তার দিকে বাড়িয়ে দিলেন।
+    - S4: জালাল মামা দীর্ঘক্ষণ তার দিকে তাকিয়ে রইলেন। তারপর তিনি খোলা বারো নম্বর ড্রয়ারের ভেতর হাত বাড়িয়ে সেখান থেকে একটা মরিচা ধরা ছাঁটাই করার কাঁচি আর একটা ছোট লোহার খুন্তি বের করে আনলেন, যা এতক্ষণ ড্রয়ারের ভেতরের খাঁজের আড়ালে লুকিয়ে ছিল। তিনি কাঠের হাতলটা ধরে খুন্তিটি তার দিকে বাড়িয়ে দিলেন।
+  - **P58**
+    - EN: "Put it six inches from the masonry," he said, stepping down into the courtyard where the morning light now lay clear and warm across the bricks. "The wall holds the afternoon heat, and the roof overhang will keep the July downpour from washing it out."
+    - S3: “গাঁথুনি থেকে ছয় ইঞ্চি দূরে পুঁতপো,” তিনি বলতে বলতে আঙিনায় নেমে এলেন, যেখানে সকালের আলো এখন ইটের ওপর পরিষ্কার ও তপ্ত হয়ে ছড়িয়ে পড়েছে। “দেওয়ালটা বিকেলের তাপ ধরে রাখে, আর ছাদের কার্নিশ জুলাইয়ের প্রবল বর্ষণেও এটাকে ধুয়ে যেতে দেবে না।”
+    - S4: “গাঁথুনি থেকে ছয় ইঞ্চি দূরে পুঁতো,” তিনি বলতে বলতে আঙিনায় নেমে এলেন, যেখানে সকালের আলো এখন ইটের ওপর পরিষ্কার ও তপ্ত হয়ে ছড়িয়ে পড়েছে। “দেওয়ালটা বিকেলের তাপ ধরে রাখে, আর ছাদের কার্নিশ জুলাইয়ের প্রবল বর্ষণেও এটাকে ধুয়ে যেতে দেবে না।”
+  - **P59**
+    - EN: Naima took the trowel, descended the three verandah steps behind him, and walked through the wet grass toward the southern wall as the river wind stirred the high branches of the orchard out toward the open water.
+    - S3: নাইমা খুন্তিটা হাতে নিল, তাঁর পিছু পিছু বারান্দার তিনটে সিঁড়ি বেয়ে নিচে নামল এবং ভেজা ঘাসের ওপর দিয়ে দক্ষিণের প্রাচীরের দিকে হেঁটে গেল; ওদিকে নদীর বাতাস ফলবাগানের উঁচুতে থাকা ডালপালাকে খোলা জলরাশির দিকে দোলা দিয়ে যাচ্ছিল।
+    - S4: নাইমা খুন্তিটা হাতে নিল, তাঁর পিছু পিছু বারান্দার তিনটে সিঁড়ি বেয়ে নিচে নামল এবং ভেজা ঘাসের ওপর দিয়ে দক্ষিণের প্রাচীরের দিকে হেঁটে গেল; ওদিকে নদীর বাতাস ফলবাগানের উঁচু ডালপালাকে খোলা জলরাশির দিকে দোলা দিয়ে যাচ্ছিল।
+- **Stage 5 Verification:** overallScore=93%, status=completed, issues=4
+  - [P13] (medium / changed_meaning / ai_stage5): In paragraph 12, 'runner' in the context of a furniture restoration (the cabinet) refers to the sliding track for a drawer, not a plant runner. Adding 'কাঠের' (wooden) is fine, but implying it dries out suggests a biological process, whereas mechanical runners in a cabinet loosen as the wood expands/contracts with humidity.
+  - [P30] (low / terminology / ai_stage5): While 'পুড়িয়া' is a common term for a small paper packet, 'ট্রেসিং পেপার' was established as the container in the context. However, this is minor and does not impede meaning.
+  - [P35] (low / changed_meaning / ai_stage5): The phrase 'so the ink stayed inside' in the English text implies the paper contained writing, but the Bangla translation 'যাতে ভেতরের কালি ঢাকা থাকে' (so the ink inside is covered) adds a nuance of concealment not explicitly stated in the English, though it logically follows the action of folding the tracing paper containing the ink markings.
+  - [P40] (low / terminology / ai_stage5): The English 'drainage ditch' in this rural context is more naturally referred to as 'নালা' or 'খাত' in Bengali rather than the borrowed English term 'ড্রেন' (drain).
+- **Model Execution Telemetry:** totalCalls=15, modelsUsed={"gemini-3-flash-preview":7,"gemini-3.1-flash-lite":8}, fallbackCount=8
+
+## Story 02: The Third Carbon at Curzon Lane (Mystery / Suspense)
+- **Metrics:** {"wordCount":1977,"paragraphCount":54,"sceneBreakAfterIndices":[7,21,35],"chunkCount":5,"chunkParagraphCounts":[14,15,14,10,1],"chunkWordCounts":[484,493,456,455,86]}
+- **Durations (ms):** {"stage1":20975,"stage2":7788,"stage3":39168,"stage4":26171,"stage5":8451} | Total: 102557ms
+- **Stage 1 Coverage:** {"totalChars":11697,"analyzedChars":11697,"totalWindows":1,"successfulWindows":1,"failedWindowIndices":[],"skippedWindowIndices":[],"isComplete":true,"isPartial":false}
+- **Stage 1 Characters (6):**
+  - `undefined` -> `ইন্সপেক্টর লতিফ` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `রফিক` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `অ্যাডভোকেট মনসুর` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `বাতেন` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `কামরুল` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `মিস রেহানা` | Role: undefined | Register: undefined | Narrative Pronoun: 
+- **Stage 1 Initial Glossary (18):**
+  - `Pewter` (object, source=stage1_ai) -> `দস্তা-সীসার সংকর` | Explanatory: `A grey metal alloy of tin and lead.`
+  - `Hurricane lantern` (object, source=stage1_ai) -> `হারিকেন লণ্ঠন` | Explanatory: `হারিকেন`
+  - `Frosted glass` (object, source=stage1_ai) -> `ঘষা কাঁচ` | Explanatory: `আবছা বা ঘষা কাঁচ`
+  - `Quarter past eight` (expression, source=stage1_ai) -> `সওয়া আটটা` | Explanatory: `আটটা বেজে পনেরো মিনিট`
+  - `Five minutes to nine` (expression, source=stage1_ai) -> `নয়টা বাজতে পাঁচ মিনিট` | Explanatory: `আটটা বেজে পঞ্চান্ন মিনিট`
+  - `Codicil` (object, source=stage1_ai) -> `উইলনামার ক্রোড়পত্র` | Explanatory: `কোডাসিল`
+  - `Bond paper` (object, source=stage1_ai) -> `বন্ড কাগজ` | Explanatory: `উন্নত মানের মোটা কাগজ`
+  - `Manifold paper` (object, source=stage1_ai) -> `ম্যানিফোল্ড কাগজ` | Explanatory: `কার্বন কপির জন্য ব্যবহৃত পাতলা কাগজ`
+  - `Violet carbon paper` (object, source=stage1_ai) -> `বেগুনি কার্বন পেপার` | Explanatory: `বেগুনি রঙের কার্বন কাগজ`
+  - `Bitter almonds` (expression, source=stage1_ai) -> `তেতো বাদাম` | Explanatory: `সায়ানাইড বিষের গন্ধের বর্ণনা`
+  - `Transom pane` (object, source=stage1_ai) -> `বাতায়ন প্যান` | Explanatory: `ভেন্টিলেটর বা দরজার উপরের ছোট জানালা`
+  - `Wide-carriage machine` (object, source=stage1_ai) -> `চওড়া-ক্যারিজ টাইপরাইটার` | Explanatory: `বড় আকারের টাইপরাইটার`
+  - `Correspondence machine` (object, source=stage1_ai) -> `চিঠিপত্র টাইপ করার ছোট মেশিন` | Explanatory: `ছোট ও শব্দহীন টাইপরাইটার`
+  - `Leave the third copy unsigned until the ink dries, or neither of us collects a single rupee.` (expression, source=stage1_ai) -> `কালি না শুকানো পর্যন্ত তৃতীয় কপিতে সই করবেন না, নইলে আমরা কেউ একটা টাকাও পাব না।` | Explanatory: `একটি রহস্যময় উক্তি যার দুটি ভিন্ন অর্থ হতে পারে`
+  - `Curzon Lane` (place, source=location_sync) -> `কার্জন লেন`
+  - `Advocate Mansur's Chambers` (place, source=location_sync) -> `অ্যাডভোকেট মনসুরের চেম্বার`
+  - `Outer Typing Room` (place, source=location_sync) -> `বাইরের টাইপিং রুম`
+  - `Inner Chamber` (place, source=location_sync) -> `ভিতরের কামরা`
+- **Stage 3 Chunk-Discovered Terms (2):**
+  - `blotter` (object) -> `ব্লটার`
+  - `timber trust` (title) -> `টিম্বার ট্রাস্ট`
+- **Stage 3 Chunk Prompt Glossary Lines (Sample/Summary):**
+  - Chunk 1 (paras 1-14, 484w, 9606ms): activeTerms=11, discovered=0
+  - Chunk 2 (paras 15-29, 493w, 8420ms): activeTerms=14, discovered=2
+  - Chunk 3 (paras 30-43, 456w, 11120ms): activeTerms=12, discovered=0
+  - Chunk 4 (paras 44-53, 455w, 6129ms): activeTerms=13, discovered=0
+  - Chunk 5 (paras 54-54, 86w, 3887ms): activeTerms=11, discovered=0
+- **Stage 4 Literary Editing:** changedParagraphs=21/54, editorialChanges=9
+  - Para 1: undefined | Before: `আটটার কিছু পরেই কার্জন লেনে বৃষ্টি থেমে গিয়েছিল, আর রাস্তার আলোগুলোর নিচে ট্রাম লাইনগুলোকে ভেজা দস্তা-সীসার সংকর দিয়ে তৈরি জোড়া পাতের মতো ঝকঝক করতে দেখা যাচ্ছিল, যখন ইন্সপেক্টর লতিফ আর আমি অ্যাডভোকেট মনসুরের চেম্বারের তোরণ দিয়ে ভেতরে ঢুকলাম।` -> After: `আটটার কিছু পরেই কার্জন লেনে বৃষ্টি থেমে গিয়েছিল। রাস্তার আলোগুলোর নিচে ট্রাম লাইনগুলোকে ভেজা দস্তা-সীসার সংকর দিয়ে তৈরি জোড়া পাতের মতো ঝকঝক করতে দেখা যাচ্ছিল, যখন ইন্সপেক্টর লতিফ আর আমি অ্যাডভোকেট মনসুরের চেম্বারের তোরণ দিয়ে ভেতরে ঢুকলাম।`
+  - Para 11: undefined | Before: `সিলেটের কাঠের ইজারা সংক্রান্ত কাগজপত্র` -> After: `সিলেটের টিম্বার ট্রাস্ট সংক্রান্ত কাগজপত্র`
+  - Para 15: undefined | Before: `চিফ টাইপিস্ট মিস রেহানা` -> After: `প্রধান টাইপিস্ট মিস রেহানা`
+  - Para 29: undefined | Before: `নয়টা বাজতে পাঁচ মিনিট` -> After: `আটটা বাজতে পাঁচ মিনিট`
+  - Para 20: undefined | Before: `পরীক্ষা করলেন` -> After: `পরীক্ষা করছিলেন`
+  - Para 18: undefined | Before: `একটি ছিল উইলনামার ক্রোড়পত্র, যেখানে টিম্বার ট্রাস্ট থেকে চল্লিশ হাজার টাকা মিউনিসিপ্যাল অনাথ আশ্রমে দান করার কথা লেখা ছিল` -> After: `একটি ছিল টিম্বার ট্রাস্ট থেকে চল্লিশ হাজার টাকা মিউনিসিপ্যাল অনাথ আশ্রমে দান করার উইলনামার ক্রোড়পত্র`
+  - Para 45: undefined | Before: `পাঁচটা বাজার পাঁচ মিনিট আগে` -> After: `আটটা বাজতে পাঁচ মিনিট বাকি থাকতে`
+  - Para 46: undefined | Before: `পাঁচটা বাজার পাঁচ মিনিট আগে` -> After: `আটটা বাজতে পাঁচ মিনিট বাকি থাকতে`
+  - Para 54: undefined | Before: `মূল বন্ড কাগজের ঠিক ওপর` -> After: `মূল বন্ড কাগজের ঠিক ওপরে`
+- **Stage 4 Actual Diffs (Paragraphs where Stage 3 != Stage 4):**
+  - **P1**
+    - EN: The rain had stopped along Curzon Lane shortly after eight, leaving the tram rails gleaming like twin strips of wet pewter under the streetlamps when Inspector Latif and I turned in through the archway of Advocate Mansur's chambers.
+    - S3: আটটার কিছু পরেই কার্জন লেনে বৃষ্টি থেমে গিয়েছিল, আর রাস্তার আলোগুলোর নিচে ট্রাম লাইনগুলোকে ভেজা দস্তা-সীসার সংকর দিয়ে তৈরি জোড়া পাতের মতো ঝকঝক করতে দেখা যাচ্ছিল, যখন ইন্সপেক্টর লতিফ আর আমি অ্যাডভোকেট মনসুরের চেম্বারের তোরণ দিয়ে ভেতরে ঢুকলাম।
+    - S4: আটটার কিছু পরেই কার্জন লেনে বৃষ্টি থেমে গিয়েছিল। রাস্তার আলোগুলোর নিচে ট্রাম লাইনগুলোকে ভেজা দস্তা-সীসার সংকর দিয়ে তৈরি জোড়া পাতের মতো ঝকঝক করতে দেখা যাচ্ছিল, যখন ইন্সপেক্টর লতিফ আর আমি অ্যাডভোকেট মনসুরের চেম্বারের তোরণ দিয়ে ভেতরে ঢুকলাম।
+  - **P2**
+    - EN: Baten, the night gatekeeper, was waiting for us at the foot of the wooden staircase with a hurricane lantern in his fist. His khaki shawl was still damp at the elbows, and his breath came in shallow, wheezing pulls.
+    - S3: রাতের দারোয়ান বাতেন আমাদের জন্য কাঠের সিঁড়ির গোড়ায় একটা হারিকেন লণ্ঠন হাতে অপেক্ষা করছিল। তার খাকি শালটা তখনও কনুইয়ের কাছে ভেজা ছিল, আর সে ঘন ঘন হাঁপাচ্ছিল।
+    - S4: রাতের দারোয়ান বাতেন আমাদের জন্য কাঠের সিঁড়ির গোড়ায় একটা হারিকেন লণ্ঠন হাতে অপেক্ষা করছিল। তার খাকি শালটা তখনও কনুইয়ের কাছে ভেজা ছিল, আর সে ঘন ঘন হাঁপাচ্ছিল।
+  - **P3**
+    - EN: "No one has gone up or down since I blew the whistle, Sir," Baten said, stepping aside so Inspector Latif could mount the first tread. "The young gentleman is sitting on the bench in the corridor, and Miss Rehana is inside the typing room."
+    - S3: "আমি বাঁশি বাজানোর পর থেকে কেউ ওপর-নিচ করেনি, স্যার," ইন্সপেক্টর লতিফকে প্রথম ধাপে পা রাখার সুযোগ করে দিয়ে বাতেন বলল। "তরুণ ভদ্রলোক করিডোরের বেঞ্চে বসে আছেন, আর মিস রেহানা আছেন বাইরের টাইপিং রুমের ভেতর।"
+    - S4: “আমি বাঁশি বাজানোর পর থেকে কেউ ওপর-নিচ করেনি, স্যার,” ইন্সপেক্টর লতিফকে প্রথম ধাপে পা রাখার সুযোগ করে দিয়ে বাতেন বলল। “তরুণ ভদ্রলোক করিডোরের বেঞ্চে বসে আছেন, আর মিস রেহানা আছেন বাইরের টাইপিং রুমের ভেতর।”
+  - **P4**
+    - EN: "At what time did you lock the street grille, Baten?" Inspector Latif asked, pausing with one hand on the mahogany rail.
+    - S3: "বাতেন, তুমি কয়টার সময় রাস্তার গ্রিলটা আটকেছিলে?" সিঁড়ির মেহগনি রেলিঙে হাত রেখে থামলেন ইন্সপেক্টর লতিফ।
+    - S4: “বাতেন, তুমি কয়টার সময় রাস্তার গ্রিলটা আটকেছিলে?” সিঁড়ির মেহগনি রেলিঙে হাত রেখে থামলেন ইন্সপেক্টর লতিফ।
+  - **P5**
+    - EN: "At quarter past eight, Sir," Baten answered without hesitation. "I always draw the iron bolt when the depot bell rings quarter past eight, and tonight I wrote the time down in my gate book before the rain came down harder."
+    - S3: "সওয়া আটটায়, স্যার," বাতেন কোনো দ্বিধা না করেই জবাব দিল। "সওয়া আটটার ডিপোর ঘণ্টা বাজলেই আমি লোহার খিল এঁটে দিই, আর আজ রাতে বৃষ্টি আরও জোরদার হওয়ার আগেই আমি গেট বুকে সময়টা লিখে রেখেছিলাম।"
+    - S4: “সওয়া আটটায়, স্যার,” বাতেন কোনো দ্বিধা না করেই জবাব দিল। “সওয়া আটটার ডিপোর ঘণ্টা বাজলেই আমি লোহার খিল এঁটে দিই, আর আজ রাতে বৃষ্টি আরও জোরদার হওয়ার আগেই আমি গেট বুকে সময়টা লিখে রেখেছিলাম।”
+  - **P6**
+    - EN: "And when did you discover Advocate Mansur?"
+    - S3: "আর তুমি কখন অ্যাডভোকেট মনসুরের দেহ আবিষ্কার করলে?"
+    - S4: “আর তুমি কখন অ্যাডভোকেট মনসুরের দেহ আবিষ্কার করলে?”
+  - **P7**
+    - EN: "At five minutes to nine, Sir. Miss Rehana knocked on the frosted glass from the outer office because the inner door was bolted on the chamber side and the Advocate was not answering her call."
+    - S3: "নয়টা বাজতে পাঁচ মিনিট বাকি ছিল, স্যার। মিস রেহানা বাইরের অফিস থেকে ঘষা কাঁচের দরজায় টোকা দিচ্ছিলেন, কারণ ভিতরের কামরার দরজাটা ভেতর থেকে খিল দেওয়া ছিল আর অ্যাডভোকেট তাঁর কোনো ডাকে সাড়া দিচ্ছিলেন না।"
+    - S4: “নয়টা বাজতে পাঁচ মিনিট বাকি ছিল, স্যার। মিস রেহানা বাইরের অফিস থেকে ঘষা কাঁচের দরজায় টোকা দিচ্ছিলেন, কারণ ভিতরের কামরার দরজাটা ভেতর থেকে খিল দেওয়া ছিল আর অ্যাডভোকেট তাঁর কোনো ডাকে সাড়া দিচ্ছিলেন না।”
+  - **P8**
+    - EN: I made a neat note of both times—quarter past eight and five minutes to nine—on the back of my pocket pad. Forty minutes was a narrow window in a building with only one staircase and bolted shutters overlooking a brick alley.
+    - S3: আমি আমার পকেট প্যাডের উল্টো পিঠে দুটো সময়ই টুকে নিলাম—সওয়া আটটা আর নয়টা বাজতে পাঁচ মিনিট। এই বিল্ডিংয়ে যেখানে মাত্র একটা সিঁড়ি আর ইটের গলি বরাবর খিল দেওয়া জানলার ঝাঁপ আছে, সেখানে চল্লিশ মিনিট মানে একটা খুব সংকীর্ণ সময়সীমা।
+    - S4: আমি আমার পকেট প্যাডের উল্টো পিঠে দুটো সময়ই টুকে নিলাম—সওয়া আটটা আর নয়টা বাজতে পাঁচ মিনিট। এই বিল্ডিংয়ে যেখানে মাত্র একটা সিঁড়ি আর ইটের গলি বরাবর খিল দেওয়া জানলার ঝাঁপ আছে, সেখানে চল্লিশ মিনিট মানে একটা খুব সংকীর্ণ সময়সীমা।
+  - **P9**
+    - EN: On the first-floor landing, a single green-shaded bulb hung above a polished teak bench. Sitting on the edge of that bench, twisting a wet felt hat between his knees, was Advocate Mansur's nephew, Kamrul.
+    - S3: দোতলার ল্যান্ডিংয়ে একটা পালিশ করা সেগুন কাঠের বেঞ্চের ওপর একটা সবুজ শেডের বাল্ব ঝুলছিল। সেই বেঞ্চের প্রান্তে বসে, হাঁটুতে একটা ভেজা ফেল্টের টুপি পাকানো অবস্থায় বসে ছিলেন অ্যাডভোকেট মনসুরের ভাইপো, কামরুল।
+    - S4: দোতলার ল্যান্ডিংয়ে একটা পালিশ করা সেগুন কাঠের বেঞ্চের ওপর একটা সবুজ শেডের বাল্ব ঝুলছিল। সেই বেঞ্চের প্রান্তে বসে, হাঁটুতে একটা ভেজা ফেল্টের টুপি পাকানো অবস্থায় ছিলেন অ্যাডভোকেট মনসুরের ভাইপো, কামরুল।
+  - **P10**
+    - EN: He stood up too quickly as we approached. He was a tall, narrow-featured man of thirty-eight with ink stains on the cuff of his mackintosh and a nervous tic at the corner of his left eyelid.
+    - S3: আমরা কাছে যেতেই সে বড্ড দ্রুত উঠে দাঁড়াল। আটত্রিশ বছর বয়সী দীর্ঘকায়, তীক্ষ্ণ চেহারার মানুষটির ম্যাকিন্টশের কফিতে কালির দাগ ছিল এবং বাঁ চোখের পাতার কোণে একটা নার্ভাস টিক বা কাঁপুনি ছিল।
+    - S4: আমরা কাছে যেতেই সে বড্ড দ্রুত উঠে দাঁড়াল। আটত্রিশ বছর বয়সী দীর্ঘকায়, তীক্ষ্ণ চেহারার মানুষটির ম্যাকিন্টশের কফিতে কালির দাগ ছিল এবং বাঁ চোখের পাতার কোণে একটা নার্ভাস টিক বা কাঁপুনি ছিল।
+  - **P11**
+    - EN: "Inspector Latif," Kamrul said before my superior could speak. "Tell your constable that I had nothing to do with my uncle's heart giving out. When I left his room at eight, he was sitting upright at his desk reading the Sylhet timber lease."
+    - S3: আমার ঊর্ধ্বতন কর্মকর্তা কিছু বলার আগেই কামরুল বলে উঠল, "ইন্সপেক্টর লতিফ, আপনার কনস্টেবলকে বলুন যে আমার চাচার হার্ট ফেইল করার সাথে আমার কোনো সম্পর্ক নেই। আটটার সময় যখন আমি তাঁর ঘর থেকে বেরোই, তখন তিনি তাঁর ডেস্কে সোজা হয়ে বসে সিলেটের কাঠের ইজারা সংক্রান্ত কাগজপত্র পড়ছিলেন।"
+    - S4: “ইন্সপেক্টর লতিফ,” আমার ঊর্ধ্বতন কর্মকর্তা কিছু বলার আগেই কামরুল বলে উঠল। “আপনার কনস্টেবলকে বলুন যে আমার চাচার হার্ট ফেইল করার সাথে আমার কোনো সম্পর্ক নেই। আটটার সময় যখন আমি তাঁর ঘর থেকে বেরোই, তখন তিনি তাঁর ডেস্কে সোজা হয়ে বসে সিলেটের টিম্বার ট্রাস্ট সংক্রান্ত কাগজপত্র পড়ছিলেন।”
+  - **P12**
+    - EN: Inspector Latif regarded him with calm, unblinking patience. "No one has mentioned a cause of death yet, Mr. Kamrul. If you left the inner chamber at eight, why were you still inside the building when Baten bolted the street grille at quarter past eight?"
+    - S3: ইন্সপেক্টর লতিফ শান্ত, অপলক ধৈর্যের সাথে তাকে দেখলেন। "এখনও কেউ মৃত্যুর কারণ উল্লেখ করেনি, মিস্টার কামরুল। আপনি যদি আটটার সময় ভিতরের কামরা থেকে বেরিয়ে গিয়ে থাকেন, তবে বাতেন যখন সওয়া আটটার সময় রাস্তার গ্রিল আটকেছিল, তখন আপনি কেন তখনও বিল্ডিংয়ের ভেতরে ছিলেন?"
+    - S4: ইন্সপেক্টর লতিফ শান্ত, অপলক ধৈর্যের সাথে তাকে দেখলেন। “এখনও কেউ মৃত্যুর কারণ উল্লেখ করেনি, মিস্টার কামরুল। আপনি যদি আটটার সময় ভিতরের কামরা থেকে বেরিয়ে গিয়ে থাকেন, তবে বাতেন যখন সওয়া আটটার সময় রাস্তার গ্রিল আটকেছিল, তখন আপনি কেন তখনও বিল্ডিংয়ের ভেতরে ছিলেন?”
+  - **P13**
+    - EN: Kamrul swallowed hard. "The rain was coming down in sheets. I waited under the archway by the meter box until the shower eased, and then I came back upstairs at twenty-five past eight to ask Miss Rehana for a carbon copy of my promissory receipt."
+    - S3: কামরুল ঢোক গিলল। "বৃষ্টি খুব জোরে ঝরছিল। আমি মিটার বক্সের পাশে তোরণের নিচে অপেক্ষা করছিলাম যতক্ষণ না বৃষ্টির জোর কমে, আর তারপর আটটা পঁচিশে আমি মিস রেহানার কাছে আমার প্রমিসারি রসিদের একটা কার্বন কপি চাইতে ওপরে ফিরে আসি।"
+    - S4: কামরুল ঢোক গিলল। “বৃষ্টি খুব জোরে ঝরছিল। আমি মিটার বক্সের পাশে তোরণের নিচে অপেক্ষা করছিলাম যতক্ষণ না বৃষ্টির জোর কমে, আর তারপর আটটা পঁচিশে আমি মিস রেহানার কাছে আমার প্রমিসারি রসিদের একটা কার্বন কপি চাইতে ওপরে ফিরে আসি।”
+  - **P14**
+    - EN: "We will speak of the receipt in a moment," Inspector Latif said. "Wait here by the constable."
+    - S3: "রসিদের ব্যাপারে আমরা একটু পরেই কথা বলব," ইন্সপেক্টর লতিফ বললেন। "কনস্টেবলের কাছে এখানে অপেক্ষা করুন।"
+    - S4: “রসিদের ব্যাপারে আমরা একটু পরেই কথা বলব,” ইন্সপেক্টর লতিফ বললেন। “কনস্টেবলের কাছে এখানে অপেক্ষা করুন।”
+  - **P15**
+    - EN: We passed through the outer typing room, where two covered machines stood on separate oak tables. Between them sat Rehana, the chief typist, her hands folded tightly over a blotter of grey cartridge paper. She looked pale beneath the ceiling lamp, her spectacles resting beside an unopened tin of typewriter oil.
+    - S3: আমরা বাইরের টাইপিং রুমের ভেতর দিয়ে গেলাম, যেখানে দুটো ওক কাঠের টেবিলের ওপর দুটো ঢাকা দেওয়া মেশিন রাখা ছিল। দুটোর মাঝে বসে ছিলেন চিফ টাইপিস্ট মিস রেহানা, তার হাত দুটো ধূসর কার্টিজ কাগজের ব্লটারের ওপর শক্ত করে ভাঁজ করা। ছাদের বাতির নিচে তাকে ফ্যাকাশে দেখাচ্ছিল, আর তার চশমাটি রাখা ছিল টাইপরাইটার অয়েলের একটি না খোলা টিনের পাশে।
+    - S4: আমরা বাইরের টাইপিং রুমের ভেতর দিয়ে গেলাম, যেখানে দুটো ওক কাঠের টেবিলের ওপর দুটো ঢাকা দেওয়া মেশিন রাখা ছিল। দুটোর মাঝে বসে ছিলেন প্রধান টাইপিস্ট মিস রেহানা, তার হাত দুটো ধূসর কার্টিজ কাগজের ব্লটারের ওপর শক্ত করে ভাঁজ করা। ছাদের বাতির নিচে তাকে ফ্যাকাশে দেখাচ্ছিল, আর তার চশমাটি রাখা ছিল টাইপরাইটার অয়েলের একটি না খোলা টিনের পাশে।
+  - **P18**
+    - EN: Beside the blotter lay three stacked sheets of heavy bond paper: an original codicil leaving forty thousand rupees from the timber trust to the municipal orphanage, a second copy on thin yellow manifold paper, and a third copy on pale blue tissue.
+    - S3: ব্লটারের পাশে রাখা ছিল মোটা বন্ড কাগজের তিনটি শিট: একটি ছিল উইলনামার ক্রোড়পত্র, যেখানে টিম্বার ট্রাস্ট থেকে চল্লিশ হাজার টাকা মিউনিসিপ্যাল অনাথ আশ্রমে দান করার কথা লেখা ছিল; দ্বিতীয় কপিটি ছিল পাতলা হলুদ রঙের ম্যানিফোল্ড কাগজে এবং তৃতীয় কপিটি ছিল হালকা নীল রঙের টিস্যু কাগজে।
+    - S4: ব্লটারের পাশে রাখা ছিল মোটা বন্ড কাগজের তিনটি শিট: একটি ছিল টিম্বার ট্রাস্ট থেকে চল্লিশ হাজার টাকা মিউনিসিপ্যাল অনাথ আশ্রমে দান করার উইলনামার ক্রোড়পত্র, দ্বিতীয় কপিটি ছিল পাতলা হলুদ রঙের ম্যানিফোল্ড কাগজে এবং তৃতীয় কপিটি ছিল হালকা নীল রঙের টিস্যু কাগজে।
+  - **P20**
+    - EN: Inspector Latif leaned over the walnut desk, his eyes narrowing as he examined the typescript on the three sheets.
+    - S3: ইন্সপেক্টর লতিফ আখরোট কাঠের ডেস্কের ওপর ঝুঁকে পড়লেন, তাঁর চোখ সরু হয়ে এল যখন তিনি তিনটি শিটের টাইপ করা লেখা পরীক্ষা করলেন।
+    - S4: ইন্সপেক্টর লতিফ আখরোট কাঠের ডেস্কের ওপর ঝুঁকে পড়লেন, তাঁর চোখ সরু হয়ে এল যখন তিনি তিনটি শিটের টাইপ করা লেখা পরীক্ষা করছিলেন।
+  - **P29**
+    - EN: "At five minutes to eight, Sir," Rehana said. "Just as Mr. Kamrul walked into the inner chamber. They argued violently. The frosted glass is thin, and even over the sound of the rain I heard Mr. Kamrul raise his voice."
+    - S3: রেহানা বলল, "নয়টা বাজতে পাঁচ মিনিট বাকি থাকতে, স্যার। ঠিক তখনই মিস্টার কামরুল ভিতরের কামরায় ঢুকলেন। তারা খুব জোরেশোরে তর্ক করছিলেন। ঘষা কাঁচটি পাতলা, তাই বৃষ্টির শব্দের ওপর দিয়েও আমি মিস্টার কামরুলের উচ্চস্বর শুনতে পাচ্ছিলাম।"
+    - S4: রেহানা বলল, "আটটা বাজতে পাঁচ মিনিট বাকি থাকতে, স্যার। ঠিক তখনই মিস্টার কামরুল ভিতরের কামরায় ঢুকলেন। তারা খুব জোরেশোরে তর্ক করছিলেন। ঘষা কাঁচটি পাতলা, তাই বৃষ্টির শব্দের ওপর দিয়েও আমি মিস্টার কামরুলের উচ্চস্বর শুনতে পাচ্ছিলাম।"
+  - **P45**
+    - EN: "That is conjecture!" Rehana said sharply. "You have no proof that I touched anything after five minutes to eight."
+    - S3: রেহানা তীক্ষ্ণ স্বরে বলল, "সেটা আপনার অনুমান! পাঁচটা বাজার পাঁচ মিনিট আগে যে আমি কোনো কিছু স্পর্শ করেছি, তার কোনো প্রমাণ আপনার কাছে নেই।"
+    - S4: রেহানা তীক্ষ্ণ স্বরে বলল, "সেটা আপনার অনুমান! আটটা বাজতে পাঁচ মিনিট বাকি থাকতে যে আমি কোনো কিছু স্পর্শ করেছি, তার কোনো প্রমাণ আপনার কাছে নেই।"
+  - **P46**
+    - EN: "I have the violet carbon paper from your basket and the two machines in this room," Inspector Latif replied. "Look at the codicil on the Advocate's desk. The municipal orphanage clause is typed on the first page, which bears Advocate Mansur's genuine signature at the foot of the second page. You told us you typed all three copies together on your wide-carriage machine using its violet-inked ribbon and a fresh sheet of violet carbon paper before five minutes to eight."
+    - S3: ইন্সপেক্টর লতিফ উত্তর দিলেন, "আপনার ঝুড়িতে থাকা বেগুনি কার্বন পেপার এবং এই ঘরের দুটি মেশিনই আমার কাছে আছে। অ্যাডভোকেট মনসুরের ডেস্কের ওপর রাখা উইলনামার ক্রোড়পত্রটি দেখুন। প্রথম পাতায় মিউনিসিপ্যাল অনাথ আশ্রমের ধারাটি টাইপ করা হয়েছে, যার দ্বিতীয় পাতার নিচে অ্যাডভোকেট মনসুরের আসল সই রয়েছে। আপনি আমাদের বলেছিলেন যে, পাঁচটা বাজার পাঁচ মিনিট আগে আপনি চওড়া-ক্যারিজ টাইপরাইটারে বেগুনি কালির ফিতা এবং এক নতুন বেগুনি কার্বন পেপার ব্যবহার করে তিনটি কপিই একসাথে টাইপ করেছিলেন।"
+    - S4: ইন্সপেক্টর লতিফ উত্তর দিলেন, "আপনার ঝুড়িতে থাকা বেগুনি কার্বন পেপার এবং এই ঘরের দুটি মেশিনই আমার কাছে আছে। অ্যাডভোকেট মনসুরের ডেস্কের ওপর রাখা উইলনামার ক্রোড়পত্রটি দেখুন। প্রথম পাতায় মিউনিসিপ্যাল অনাথ আশ্রমের ধারাটি টাইপ করা হয়েছে, যার দ্বিতীয় পাতার নিচে অ্যাডভোকেট মনসুরের আসল সই রয়েছে। আপনি আমাদের বলেছিলেন যে, আটটা বাজতে পাঁচ মিনিট বাকি থাকতে আপনি চওড়া-ক্যারিজ টাইপরাইটারে বেগুনি কালির ফিতা এবং এক নতুন বেগুনি কার্বন পেপার ব্যবহার করে তিনটি কপিই একসাথে টাইপ করেছিলেন।"
+  - **P54**
+    - EN: "Unfortunately for your story, Miss Rehana, the wide-carriage machine with the violet-inked ribbon makes a heavy clatter that Kamrul would have heard through the corridor door," Inspector Latif said. "So to retype the substitute page silently, you laid a second sheet of violet carbon paper directly over the top bond sheet and typed it without a ribbon on the quiet correspondence machine by the window—forgetting that a carbon impression on the top sheet smudges under a dry thumb, whereas ink from a violet-inked ribbon never does."
+    - S3: ইন্সপেক্টর লতিফ বললেন, "মিস রেহানা, আপনার গল্পের দুর্ভাগ্য এটাই যে, বেগুনি কালির ফিতা লাগানো চওড়া-ক্যারিজ টাইপরাইটারটি এত জোরে খটখট শব্দ করে যে করিডোরের দরজার বাইরে থেকেও কামরুল তা শুনতে পেত। তাই বিকল্প পাতাটি নিঃশব্দে টাইপ করার জন্য আপনি মূল বন্ড কাগজের ঠিক ওপর একটি দ্বিতীয় বেগুনি কার্বন পেপার রেখেছিলেন এবং জানলার ধারের ছোট ও শব্দহীন চিঠিপত্র টাইপ করার মেশিনে ফিতা ছাড়াই সেটি টাইপ করেছিলেন—কিন্তু আপনি ভুলে গিয়েছিলেন যে, উপরের কাগজে কার্বনের ছাপ শুকনো আঙুলের ঘষায় লেগে যায়, অথচ বেগুনি কালির ফিতা থেকে পাওয়া কালির দাগ কখনো তা হয় না।"
+    - S4: ইন্সপেক্টর লতিফ বললেন, "মিস রেহানা, আপনার গল্পের দুর্ভাগ্য এটাই যে, বেগুনি কালির ফিতা লাগানো চওড়া-ক্যারিজ টাইপরাইটারটি এত জোরে খটখট শব্দ করে যে করিডোরের দরজার বাইরে থেকেও কামরুল তা শুনতে পেত। তাই বিকল্প পাতাটি নিঃশব্দে টাইপ করার জন্য আপনি মূল বন্ড কাগজের ঠিক ওপরে একটি দ্বিতীয় বেগুনি কার্বন পেপার রেখেছিলেন এবং জানলার ধারের ছোট ও শব্দহীন চিঠিপত্র টাইপ করার মেশিনে ফিতা ছাড়াই সেটি টাইপ করেছিলেন—কিন্তু আপনি ভুলে গিয়েছিলেন যে, উপরের কাগজে কার্বনের ছাপ শুকনো আঙুলের ঘষায় লেগে যায়, অথচ বেগুনি কালির ফিতা থেকে পাওয়া কালির দাগ কখনো তা হয় না।"
+- **Stage 5 Verification:** overallScore=81%, status=completed, issues=7
+  - [P11] (low / changed_meaning / ai_stage5): The translation refers to 'Sylhet timber lease' as 'Sylhet timber trust related documents' (টিম্বার ট্রাস্ট সংক্রান্ত কাগজপত্র), whereas the source says 'the Sylhet timber lease'. This is a minor addition of 'documents' which is implicit but not literal.
+  - [P10] (low / terminology / ai_stage5): The term 'mackintosh' is transliterated; however, 'cuff' is translated as 'কফি' (coffee) instead of 'কফ' (cuff). This is a likely typo.
+  - [P16] (medium / changed_meaning / ai_stage5): The English text states Rehana raised the alarm, but the Bangla implies she 'called out for help' (ডাক দেন), which is a slight shift in nuance. Raising the alarm (e.g., calling out/making a scene) is captured, but the specific wording is slightly adjusted.
+  - [P29] (medium / changed_meaning / ai_stage5): The phrase 'at five minutes to eight' in paragraph 28 was translated as 'আটটা বাজতে পাঁচ মিনিট বাকি থাকতে' (five minutes before eight). However, the context establishes that the crucial time for the argument and the locking of the door (which leads to the murder window) is later, at 'five minutes to nine'. While literally correct, the translation of 'eight' in the source text at [Paragraph 28] appears to be a potential error in the source manuscript or a discrepancy in time-tracking. Adhering to the source, the translation is accurate to the source's 'five minutes to eight'.
+  - [P32] (low / changed_meaning / ai_stage5): The English source says 'lingered downstairs', but the Bangla says 'নিচে কোথাও লুকিয়ে ছিলেন' (was hiding somewhere downstairs). 'Lingered' does not necessarily imply hiding, just remaining in the vicinity.
+  - [P41] (medium / terminology / ai_stage5): The English source specifies 'timber brokerage'. The current translation uses 'টিম্বার ট্রাস্ট' (Timber Trust). While 'trust' is used elsewhere in the glossary, the specific context here is 'brokerage'.
+  - [P51] (medium / changed_meaning / ai_stage5): In paragraph 50, the English 'left me forty thousand rupees' refers to the value of the bequest in the will. The Bangla translation 'যেখানে আমাকে চল্লিশ হাজার টাকা দেওয়া হয়েছে' (where I have been given forty thousand rupees) slightly shifts the tense and meaning from the document's content to an action that has already been completed, though the context remains generally clear.
+- **Model Execution Telemetry:** totalCalls=16, modelsUsed={"gemini-3-flash-preview":1,"gemini-3.1-flash-lite":15}, fallbackCount=15
+
+## Story 03: Muted Microphone (Contemporary Fiction)
+- **Metrics:** {"wordCount":1712,"paragraphCount":54,"sceneBreakAfterIndices":[14,27,43],"chunkCount":4,"chunkParagraphCounts":[14,17,16,7],"chunkWordCounts":[457,485,499,268]}
+- **Durations (ms):** {"stage1":6714,"stage2":5447,"stage3":37223,"stage4":35668,"stage5":8387} | Total: 93443ms
+- **Stage 1 Coverage:** {"totalChars":10230,"analyzedChars":10230,"totalWindows":1,"successfulWindows":1,"failedWindowIndices":[],"skippedWindowIndices":[],"isComplete":true,"isPartial":false}
+- **Stage 1 Characters (4):**
+  - `undefined` -> `জোয়া` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `তানিয়া` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `মিসেস সাবরিনা` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `বশির চাচা` | Role: undefined | Register: undefined | Narrative Pronoun: 
+- **Stage 1 Initial Glossary (8):**
+  - `Gulshan Pavilion Review Board` (title, source=stage1_ai) -> `গুলশান প্যাভিলিয়ন রিভিউ বোর্ড`
+  - `load-shedding` (expression, source=stage1_ai) -> `লোডশেডিং`
+  - `Dendrobium Sonia` (name, source=stage1_ai) -> `ডেনড্রবিয়াম সোনিয়া`
+  - `Block-D Generator & Water Tank` (name, source=stage1_ai) -> `ব্লক-ডি জেনারেটর অ্যান্ড ওয়াটার ট্যাংক`
+  - `Bangkok dendrobiums` (name, source=stage1_ai) -> `ব্যাংকক ডেনড্রবিয়াম`
+  - `Block D` (place, source=location_sync) -> `ব্লক ডি`
+  - `Flat 5B` (place, source=location_sync) -> `ফ্ল্যাট ৫বি`
+  - `Gulshan Pavilion` (place, source=location_sync) -> `গুলশান প্যাভিলিয়ন`
+- **Stage 3 Chunk-Discovered Terms (2):**
+  - `western pergola` (object) -> `ওয়েস্টার্ন পারগোলা`
+  - `Vanda` (object) -> `ভ্যান্ডা`
+- **Stage 3 Chunk Prompt Glossary Lines (Sample/Summary):**
+  - Chunk 1 (paras 1-14, 457w, 7401ms): activeTerms=8, discovered=0
+  - Chunk 2 (paras 15-31, 485w, 7883ms): activeTerms=7, discovered=1
+  - Chunk 3 (paras 32-47, 499w, 6767ms): activeTerms=7, discovered=0
+  - Chunk 4 (paras 48-54, 268w, 15165ms): activeTerms=7, discovered=1
+- **Stage 4 Literary Editing:** changedParagraphs=27/54, editorialChanges=14
+  - Para 2: undefined | Before: `ধাতব আর্তনাদ` -> After: `ধাতব দীর্ঘশ্বাস`
+  - Para 5: undefined | Before: `ফ্লাট ৫বি` -> After: `ফ্ল্যাট ৫বি`
+  - Para 11: undefined | Before: `চালনি` -> After: `ঝাঝরি`
+  - Para 14: undefined | Before: `তোর মাথা কি গেছে?` -> After: `তোমার কি মাথা খারাপ হয়ে গেছে?`
+  - Para 15: undefined | Before: `তোকে দু মিনিটের জন্য` -> After: `তোমাকে মাত্র দুই মিনিটের জন্য`
+  - Para 17: undefined | Before: `unlicensed` -> After: `লাইসেন্সবিহীন`
+  - Para 21: undefined | Before: `দ্রুত কণ্ঠে` -> After: `মৃদু কণ্ঠে`
+  - Para 24: undefined | Before: `ভেসে আসছিল` -> After: `প্রতিধ্বনিত হচ্ছিল`
+  - Para 25: undefined | Before: `প্রতিধ্বনিত হলো` -> After: `ভেসে এল`
+  - Para 32: undefined | Before: `77777` -> After: `৪০০`
+  - Para 36: undefined | Before: `তবে এক মাস ধরে ডাল খেতে খেতে ও কাঁদবে।` -> After: `তবে এক মাস ধরে ডাল খেতে খেতে ওকে কাঁদতেই হবে।`
+  - Para 44: undefined | Before: `চাচা বশির` -> After: `বশির চাচা`
+  - Para 46: undefined | Before: `জোয়ার কোলে সন্তুষ্টচিত্তে গুটিসুটি মেরে শুয়ে থাকা বিড়ালটিকে এবং ল্যাপটপের জ্বলজ্বলে স্ক্রিন থেকে পাঁচজোড়া চোখকে ওনার দিকে তাকিয়ে থাকতে দেখে তিনি থমকে দাঁড়ালেন।` -> After: `জোয়ার কোলে বিড়ালটিকে সন্তুষ্টচিত্তে গুটিসুটি মেরে শুয়ে থাকতে এবং ল্যাপটপের জ্বলজ্বলে স্ক্রিন থেকে পাঁচজোড়া চোখকে ওনার দিকে তাকিয়ে থাকতে দেখে তিনি থমকে দাঁড়ালেন।`
+  - Para 52: undefined | Before: `ড্রয়িংটা আবার সোজা করে নাও, জোয়া` -> After: `ড্রয়িংটা আবার সোজা করে ধরো, জোয়া`
+- **Stage 4 Actual Diffs (Paragraphs where Stage 3 != Stage 4):**
+  - **P1**
+    - EN: At four minutes to three, just as Zoya clicked the button to share her screen with the five members of the Gulshan Pavilion Review Board, the power went out across all six floors of Block D.
+    - S3: তিনটা বাজার চার মিনিট আগে, জোয়া যখন গুলশান প্যাভিলিয়ন রিভিউ বোর্ডের পাঁচ সদস্যের কাছে তার স্ক্রিন শেয়ার করার জন্য বোতামটিতে ক্লিক করল, ঠিক তখনই ব্লক ডি-এর ছটি তলাতেই বিদ্যুৎ চলে গেল।
+    - S4: তিনটা বাজতে ঠিক চার মিনিট বাকি, জোয়া যখন গুলশান প্যাভিলিয়ন রিভিউ বোর্ডের পাঁচ সদস্যের কাছে তার স্ক্রিন শেয়ার করার জন্য বোতামটিতে ক্লিক করল, ঠিক তখনই ব্লক ডি-এর ছটি তলাতেই বিদ্যুৎ চলে গেল।
+  - **P2**
+    - EN: The ceiling fan above her drawing board gave a long, metallic sigh and began to coast to a halt. Outside the balcony glass, the Thursday afternoon sky over Dhaka had turned the colour of wet slate, and the first heavy drops of rain were drumming against the corrugated fibreglass awning below.
+    - S3: তার ড্রয়িং বোর্ডের ওপরের সিলিং ফ্যানটি একটা দীর্ঘ ধাতব আর্তনাদ করে ধীরগতিতে থেমে যেতে লাগল। বারান্দার কাঁচের বাইরে, ঢাকার বৃহস্পতিবার দুপুরের আকাশটা ভেজা স্লেট পাথরের মতো রঙ ধারণ করেছে, আর নিচে ঢেউখেলানো ফাইবারগ্লাসের ছাউনির ওপর বৃষ্টির ভারী ফোঁটাগুলো টুপটাপ ঝরে পড়ছে।
+    - S4: ড্রয়িং বোর্ডের ওপরের সিলিং ফ্যানটি একটা দীর্ঘ ধাতব দীর্ঘশ্বাস ছেড়ে ধীরে ধীরে থেমে এল। বারান্দার কাঁচের ওপাশে, ঢাকার বৃহস্পতিবার বিকেলের আকাশটা ভেজা স্লেট পাথরের রঙ ধারণ করেছে; আর নিচে ঢেউখেলানো ফাইবারগ্লাসের ছাউনির ওপর বৃষ্টির প্রথম ভারী ফোঁটাগুলো আছড়ে পড়ার শব্দ শোনা যাচ্ছে।
+  - **P3**
+    - EN: Zoya stared at her laptop. Thanks to the new battery Tania had bullied her into buying in March, the screen stayed lit, and the tiny green indicator beside her webcam remained stubbornly awake.
+    - S3: জোয়া তার ল্যাপটপের দিকে তাকিয়ে রইল। তানিয়া জোর করে মার্চ মাসে যে নতুন ব্যাটারিটি তাকে কিনে দিয়েছিল, তার দৌলতে ল্যাপটপের স্ক্রিনটি উজ্জ্বল রইল এবং ওয়েবক্যামের পাশের ছোট সবুজ বাতিটিও নাছোড়বান্দা হয়ে জ্বলে রইল।
+    - S4: জোয়া তার ল্যাপটপের দিকে তাকিয়ে রইল। তানিয়া গত মার্চে একপ্রকার জোর করেই তাকে যে নতুন ব্যাটারিটি কিনিয়েছিল, তার কল্যাণেই স্ক্রিনটি জ্বলজ্বল করছে আর ওয়েবক্যামের পাশের খুদে সবুজ বাতিটিও নাছোড়বান্দার মতো সজাগ হয়ে আছে।
+  - **P4**
+    - EN: Her mobile hotspot, tethered from the windowsill, flickered once and held.
+    - S3: জানলার ধারে রাখা তার মোবাইল হটস্পটটি একবার কেঁপে উঠলেও সংযোগ বজায় রাখল।
+    - S4: জানলার ধারের সাথে যুক্ত করা তার মোবাইল হটস্পটটি একবার কেঁপে উঠলেও সংযোগ বিচ্ছিন্ন হলো না।
+  - **P5**
+    - EN: "Can everyone still see the ground-floor elevation?" Zoya asked into her headset microphone, keeping her voice as smooth and unhurried as if she were sitting in an air-conditioned boardroom rather than a rapidly warming bedroom in Flat 5B.
+    - S3: জোয়া তার হেডসেট মাইক্রোফোনে বলল, "আপনারা সবাই কি নিচতলার এলিভেশনটি দেখতে পাচ্ছেন?" তার গলার স্বরে এমন এক সাবলীল ও ধীর স্থির ভাব ছিল, যেন সে ফ্লাট ৫বি-এর ক্রমশ গরম হয়ে ওঠা একটি শোবার ঘরে নয়, বরং শীতাতপ নিয়ন্ত্রিত কোনো বোর্ডরুমে বসে আছে।
+    - S4: "আপনারা কি এখনও নিচতলার এলিভেশনটি দেখতে পাচ্ছেন?" জোয়া তার হেডসেট মাইক্রোফোনে জিজ্ঞেস করল। তার গলার স্বরে এমন এক সাবলীল ও স্থির ভাব ছিল, যেন সে ফ্ল্যাট ৫বি-এর ক্রমশ তপ্ত হয়ে ওঠা শোবার ঘরে নয়, বরং কোনো এক শীতল বোর্ডরুমে বসে আছে।
+  - **P6**
+    - EN: From the top corner of the video grid, Ms. Sabrina leaned toward her camera. She was forty-five, wore rimless rectangular glasses, and had a reputation among junior architects for rejecting three weeks of rendering work if a single drainage slope looked improvised.
+    - S3: ভিডিও গ্রিডের ওপরের কোণ থেকে মিসেস সাবরিনা তাঁর ক্যামেরার দিকে ঝুঁকলেন। পঁয়তাল্লিশ বছর বয়সী এই নারীর পরনে ছিল ফ্রেমহীন আয়তাকার চশমা, আর জুনিয়র আর্কিটেক্টদের মধ্যে তাঁর এমন এক খ্যাতি ছিল যে, ড্রেনেজের ঢাল সামান্য একটু এলোমেলো মনে হলেই তিনি তিন সপ্তাহের রেন্ডারিং করা কাজ এক নিমেষে নাকচ করে দিতেন।
+    - S4: ভিডিও গ্রিডের ওপরের কোণ থেকে মিসেস সাবরিনা তাঁর ক্যামেরার দিকে ঝুঁকে এলেন। পঁয়তাল্লিশ বছর বয়সী এই নারীর চোখে ফ্রেমহীন আয়তাকার চশমা; জুনিয়র আর্কিটেক্টদের মধ্যে তাঁর এমন এক কুখ্যাতি ছিল যে, ড্রেনেজের সামান্যতম ঢালও একটু খাপছাড়া মনে হলে তিনি তিন সপ্তাহের রেন্ডারিংয়ের কাজ এক নিমেষে নাকচ করে দিতেন।
+  - **P7**
+    - EN: "We have your screen, Zoya," Ms. Sabrina said briskly. "Though your video feed just went rather dark. Are you experiencing load-shedding?"
+    - S3: মিসেস সাবরিনা দ্রুত কণ্ঠে বললেন, "তোমার স্ক্রিন আমরা দেখতে পাচ্ছি, জোয়া। যদিও তোমার ভিডিও ফিডটা বেশ অন্ধকার দেখাচ্ছে। তোমরা কি লোডশেডিংয়ের মধ্যে আছো?"
+    - S4: "আমরা তোমার স্ক্রিন দেখতে পাচ্ছি, জোয়া," মিসেস সাবরিনা তড়িৎ স্বরে বললেন। "যদিও তোমার ভিডিও ফিডটা বেশ অন্ধকার দেখাচ্ছে। তোমরা কি লোডশেডিংয়ের মধ্যে আছো?"
+  - **P8**
+    - EN: "Only a brief switch-over before the building generator kicks in, Ma'am," Zoya said, smiling brightly at the tiny lens. "As you can see on Slide Four, the rainwater harvesting court is recessed thirty centimetres below the walkway."
+    - S3: জোয়া ছোট্ট লেন্সটির দিকে তাকিয়ে উজ্জ্বল হাসি হেসে বলল, "ম্যাম, বিল্ডিং জেনারেটর চালু হওয়ার আগ পর্যন্ত এটা খুব সামান্য সময়ের একটা বিরতি। স্লাইড চারে আপনারা যেমনটা দেখতে পাচ্ছেন, বৃষ্টির জল সংগ্রহের চত্বরটি হাঁটার পথের চেয়ে ত্রিশ সেন্টিমিটার নিচুতে রাখা হয়েছে।"
+    - S4: "বিল্ডিং জেনারেটর চালু হওয়ার আগে এটা সামান্য সময়ের একটা ব্যবধান মাত্র, ম্যাম," খুদে লেন্সটির দিকে তাকিয়ে অমায়িক হেসে বলল জোয়া। "স্লাইড চারে যেমনটা দেখতে পাচ্ছেন, বৃষ্টির জল সংগ্রহের চত্বরটি হাঁটার পথের চেয়ে ত্রিশ সেন্টিমিটার নিচুতে রাখা হয়েছে।"
+  - **P9**
+    - EN: Behind her closed bedroom door, a pair of rubber flip-flops slapped urgently down the hallway tiles.
+    - S3: তার শোবার ঘরের বন্ধ দরজার ওপাশে ফ্ল্যাট জুতোয় কারোর দ্রুত হাঁটার আওয়াজ টাইলসের ওপর প্রতিধ্বনিত হলো।
+    - S4: তার শোবার ঘরের বন্ধ দরজার ওপাশে, করিডরের টাইলসের ওপর রাবারের চটি দিয়ে কারো দ্রুত হেঁটে যাওয়ার চটচট শব্দ পাওয়া গেল।
+  - **P10**
+    - EN: Before Zoya could reach for the lock, the door flew open and Tania stood on the threshold holding a dripping yellow umbrella in one hand and a plastic kitchen colander in the other.
+    - S3: জোয়া তালা খোলার জন্য হাত বাড়ানোর আগেই দরজাটা সশব্দে খুলে গেল এবং তানিয়া চৌকাঠে এসে দাঁড়াল; তার এক হাতে একটি ভেজা হলুদ ছাতা আর অন্য হাতে একটি প্লাস্টিকের চালনি।
+    - S4: জোয়া দরজার খিল খোলার আগেই সেটি সশব্দে খুলে গেল এবং তানিয়া চৌকাঠে এসে দাঁড়াল; তার এক হাতে জল টপকানো হলুদ ছাতা আর অন্য হাতে প্লাস্টিকের একটি ঝাঝরি।
+  - **P11**
+    - EN: "Do not panic," Tania hissed at a volume capable of carrying across a football stadium, "but a ginger cat has just dropped from the sixth-floor parapet onto Bashir Chacha's prized orchid shelf, and Bashir Chacha is on the stairs with a bamboo broom."
+    - S3: তানিয়া ফুটবল স্টেডিয়ামে শোনা যাওয়ার মতো উচ্চস্বরে ফিসফিস করে বলল, "আতঙ্কিত হোয়ো না, কিন্তু একটা লালচে রঙের বিড়াল এইমাত্র ছয়তলার কার্নিশ থেকে বশির চাচার দামি অর্কিডের তাকে পড়েছে, আর বশির চাচা বাঁশের ঝাড়ু হাতে সিঁড়িতে উঠে আসছেন।"
+    - S4: "একেবারেই আতঙ্কিত হবে না," তানিয়া এমন এক আওয়াজে ফিসফিস করে উঠল যা কোনো ফুটবল স্টেডিয়ামের ওপার থেকেও শোনা সম্ভব, "কিন্তু একটা লালচে বিড়াল এইমাত্র ছয়তলার কার্নিশ থেকে বশির চাচার সাধের অর্কিড রাখার তাকের ওপর পড়েছে; আর বশির চাচা বাঁশের ঝাড়ু হাতে নিয়ে সিঁড়ি দিয়ে উঠে আসছেন।"
+  - **P12**
+    - EN: Zoya's left hand shot out like a striking cobra and slapped the mute icon on her laptop trackpad.
+    - S3: জোয়ার বাঁ হাতটি সাপের মতো বিদ্যুদ্গতিতে বেরিয়ে এল এবং তার ল্যাপটপের ট্র্যাকপ্যাডে মিউট আইকনটিতে চাপ দিল।
+    - S4: জোয়ার বাঁ হাতটি ছোবল দিতে যাওয়া গোখরো সাপের মতো নড়ে উঠল এবং ল্যাপটপের ট্র্যাকপ্যাডে থাকা মিউট আইকনটিতে সজোরে চাপ দিল।
+  - **P13**
+    - EN: A red diagonal line appeared across the little microphone symbol on her screen. Or at least, in the sweat-blurred panic of the moment, Zoya was almost certain it had appeared.
+    - S3: স্ক্রিনে মাইক্রোফোন প্রতীকটির ওপর একটি লাল তির্যক রেখা ফুটে উঠল। অথবা অন্তত, উত্তেজনার চোটে ঘামে ঝাপসা হয়ে আসা দৃষ্টিতে জোয়া প্রায় নিশ্চিত ছিল যে ওটা দেখা গেছে।
+    - S4: স্ক্রিনের খুদে মাইক্রোফোন চিহ্নটির ওপর একটা লাল তির্যক রেখা ফুটে উঠল। অথবা অন্তত সেই মুহূর্তের ঘাম-জড়ানো উৎকণ্ঠার মধ্যে জোয়া প্রায় নিশ্চিত ছিল যে সেটি ফুটে উঠেছে।
+  - **P14**
+    - EN: "Are you out of your mind?" Zoya whispered fiercely, waving wildly at her headset. "Sabrina Haq is on the line! I am already on thin ice after Tuesday's budget revision—if I lose this pavilion contract, the partners will have me drawing basement parking ramps until I am forty!"
+    - S3: জোয়া তার হেডসেটের দিকে অস্থিরভাবে ইশারা করে দাঁতে দাঁত চেপে ফিসফিস করে বলল, "তোর মাথা কি গেছে? লাইনে মিসেস সাবরিনা আছেন! মঙ্গলবারের বাজেট রিভিশনের পর থেকে আমার অবস্থা এমনিতেই নড়বড়ে—এখন যদি এই গুলশান প্যাভিলিয়ন কন্ট্রাক্টটি হাতছাড়া হয়, তবে পার্টনাররা আমাকে চল্লিশ বছর বয়স পর্যন্ত শুধু বেসমেন্ট পার্কিং র‍্যাম্প আঁকিয়ে মারবে!"
+    - S4: "তোমার কি মাথা খারাপ হয়ে গেছে?" জোয়া তার হেডসেটের দিকে ইশারা করে দাঁতে দাঁত চেপে ফিসফিস করে বলল। "লাইনে মিসেস সাবরিনা আছেন! মঙ্গলবারের বাজেট রিভিশনের পর থেকে আমার অবস্থা এমনিতেই টালমাটাল—এখন যদি এই প্যাভিলিয়নের কাজটা হাতছাড়া হয়, তবে পার্টনাররা আমাকে চল্লিশ বছর বয়স পর্যন্ত শুধু বেসমেন্টের পার্কিং র‍্যাম্প আঁকিয়েই মারবে!"
+  - **P15**
+    - EN: "You have to come out to the landing for two minutes," Tania whispered back, brandishing the colander. "You are the only person in this building Bashir Chacha listens to. He thinks the cat belongs to us because I gave it half a fried hilsa tail on Sunday."
+    - S3: তানিয়া চালনিটা উঁচিয়ে ফিসফিস করে বলল, "তোকে দু মিনিটের জন্য ল্যান্ডিংয়ে আসতেই হবে। এই বিল্ডিংয়ে বশির চাচা একমাত্র তোর কথাই শোনেন। তিনি মনে করেন বিড়ালটা আমাদের, কারণ রবিবার আমি ওকে একটা ভাজা ইলিশ মাছের লেজ খেতে দিয়েছিলাম।"
+    - S4: "তোমাকে মাত্র দুই মিনিটের জন্য ল্যান্ডিংয়ে আসতেই হবে," তানিয়া ঝাঝরিটা উঁচিয়ে ফিসফিসিয়ে উত্তর দিল। "এই বিল্ডিংয়ে তুমিই একমাত্র মানুষ যার কথা বশির চাচা শোনেন। তিনি মনে করছেন বিড়ালটা আমাদের, কারণ রবিবার আমি ওটাকে একটা ভাজা ইলিশের লেজের অর্ধেকটা দিয়েছিলাম।"
+  - **P17**
+    - EN: *[Bashir Chacha - 3:02 PM]: Dear Residents of Block D, the backup generator will remain OFF for 20 minutes due to a fuel-line inspection. Also, whoever is harbouring an unlicensed orange feline on the 4th-floor sunshade is requested to remove it immediately before my Bangkok dendrobiums are destroyed.*
+    - S3: *[বশির চাচা - ৩:০২ পিএম]: ব্লক ডি-এর প্রিয় বাসিন্দারা, ফুয়েল-লাইন পরীক্ষার জন্য ব্যাকআপ জেনারেটর আগামী ২০ মিনিট বন্ধ থাকবে। এছাড়া, চতুর্থ তলার সানশেডে যে ব্যক্তি unlicensed কমলা রঙের বিড়ালটিকে আশ্রয় দিয়েছেন, তাকে অনুরোধ করছি আমার ব্যাংকক ডেনড্রবিয়ামগুলো নষ্ট হওয়ার আগেই বিড়ালটিকে সরিয়ে ফেলুন।*
+    - S4: *[বশির চাচা - ৩:০২ পিএম]: ব্লক ডি-এর প্রিয় বাসিন্দারা, ফুয়েল-লাইন পরীক্ষার জন্য ব্যাকআপ জেনারেটর আগামী ২০ মিনিট বন্ধ থাকবে। এছাড়া, চতুর্থ তলার সানশেডে যে ব্যক্তি লাইসেন্সবিহীন কমলা রঙের বিড়ালটিকে আশ্রয় দিয়েছেন, তাকে অনুরোধ করছি আমার ব্যাংকক ডেনড্রবিয়ামগুলো নষ্ট হওয়ার আগেই বিড়ালটিকে সরিয়ে ফেলুন।*
+  - **P21**
+    - EN: "Zoya?" Ms. Sabrina said. "You seem to have gone quiet. We were waiting for you to explain the overhang load along the western pergola."
+    - S3: মিসেস সাবরিনা দ্রুত কণ্ঠে বললেন, "জোয়া? তুমি বোধহয় চুপ হয়ে গেছ। আমরা ওয়েস্টার্ন পারগোলা বরাবর ওভারহ্যাং লোড সম্পর্কে তোমার ব্যাখ্যা শোনার অপেক্ষায় ছিলাম।"
+    - S4: মিসেস সাবরিনা মৃদু কণ্ঠে বললেন, "জোয়া? তুমি বোধহয় চুপ হয়ে গেছ। আমরা ওয়েস্টার্ন পারগোলা বরাবর ওভারহ্যাং লোড সম্পর্কে তোমার ব্যাখ্যা শোনার অপেক্ষায় ছিলাম।"
+  - **P24**
+    - EN: In the doorway, Tania pointed frantically toward the corridor, where a deep, booming voice had begun echoing up the stairwell.
+    - S3: দরজার কাছে তানিয়া করিডোরের দিকে উন্মাদের মতো ইশারা করল, যেখানে সিঁড়ির ঘর থেকে একটি গম্ভীর, জোরালো আওয়াজ ভেসে আসছিল।
+    - S4: দরজার কাছে তানিয়া করিডোরের দিকে উন্মাদের মতো ইশারা করল, যেখানে সিঁড়ির ঘর থেকে একটি গম্ভীর, জোরালো আওয়াজ প্রতিধ্বনিত হচ্ছিল।
+  - **P25**
+    - EN: "Miss Tania! Miss Zoya!" Bashir Chacha's voice resonated through the teak front door of Flat 5B. "Come and see what this creature has done to my clay pots! Three years I waited for that purple spike to bloom, and now it is hanging by a single root!"
+    - S3: বশির চাচার কণ্ঠস্বর ফ্ল্যাট ৫বি-র সেগুন কাঠের দরজার বাইরে থেকে প্রতিধ্বনিত হলো, "মিস তানিয়া! মিস জোয়া! এসে দেখে যাও এই প্রাণীটি আমার মাটির টবগুলোর কী দশা করেছে! তিন বছর ধরে আমি ওই বেগুনি ফুলটি ফোটার অপেক্ষায় ছিলাম, আর এখন সেটি মাত্র একটি শিকড়ে ঝুলে আছে!"
+    - S4: বশির চাচার কণ্ঠস্বর ফ্ল্যাট ৫বি-র সেগুন কাঠের দরজার বাইরে থেকে ভেসে এল, "মিস তানিয়া! মিস জোয়া! এসে দেখে যাও এই প্রাণীটি আমার মাটির টবগুলোর কী দশা করেছে! তিন বছর ধরে আমি ওই বেগুনি ফুলটি ফোটার অপেক্ষায় ছিলাম, আর এখন সেটি মাত্র একটি শিকড়ে ঝুলে আছে!"
+  - **P31**
+    - EN: For two horrifying seconds, the cat stood with all four paws planted across the function keys.
+    - S3: ভীতিকর সেই দু সেকেন্ড সময় ধরে বিড়ালটি তার চারটি থাবা কিবোর্ডের ফাংশন কি-গুলোর ওপর চেপে দাঁড়িয়ে রইল।
+    - S4: ভীতিকর সেই দুই সেকেন্ড সময় ধরে বিড়ালটি তার চারটি থাবা কিবোর্ডের ফাংশন কি-গুলোর ওপর চেপে দাঁড়িয়ে রইল।
+  - **P32**
+    - EN: On the screen, the presentation zoomed to four hundred percent, rotated upside down, and opened the participant chat box, where a string of characters—*]]]]]]77777ggggg*—appeared under Zoya's name.
+    - S3: স্ক্রিনের ওপর প্রেজেন্টেশনটি চারশো শতাংশ জুম হয়ে গেল, উল্টে গেল এবং স্বয়ংক্রিয়ভাবে অংশগ্রহণকারীদের চ্যাট বক্সটি খুলে গেল, যেখানে জোয়ার নামের নিচে একগুচ্ছ অক্ষর—*]]]]]]77777ggggg*—টপকে উঠল।
+    - S4: স্ক্রিনের ওপর প্রেজেন্টেশনটি চারশো শতাংশ জুম হয়ে গেল, উল্টে গেল এবং স্বয়ংক্রিয়ভাবে অংশগ্রহণকারীদের চ্যাট বক্সটি খুলে গেল, যেখানে জোয়ার নামের নিচে একগুচ্ছ অক্ষর—*]]]]]]৪০০ggggg*—টপকে উঠল।
+  - **P36**
+    - EN: "Chacha, please lower your voice," Tania pleaded from the hallway. "Zoya is presenting her courtyard design to the toughest director in Dhaka right now, and if she messes this up she will cry into her dal for a month."
+    - S3: তানিয়া হলওয়ে থেকে মিনতি করে বলল, "চাচা, দয়া করে গলা নামান। জোয়া এখন ঢাকার সবচেয়ে কঠোর ডিরেক্টরের কাছে তার কোর্টয়ার্ডের নকশা উপস্থাপন করছে, আর ও যদি এই সুযোগটা নষ্ট করে ফেলে, তবে এক মাস ধরে ডাল খেতে খেতে ও কাঁদবে।"
+    - S4: তানিয়া হলওয়ে থেকে মিনতি করে বলল, "চাচা, দয়া করে গলা নামান। জোয়া এখন ঢাকার সবচেয়ে কঠোর ডিরেক্টরের কাছে তার কোর্টয়ার্ডের নকশা উপস্থাপন করছে, আর ও যদি এই সুযোগটা নষ্ট করে ফেলে, তবে এক মাস ধরে ডাল খেতে খেতে ওকে কাঁদতেই হবে।"
+  - **P44**
+    - EN: "That is my neighbour, Uncle Bashir, Ma'am," Zoya confessed, deciding there was no point trying to hide now that Tania had already managed to spill the beans to the entire review board. "He is a retired PWD engineer, and the cat knocked over his orchid pot on the fourth-floor sunshade."
+    - S3: জোয়া স্বীকার করল, "উনি আমার প্রতিবেশী, চাচা বশির, ম্যাম। তানিয়া যেহেতু পুরো রিভিউ বোর্ডের সামনে ব্যাপারটা ফাঁস করে দিয়েছে, তাই এখন আর লুকানোর মানে হয় না। উনি গণপূর্ত বিভাগের একজন অবসরপ্রাপ্ত প্রকৌশলী, আর বিড়ালটি চতুর্থ তলার সানশেডে ওনার অর্কিডের টব উল্টে দিয়েছে।"
+    - S4: জোয়া স্বীকার করল, "উনি আমার প্রতিবেশী, বশির চাচা, ম্যাম। তানিয়া যেহেতু পুরো রিভিউ বোর্ডের সামনে ব্যাপারটা ফাঁস করে দিয়েছে, তাই এখন আর লুকানোর মানে হয় না। উনি গণপূর্ত বিভাগের একজন অবসরপ্রাপ্ত প্রকৌশলী, আর বিড়ালটি চতুর্থ তলার সানশেডে ওনার অর্কিডের টব উল্টে দিয়েছে।"
+  - **P45**
+    - EN: Just then, Bashir Chacha himself appeared in Zoya's bedroom doorway, holding a cracked terracotta pot in one hand and his umbrella in the other, with Tania trailing helplessly behind him.
+    - S3: ঠিক তখনই বশির চাচা নিজে জোয়ার শোবার ঘরের দরজায় এসে হাজির হলেন, তার এক হাতে একটি ফাটা মাটির টব আর অন্য হাতে ছাতা; আর তার পেছনে অসহায়ের মতো তানিয়া দাঁড়িয়ে।
+    - S4: ঠিক তখনই বশির চাচা নিজে জোয়ার শোবার ঘরের দরজায় এসে হাজির হলেন, তার এক হাতে একটি ফাটা মাটির টব আর অন্য হাতে ছাতা, আর তার পেছনে অসহায়ের মতো তানিয়া।
+  - **P46**
+    - EN: He stopped dead when he saw the ginger cat curled contentedly on Zoya's lap and five faces watching him from the glowing laptop screen.
+    - S3: জোয়ার কোলে সন্তুষ্টচিত্তে গুটিসুটি মেরে শুয়ে থাকা বিড়ালটিকে এবং ল্যাপটপের জ্বলজ্বলে স্ক্রিন থেকে পাঁচজোড়া চোখকে ওনার দিকে তাকিয়ে থাকতে দেখে তিনি থমকে দাঁড়ালেন।
+    - S4: জোয়ার কোলে বিড়ালটিকে সন্তুষ্টচিত্তে গুটিসুটি মেরে শুয়ে থাকতে এবং ল্যাপটপের জ্বলজ্বলে স্ক্রিন থেকে পাঁচজোড়া চোখকে ওনার দিকে তাকিয়ে থাকতে দেখে তিনি থমকে দাঁড়ালেন।
+  - **P47**
+    - EN: "Oh," Bashir Chacha said, straightening his spectacles with instant dignity. "You were not exaggerating about the meeting."
+    - S3: বশির চাচা চশমাটি সোজা করে নিয়ে তৎক্ষণাৎ গাম্ভীর্যের সাথে বললেন, "ওহ। মিটিং নিয়ে তুমি কোনো অতিরঞ্জিত কথা বলোনি।"
+    - S4: "ওহ," বশির চাচা চশমাটি সোজা করে নিয়ে তৎক্ষণাৎ গাম্ভীর্যের সাথে বললেন, "মিটিং নিয়ে তুমি কোনো অতিরঞ্জিত কথা বলোনি।"
+  - **P52**
+    - EN: "Turn your drawing right-side up again, Zoya," Ms. Sabrina said. "If your fifth-floor balcony can survive a thunderstorm, a power cut, and an uninvited ginger tenant without collapsing, let us see whether your rainwater drainage details are half as resilient."
+    - S3: "ড্রয়িংটা আবার সোজা করে নাও, জোয়া," মিসেস সাবরিনা বললেন। "তোমার পাঁচতলার ব্যালকনি যদি ধসে না পড়ে এই বজ্রপাত, লোডশেডিং আর এক অনাহূত লালচে ভাড়াটে সামলে টিকে থাকতে পারে, তবে চলো দেখা যাক তোমার রেইনওয়াটার ড্রেনেজের খুঁটিনাটিগুলো এর অর্ধেকটাও মজবুত কি না।"
+    - S4: "ড্রয়িংটা আবার সোজা করে ধরো, জোয়া," মিসেস সাবরিনা বললেন। "তোমার পাঁচতলার ব্যালকনি যদি ধসে না পড়ে এই বজ্রপাত, লোডশেডিং আর এক অনাহূত লালচে ভাড়াটে সামলে টিকে থাকতে পারে, তবে চলো দেখা যাক তোমার রেইনওয়াটার ড্রেনেজের খুঁটিনাটিগুলো এর অর্ধেকটাও মজবুত কি না।"
+- **Stage 5 Verification:** overallScore=86%, status=completed, issues=5
+  - [P30] (medium / changed_meaning / ai_stage5): The English source says the cat 'scrambled over' (implies climbing/clambering), whereas the Bangla translation says 'ঢুকল' (entered/came in), losing the physical manner of the cat's movement.
+  - [P32] (medium / terminology / ai_stage5): In the string of characters, '77777' was translated to '৪০০' (400), which deviates from the source text's specific sequence of characters.
+  - [P38] (low / changed_meaning / ai_stage5): The phrase 'ginger cat' was translated as 'বিড়ালটি' (the cat). While contextually clear, it loses the specific descriptor 'ginger' which adds to the vivid imagery.
+  - [P46] (low / changed_meaning / ai_stage5): The English text says 'five faces' on the screen, while the Bangla says 'পাঁচজোড়া চোখ' (five pairs of eyes). While physically logical for five people, it deviates from the exact source imagery.
+  - [P54] (medium / changed_meaning / ai_stage5): The term 'amnesty' implies a state of being granted permission to stay or freedom from eviction/trouble, rather than being 'forgiven' or 'pardoned' (ক্ষমাপ্রাপ্ত) in a moral/legal sense. A more appropriate term in this domestic context would be 'আশ্রয়' (refuge) or 'সাময়িক বসবাসের অনুমতি' (permission for temporary stay).
+- **Model Execution Telemetry:** totalCalls=15, modelsUsed={"gemini-3.1-flash-lite":13,"gemini-3-flash-preview":2}, fallbackCount=13
+
+## Story 04: The Indigo Measurer's Chain (Historical Fiction)
+- **Metrics:** {"wordCount":1864,"paragraphCount":53,"sceneBreakAfterIndices":[8,20,37],"chunkCount":4,"chunkParagraphCounts":[13,12,17,11],"chunkWordCounts":[496,493,475,397]}
+- **Durations (ms):** {"stage1":7451,"stage2":6147,"stage3":28944,"stage4":27371,"stage5":8954} | Total: 78868ms
+- **Stage 1 Coverage:** {"totalChars":11245,"analyzedChars":11245,"totalWindows":1,"successfulWindows":1,"failedWindowIndices":[],"skippedWindowIndices":[],"isComplete":true,"isPartial":false}
+- **Stage 1 Characters (4):**
+  - `undefined` -> `প্রণবেশ চক্রবর্তী` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `সুবিমল` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `গিরিশ বাবু` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `নবীন সর্দার` | Role: undefined | Register: undefined | Narrative Pronoun: 
+- **Stage 1 Initial Glossary (9):**
+  - `Gunter's chain` (object, source=stage1_ai) -> `গুন্টার চেইন`
+  - `Amin` (title, source=stage1_ai) -> `আমিন`
+  - `Kanungo` (title, source=stage1_ai) -> `কানুনগো`
+  - `Patta` (object, source=stage1_ai) -> `পাট্টা`
+  - `Bigha` (fantasy, source=stage1_ai) -> `বিঘা`
+  - `Char` (place, source=stage1_ai) -> `চর`
+  - `Beel` (place, source=stage1_ai) -> `বিল`
+  - `Chitra River` (place, source=location_sync) -> `চিত্রা নদী`
+  - `Jessore` (place, source=location_sync) -> `যশোর`
+- **Stage 3 Chunk-Discovered Terms (0):**
+- **Stage 3 Chunk Prompt Glossary Lines (Sample/Summary):**
+  - Chunk 1 (paras 1-13, 496w, 8058ms): activeTerms=8, discovered=0
+  - Chunk 2 (paras 14-25, 493w, 7261ms): activeTerms=7, discovered=0
+  - Chunk 3 (paras 26-42, 475w, 7226ms): activeTerms=9, discovered=0
+  - Chunk 4 (paras 43-53, 397w, 6392ms): activeTerms=6, discovered=0
+- **Stage 4 Literary Editing:** changedParagraphs=16/53, editorialChanges=11
+  - Para 1: undefined | Before: `১৮৯৪ সালের নভেম্বর মাসে চিত্রা নদী থেকে সকালের কুয়াশা সরে যাওয়ার আগেই, প্রণবেশ চক্রবর্তী সেটেলমেন্ট তাঁবুর বাইরের তক্তপোষের ওপর তাঁর ছেষট্টি ফুট দীর্ঘ পিতলের জরিপের শিকলটি মেলে ধরলেন` -> After: `১৮৯৪ সালের নভেম্বর মাসে চিত্রা নদী থেকে সকালের কুয়াশা সরে যাওয়ার আগেই, প্রণবেশ চক্রবর্তী তাঁর ছেষট্টি ফুট দীর্ঘ পিতলের জরিপের শিকলটি সেটেলমেন্ট তাঁবুর বাইরের তক্তপোষের ওপর মেলে ধরলেন`
+  - Para 14: undefined | Before: `“প্রণবেশ, তুমি কি এখনও তোমার লোহার জিনিসপত্র নিয়েই পড়ে আছো?”` -> After: `“প্রণবেশ, তুমি কি এখনও তোমার লোহার জিনিসপত্র নিয়েই পড়ে আছো?”`
+  - Para 15: undefined | Before: `আপনি কি নবীন সর্দারের নলখাগড়ার জমি এই শিকল দিয়ে পরিমাপ করার পরিকল্পনা করেছিলেন?` -> After: `আপনি কি নবীন সর্দারের নলখাগড়ার জমি এই শিকল দিয়ে পরিমাপ করার পরিকল্পনা করেছিলেন?`
+  - Para 18: undefined | Before: `আশি সালের মহা প্লাবনের পর থেকে` -> After: `ঊননব্বই সালের মহা প্লাবনের পর থেকে`
+  - Para 30: undefined | Before: `তেষট্টি ফুট দূরে` -> After: `ছেষট্টি ফুট দূরে`
+  - Para 32: undefined | Before: `মানচিত্রের কথার ওপর ভিত্তি করে।` -> After: `মানচিত্রের ওপর ভিত্তি করে।`
+  - Para 41: undefined | Before: `তামা রঙের একটি সবুজ-তামাটে চ্যাপ্টা চাকতি` -> After: `তামাটে রঙের একটি সবুজ-তামাটে চ্যাপ্টা চাকতি`
+  - Para 42: undefined | Before: `uncovered তামা রঙের নিদর্শনের` -> After: `তামাটে নিদর্শনের`
+  - Para 46: undefined | Before: `খোদ মাটিই` -> After: `পৃথিবীটাই`
+  - Para 49: undefined | Before: `সেজদা করল` -> After: `মাথা নত করল`
+  - Para 51: undefined | Before: `পিনেস জাহাজে` -> After: `পিনেস নৌকায়`
+- **Stage 4 Actual Diffs (Paragraphs where Stage 3 != Stage 4):**
+  - **P1**
+    - EN: Before the morning mist had lifted from the Chitra River in the November of 1894, Pranabesh Chakraborty laid his sixty-six-foot brass survey chain across the plank table outside the settlement tent and counted its iron rings by touch.
+    - S3: ১৮৯৪ সালের নভেম্বর মাসে চিত্রা নদী থেকে সকালের কুয়াশা সরে যাওয়ার আগেই, প্রণবেশ চক্রবর্তী সেটেলমেন্ট তাঁবুর বাইরের তক্তপোষের ওপর তাঁর ছেষট্টি ফুট দীর্ঘ পিতলের জরিপের শিকলটি মেলে ধরলেন এবং স্পর্শের মাধ্যমেই তার লোহার কড়াগুলো গুনে নিলেন।
+    - S4: ১৮৯৪ সালের নভেম্বর মাসে চিত্রা নদী থেকে সকালের কুয়াশা সরে যাওয়ার আগেই, প্রণবেশ চক্রবর্তী তাঁর ছেষট্টি ফুট দীর্ঘ পিতলের জরিপের শিকলটি সেটেলমেন্ট তাঁবুর বাইরের তক্তপোষের ওপর মেলে ধরলেন এবং স্পর্শের মাধ্যমেই তার লোহার কড়াগুলো গুনে নিলেন।
+  - **P18**
+    - EN: "Incarnation of justice," Nabin pleaded, his voice trembling across the damp grass, "the river has eaten away three cubits of my bank since the great flood of eighty-nine! How can a plot that has shrunk into the water grow four *bighas* larger on the sahib's book? If four extra *bighas* of back-rent are written against my name, the planter's bailiff will auction my loom and cattle before the month of Magh!"
+    - S3: "ধর্মাবতার," নবীন মিনতি করল, তার কণ্ঠস্বর ভিজে ঘাসের ওপর দিয়ে কেঁপে কেঁপে বেরিয়ে এল, "আশি সালের মহা প্লাবনের পর থেকে নদী আমার তীরের তিন হাত জমি গিলে খেয়েছে! যে জমি জলে ডুবে ছোট হয়ে গেছে, তা কীভাবে সাহেবদের খাতায় চার বিঘা বড় হয়ে যায়? আমার নামের পাশে যদি আরও চার বিঘার বকেয়া খাজনা লেখা হয়, তবে মাঘ মাস আসার আগেই নীলকুঠির নায়েব আমার তাঁত আর গবাদি পশু নিলাম করে দেবে!"
+    - S4: "ধর্মাবতার," নবীন মিনতি করল, তার কণ্ঠস্বর ভিজে ঘাসের ওপর দিয়ে কেঁপে কেঁপে বেরিয়ে এল, "ঊননব্বই সালের মহা প্লাবনের পর থেকে নদী আমার তীরের তিন হাত জমি গিলে খেয়েছে! যে জমি জলে ডুবে ছোট হয়ে গেছে, তা কীভাবে সাহেবদের খাতায় চার বিঘা বড় হয়ে যায়? আমার নামের পাশে যদি আরও চার বিঘার বকেয়া খাজনা লেখা হয়, তবে মাঘ মাস আসার আগেই নীলকুঠির নায়েব আমার তাঁত আর গবাদি পশু নিলাম করে দেবে!"
+  - **P30**
+    - EN: "There is the tamarind tree where Nabin is standing," Pranabesh replied, "and sixty-six feet due south of its eastern buttress root, if the 1862 field-map in your roll is honest, lies a buried copper boundary token stamped with the seal of Collector Ravenshaw."
+    - S3: "নবীন যেখানে দাঁড়িয়ে আছে, সেখানে একটি তেঁতুল গাছ আছে," প্রণবেশ উত্তর দিলেন, "আর তোমার রোল-এ থাকা ১৮৬২ সালের ফিল্ড-ম্যাপ যদি সৎ হয়, তবে তার পূর্বদিকের ঠেসমূল থেকে ঠিক দক্ষিণে তেষট্টি ফুট দূরে কালেক্টর র্যাভেনশ-এর সিলমোহরযুক্ত একটি পোতা তামা রঙের সীমানা চিহ্ন রয়েছে।"
+    - S4: "নবীন যেখানে দাঁড়িয়ে আছে, সেখানে একটি তেঁতুল গাছ আছে," প্রণবেশ উত্তর দিলেন, "আর তোমার রোল-এ থাকা ১৮৬২ সালের ফিল্ড-ম্যাপ যদি সৎ হয়, তবে তার পূর্বদিকের ঠেসমূল থেকে ঠিক দক্ষিণে ছেষট্টি ফুট দূরে কালেক্টর র্যাভেনশ-এর সিলমোহরযুক্ত একটি পোতা তামা রঙের সীমানা চিহ্ন রয়েছে।"
+  - **P31**
+    - EN: "You intend to dig up the embankment on the word of a defaulting reed-cutter?" Girish Babu demanded.
+    - S3: "তুমি কি একজন খেলাপী নলখাগড়া-কাটার কথার ওপর ভিত্তি করে বাঁধ খুঁড়ে বের করতে চাইছো?" গিরিশ বাবু গর্জে উঠলেন।
+    - S4: "তুমি কি একজন খেলাপী নলখাগড়া-কাটার কথার ওপর ভিত্তি করে বাঁধ খুঁড়ে বের করতে চাইছ?" গিরিশ বাবু গর্জে উঠলেন।
+  - **P32**
+    - EN: "Not on his word," Pranabesh said. "On the word of the settlement map in your clerk's hand."
+    - S3: "তার কথার ওপর ভিত্তি করে নয়," প্রণবেশ বললেন। "তোমার কেরানির হাতে থাকা বন্দোবস্তের মানচিত্রের কথার ওপর ভিত্তি করে।"
+    - S4: "তার কথার ওপর ভিত্তি করে নয়," প্রণবেশ বললেন। "তোমার কেরানির হাতে থাকা বন্দোবস্তের মানচিত্রের ওপর ভিত্তি করে।"
+  - **P33**
+    - EN: Girish Babu took a half-step closer, lowering his voice so the clerk by the tent flap could not hear. "Have a care, Pranabesh. Your pension papers go before the Board in April. A man who makes trouble at his last camp often finds his service register missing a signature when the Treasury clerk calls his number."
+    - S3: গিরিশ বাবু অর্ধপদ এগিয়ে এলেন, নিজের কণ্ঠস্বর নামিয়ে আনলেন যাতে তাঁবুর ফ্ল্যাপের পাশে থাকা কেরানি শুনতে না পায়। "সাবধানে থেকো, প্রণবেশ। এপ্রিল মাসে তোমার পেনশনের কাগজপত্র বোর্ডের সামনে পেশ করা হবে। যে লোক তার শেষ ক্যাম্পের কাজে ঝামেলা পাকায়, ট্রেজারি ক্লার্ক যখন তার নাম ডাকে, তখন তার সার্ভিস রেজিস্টারে প্রায়ই দেখা যায় একটি স্বাক্ষর কম আছে।"
+    - S4: গিরিশ বাবু অর্ধপদ এগিয়ে এলেন, নিজের কণ্ঠস্বর নিচু করে নিলেন যাতে তাঁবুর ফ্ল্যাপের পাশে থাকা কেরানি শুনতে না পায়। "সাবধানে থেকো, প্রণবেশ। এপ্রিল মাসে তোমার পেনশনের কাগজপত্র বোর্ডের সামনে পেশ করা হবে। যে লোক তার শেষ ক্যাম্পের কাজে ঝামেলা পাকায়, ট্রেজারি ক্লার্ক যখন তার নাম ডাকে, তখন তার সার্ভিস রেজিস্টারে প্রায়ই দেখা যায় একটি স্বাক্ষর কম আছে।"
+  - **P39**
+    - EN: Twenty minutes later, when the white hull of the Deputy Collector's pinnace rounded the bend of the Chitra River and its gangplank thudded onto the mud bank, a small knot of villagers had gathered behind the ropes of the camp.
+    - S3: কুড়ি মিনিট পর, যখন ডেপুটি কালেক্টরের পিনেস জাহাজটির সাদা খোল চিত্রা নদীর বাঁক ঘুরল এবং সেটির গ্যাংপ্ল্যাঙ্ক কাদা মাখা তীরের ওপর সজোরে আছড়ে পড়ল, তখন ক্যাম্পের দড়ির পেছনে গ্রামবাসীদের একটি ছোট জটলা জমে গিয়েছিল।
+    - S4: কুড়ি মিনিট পর, যখন ডেপুটি কালেক্টরের পিনেস জাহাজটির সাদা খোল চিত্রা নদীর বাঁক ঘুরল এবং সেটির গ্যাংপ্ল্যাঙ্ক কাদামাখা তীরের ওপর সজোরে আছড়ে পড়ল, তখন ক্যাম্পের দড়ির পেছনে গ্রামবাসীদের একটি ছোট জটলা জমে গিয়েছিল।
+  - **P40**
+    - EN: At the foot of the tamarind tree, Subimal had dug a neat square pit eighteen inches deep in the stiff clay, uncovering a flat green-patinated disc of copper set atop three kiln-fired bricks.
+    - S3: তেঁতুল গাছের গোড়ায়, সুবিমল শক্ত এঁটেল মাটিতে আঠারো ইঞ্চি গভীর একটি পরিপাটি চৌকো গর্ত খুঁড়েছিল, আর তিনটি পোড়ামাটির ইটের ওপর বসানো তামা রঙের একটি সবুজ-তামাটে চ্যাপ্টা চাকতি বের করে ফেলেছিল।
+    - S4: তেঁতুল গাছের গোড়ায়, সুবিমল শক্ত এঁটেল মাটিতে আঠারো ইঞ্চি গভীর একটি পরিপাটি চৌকো গর্ত খুঁড়েছিল, আর তিনটি পোড়ামাটির ইটের ওপর বসানো তামাটে রঙের একটি সবুজ-তামাটে চ্যাপ্টা চাকতি বের করে ফেলেছিল।
+  - **P41**
+    - EN: Pranabesh knelt by the tamarind root, hooked the brass handle of Girish Babu's chain over an iron arrow driven flush with the bark, and walked southward beside the ditch while Subimal drew the chain straight toward the uncovered copper token.
+    - S3: প্রণবেশ তেঁতুল গাছের শিকড়ের পাশে হাঁটু গেড়ে বসলেন, গাছের ছালের সাথে মিশিয়ে গাঁথা একটি লোহার তীরে গিরিশ বাবুর শিকলের পিতলের হাতলটি আটকে দিলেন এবং পরিখার পাশ ধরে দক্ষিণ দিকে হাঁটলেন, আর সুবিমল শিকলটি টেনে সোজা করে uncovered তামা রঙের নিদর্শনের দিকে নিয়ে গেল।
+    - S4: প্রণবেশ তেঁতুল গাছের শিকড়ের পাশে হাঁটু গেড়ে বসলেন, গাছের ছালের সাথে মিশিয়ে গাঁথা একটি লোহার তীরে গিরিশ বাবুর শিকলের পিতলের হাতলটি আটকে দিলেন এবং পরিখার পাশ ধরে দক্ষিণ দিকে হাঁটলেন, আর সুবিমল শিকলটি টেনে সোজা করে তামাটে নিদর্শনের দিকে নিয়ে গেল।
+  - **P42**
+    - EN: When Subimal pulled the far handle taut, the hundredth link of Girish Babu's chain fell two feet and three inches short of the 1862 copper disc.
+    - S3: সুবিমল যখন দূরের হাতলটি টানটান করে ধরল, তখন গিরিশ বাবুর শিকলের একশ নম্বর কড়িটি ১৮৬২ সালের তামা রঙের চাকতি থেকে দুই ফুট তিন ইঞ্চি দূরে এসে থামল।
+    - S4: সুবিমল যখন দূরের হাতলটি টানটান করে ধরল, তখন গিরিশ বাবুর শিকলের একশ নম্বর কড়িটি ১৮৬২ সালের তামাটে চাকতি থেকে দুই ফুট তিন ইঞ্চি দূরে এসে থামল।
+  - **P45**
+    - EN: Pranabesh rose from his knees, brushing the grey river clay from his dhoti, and opened the narrow pine chest at his feet. He lifted out his own government standard chain—oiled, unbroken, and bearing the lead test-seal of the Calcutta Mathematical Instrument Office at both swivels.
+    - S3: প্রণবেশ হাঁটু গেড়ে বসা অবস্থা থেকে উঠে দাঁড়ালেন, ধুতি থেকে ধূসর নদীমাটির কাদা ঝেড়ে ফেলে পায়ের কাছে রাখা সরু পাইন কাঠের সিন্দুকটি খুললেন। তিনি তাঁর নিজস্ব সরকারি মানদণ্ড মাফিক শিকলটি বের করে নিলেন—তৈলাক্ত, অক্ষত, এবং যার দুই প্রান্তের ঘাড়েই ক্যালকাটা ম্যাথমেটিক্যাল ইনস্ট্রুমেন্ট অফিসের সিসার সিলমোহর লাগানো রয়েছে।
+    - S4: প্রণবেশ হাঁটু গেড়ে বসা অবস্থা থেকে উঠে দাঁড়ালেন, ধুতি থেকে ধূসর নদীমাটির কাদা ঝেড়ে ফেলে পায়ের কাছে রাখা সরু পাইন কাঠের সিন্দুকটি খুললেন। তিনি তাঁর নিজস্ব সরকারি মানদণ্ড মাফিক শিকলটি বের করে নিলেন—তৈলাক্ত, অক্ষত, এবং যার দুই প্রান্তের সুইভেলেই ক্যালকাটা ম্যাথমেটিক্যাল ইনস্ট্রুমেন্ট অফিসের সিসার সিলমোহর লাগানো।
+  - **P46**
+    - EN: "If the earth itself has stretched by two feet and three inches since 1862, Huzoor," Pranabesh said calmly, hooking his sealed standard chain to the exact same iron arrow at the tamarind root, "then the Sarkar's tested chain will fall short by the same measure."
+    - S3: "যদি ১৮৬২ সাল থেকে খোদ মাটিই দুই ফুট তিন ইঞ্চি প্রসারিত হয়ে থাকে, হুজুর," প্রণবেশ শান্তভাবে বললেন, তেঁতুল গাছের গোড়ায় একই লোহার তীরে তাঁর সিলমোহরকৃত মানদণ্ড শিকলটি আটকে দিয়ে, "তবে সরকারের পরীক্ষিত এই শিকলটিও ঠিক একই মাপে খাটো হয়ে আসবে।"
+    - S4: "যদি ১৮৬২ সাল থেকে পৃথিবীটাই দুই ফুট তিন ইঞ্চি প্রসারিত হয়ে থাকে, হুজুর," প্রণবেশ শান্তভাবে বললেন, তেঁতুল গাছের গোড়ায় একই লোহার তীরে তাঁর সিলমোহরকৃত মানদণ্ড শিকলটি আটকে দিয়ে, "তবে সরকারের পরীক্ষিত এই শিকলটিও ঠিক একই মাপে খাটো হয়ে আসবে।"
+  - **P48**
+    - EN: The final brass handle came to rest squarely over the centre of Collector Ravenshaw's copper token, the hundredth ring chiming once against the metal disc like a small temple bell.
+    - S3: শেষ পিতলের হাতলটি কালেক্টর র্যাভেনশ-এর তামার নিদর্শনের ঠিক কেন্দ্রে এসে থামল, একশ নম্বর কড়িটি ধাতুনির্মিত চাকতির গায়ে ছোটখাটো মন্দিরের ঘণ্টার মতো একবার টুং করে বেজে উঠল।
+    - S4: শেষ পিতলের হাতলটি কালেক্টর র্যাভেনশ-এর তামার নিদর্শনের ঠিক কেন্দ্রে এসে থামল, একশ নম্বর কড়িটি ধাতব চাকতির গায়ে ছোট মন্দিরের ঘণ্টার মতো একবার টুং করে বেজে উঠল।
+  - **P49**
+    - EN: Along the rope line, the watching villagers let out a low, collective murmur. Nabin Sardar sank to his knees in the grass and touched his forehead to the damp earth.
+    - S3: দড়ি ধরে দাঁড়িয়ে থাকা গ্রামবাসীদের মধ্যে থেকে এক মৃদু সম্মিলিত গুঞ্জন উঠল। নবীন সর্দার ঘাসের ওপর হাঁটু গেড়ে বসে কপাল ঠেকিয়ে ভেজা মাটিতে সেজদা করল।
+    - S4: দড়ি ধরে দাঁড়িয়ে থাকা গ্রামবাসীদের মধ্যে থেকে এক মৃদু সম্মিলিত গুঞ্জন উঠল। নবীন সর্দার ঘাসের ওপর হাঁটু গেড়ে বসে কপাল ঠেকিয়ে ভেজা মাটিতে মাথা নত করল।
+  - **P51**
+    - EN: "Bring me your field-book and your ink-horn, Kanungo," the magistrate said quietly. "And then wait aboard my pinnace until we reach Jessore headquarters."
+    - S3: "কানুনগো, তোমার ফিল্ড-বুক আর কালির দোয়াত আমার কাছে নিয়ে এসো," ম্যাজিস্ট্রেট শান্ত স্বরে বললেন। "তারপর যশোর সদর দপ্তরে না পৌঁছানো পর্যন্ত আমার পিনেস জাহাজে অপেক্ষা করো।"
+    - S4: "কানুনগো, তোমার ফিল্ড-বুক আর কালির দোয়াত আমার কাছে নিয়ে এসো," ম্যাজিস্ট্রেট শান্ত স্বরে বললেন। "তারপর যশোর সদর দপ্তরে না পৌঁছানো পর্যন্ত আমার পিনেস নৌকায় অপেক্ষা করো।"
+  - **P53**
+    - EN: "Wrap the tin tube in dry cloth before you go home, Nabin," Pranabesh said to the old weaver, who stood beside him with tears standing in the creases of his cheeks. "And pile three baskets of brickbats over that copper mark before the summer rains come, so the next measurer does not have to dig so deep."
+    - S3: "ঘরে ফেরার আগে টিনের নলটি শুকনো কাপড় দিয়ে মুড়ে নিও, নবীন," প্রণবেশ বৃদ্ধ তাঁতীকে বললেন, যে তার গালের খাঁজে চোখের জল নিয়ে তাঁর পাশেই দাঁড়িয়ে ছিল। "আর গ্রীষ্মের বৃষ্টি নামার আগেই ওই তামার নিদর্শনের ওপর তিন ঝুড়ি ইটের টুকরো চাপা দিয়ে রেখো, যাতে পরেরবার যিনি মাপতে আসবেন তাকে আর এত গভীরে খুঁড়তে না হয়।"
+    - S4: "ঘরে ফেরার আগে টিনের নলটি শুকনো কাপড় দিয়ে মুড়ে নিও, নবীন," প্রণবেশ বৃদ্ধ তাঁতীকে বললেন, যে তার গালের খাঁজে জল নিয়ে তাঁর পাশেই দাঁড়িয়ে ছিল। "আর গ্রীষ্মের বৃষ্টি নামার আগেই ওই তামার নিদর্শনের ওপর তিন ঝুড়ি ইটের টুকরো চাপা দিয়ে রেখো, যাতে পরেরবার যিনি মাপতে আসবেন তাঁকে আর এত গভীরে খুঁড়তে না হয়।"
+- **Stage 5 Verification:** overallScore=83%, status=completed, issues=5
+  - [P30] (medium / terminology / ai_stage5): The term 'copper boundary token' implies a small object made of copper. The Bangla translation uses 'তামা রঙের' (copper-colored), which implies a non-copper object painted to look like copper, rather than the metal itself.
+  - [P36] (medium / terminology / ai_stage5): While 'সহকারী' is a correct translation of 'apprentice', the provided established terminology specifically requested 'সুবিমল' as the apprentice. Using the name or the established relationship title would be more precise given the context of the apprenticeship.
+  - [P40] (medium / terminology / ai_stage5): The term 'copper token' was translated as 'তামাটে নিদর্শন' (copper-coloured mark/sign) instead of a specific 'তামার চাকতি' (copper disc) to maintain consistency with the earlier 'copper disc' mention. 'তামাটে' means 'copper-coloured', not 'made of copper'.
+  - [P41] (medium / changed_meaning / ai_stage5): The English text says 'ditch', but the Bangla used 'পরিখা'. While 'পরিখা' means trench/ditch, it often connotes a fortified moat. 'নালা' or 'খাত' would be more appropriate for a surveyor's trench.
+  - [P53] (low / changed_meaning / ai_stage5): The phrase 'tears standing in the creases of his cheeks' was translated as 'গালের খাঁজে জল নিয়ে' (tears/water in the creases). While 'জল' is a common colloquialism for tears, 'চোখের জল' or 'অশ্রু' would be more precise in a literary context, but the current translation remains faithful to the imagery.
+- **Model Execution Telemetry:** totalCalls=15, modelsUsed={"gemini-3.1-flash-lite":15}, fallbackCount=15
+
+## Story 05: The Glass-Ringer of Veldtmere (Fantasy / Speculative Fiction)
+- **Metrics:** {"wordCount":1889,"paragraphCount":53,"sceneBreakAfterIndices":[4,19,30,44],"chunkCount":4,"chunkParagraphCounts":[12,16,13,12],"chunkWordCounts":[481,494,494,416]}
+- **Durations (ms):** {"stage1":7435,"stage2":5222,"stage3":30217,"stage4":30742,"stage5":13568} | Total: 87186ms
+- **Stage 1 Coverage:** {"totalChars":10925,"analyzedChars":10925,"totalWindows":1,"successfulWindows":1,"failedWindowIndices":[],"skippedWindowIndices":[],"isComplete":true,"isPartial":false}
+- **Stage 1 Characters (3):**
+  - `undefined` -> `সেরা লিন্ড` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `মাস্টার ওরিন` | Role: undefined | Register: undefined | Narrative Pronoun: 
+  - `undefined` -> `তোভান` | Role: undefined | Register: undefined | Narrative Pronoun: 
+- **Stage 1 Initial Glossary (9):**
+  - `ash-gust` (fantasy, source=stage1_ai) -> `অ্যাশ-গাস্ট` | Explanatory: `ভস্ম-বাতাস`
+  - `cinder-quartz` (object, source=stage1_ai) -> `সিন্ডার-কোয়ার্টজ` | Explanatory: `ছাই-কোয়ার্টজ`
+  - `Anvil` (place, source=stage1_ai) -> `অ্যানভিল` | Explanatory: `নূহাই`
+  - `Cradle` (place, source=stage1_ai) -> `ক্র্যাডল` | Explanatory: `দোলনা`
+  - `annealing kiln` (object, source=stage1_ai) -> `অ্যানিলিং কিলন` | Explanatory: `তাপ-নিয়ন্ত্রিত ভাটা`
+  - `Veldtmere` (place, source=location_sync) -> `ভেল্ডটমেয়ার`
+  - `Orun chasm` (place, source=location_sync) -> `ওরুন গিরিখাত`
+  - `The Chime-Loft` (place, source=location_sync) -> `চাইম-লফ্ট`
+  - `The Anvil / The Cradle` (place, source=location_sync) -> `অ্যানভিল`
+- **Stage 3 Chunk-Discovered Terms (2):**
+  - `Chime-Loft` (place) -> `চাইম-লফ্ট`
+  - `winch-frame` (object) -> `উইঞ্চ-ফ্রেম`
+- **Stage 3 Chunk Prompt Glossary Lines (Sample/Summary):**
+  - Chunk 1 (paras 1-12, 481w, 8317ms): activeTerms=9, discovered=1
+  - Chunk 2 (paras 13-28, 494w, 6861ms): activeTerms=10, discovered=0
+  - Chunk 3 (paras 29-41, 494w, 7996ms): activeTerms=8, discovered=0
+  - Chunk 4 (paras 42-53, 416w, 7039ms): activeTerms=9, discovered=1
+- **Stage 4 Literary Editing:** changedParagraphs=28/53, editorialChanges=16
+  - Para 6: undefined | Before: `মাস্টার ওরিন বললেন, সেরা, ড্যাম্পারটি এক আঙুল পরিমাণ তুলে দাও।` -> After: `মাস্টার ওরিন বললেন, "সেরা, ড্যাম্পারটি এক আঙুল পরিমাণ তুলে দাও।"`
+  - Para 8: undefined | Before: `সেরা লোহার পিনটি আরেক ধাপ আলগা করে উত্তর দিয়ে বলল, মাস্টার ওরিন, আমি সূর্যাস্তের সময়ই সেটি তুলে দিয়েছিলাম। উত্তরের কিনারা থেকে আসা বাতাসের ঝাপটা আজ রাতে বেশি জোরালো। ফ্লু খুব দ্রুত বাতাস টেনে নিচ্ছে।` -> After: `সেরা লোহার পিনটি আরেক ধাপ আলগা করে উত্তর দিয়ে বলল, "মাস্টার ওরিন, আমি সূর্যাস্তের সময়ই সেটি তুলে দিয়েছিলাম। উত্তরের কিনারা থেকে আসা বাতাসের ঝাপটা আজ রাতে বেশি জোরালো। ফ্লু খুব দ্রুত বাতাস টেনে নিচ্ছে।"`
+  - Para 9: undefined | Before: `মাস্টার ওরিন খোলা খিলানের দিকে মাথা হেলিয়ে জিজ্ঞেস করলেন, কিনার থেকে বেশি জোরালো, নাকি সরাসরি গিরিখাতের মুখ থেকে উঠে আসছে?` -> After: `মাস্টার ওরিন খোলা খিলানের দিকে মাথা হেলিয়ে জিজ্ঞেস করলেন, "কিনার থেকে বেশি জোরালো, নাকি সরাসরি গিরিখাতের মুখ থেকে উঠে আসছে?"`
+  - Para 11: undefined | Before: `সেই ব্যাসল্ট পাথরের স্পারটিকে অ্যানভিল বলা হতো... তারা এটিকে দোলনা বা ক্র্যাডল ছাড়া অন্য কিছু বলত না।` -> After: `সেই ব্যাসল্ট পাথরের শৈলশিরাটিকে অ্যানভিল বলা হতো... তারা এটিকে ক্র্যাডল ছাড়া অন্য কিছু বলত না।`
+  - Para 13: undefined | Before: `অ্যানভিলের ওপর থাকা পর্বতারোহীর লণ্ঠনটি স্থির আছে, সেরা আবছা অন্ধকারে চোখ সরু করে বলল, কিন্তু পাথরের ওপরের বাতাস এমনভাবে কাঁপছে যেন এখন দুপুরবেলা।` -> After: `"অ্যানভিলের ওপর থাকা পর্বতারোহীর লণ্ঠনটি স্থির আছে," সেরা আবছা অন্ধকারে চোখ সরু করে বলল, "কিন্তু পাথরের ওপরের বাতাস এমনভাবে কাঁপছে যেন এখন দুপুরবেলা।"`
+  - Para 14: undefined | Before: `তিনি বললেন, ছোট হাতুড়িটা নাও আর উত্তরের বিমে ঝোলানো সপ্তম ঘণ্টাটিতে টোকা দাও।` -> After: `তিনি বললেন, "ছোট হাতুড়িটা নাও আর উত্তরের বিমে ঝোলানো সপ্তম ঘণ্টাটিতে টোকা দাও।"`
+  - Para 17: undefined | Before: `সেরা ফিসফিস করে বলল, এটা অস্বচ্ছ হয়ে যাচ্ছে।` -> After: `“এটি অস্বচ্ছ হয়ে যাচ্ছে,” সেরা ফিসফিস করে বলল।`
+  - Para 19: undefined | Before: `সেরা গলার স্বর চেপে ধরে বলল` -> After: `সেরা বলল, তার গলাটা যেন শক্ত হয়ে আসছে।`
+  - Para 31: undefined | Before: `বৃদ্ধ লোকটি এই কথা বলে তাঁর আখরোট কাঠের টিউনিং-ফর্কটি ওর কোমরের বেল্টে গুঁজে দিলেন। এটি কেবল সেখানেই ঝোলাতে হয়` -> After: `“এটি কেবল সেখানেই ঝোলাতে হয়`
+  - Para 35: undefined | Before: `পিছনে ফিরে যাও, মেয়ে!` -> After: `“পিছনে ফিরে যাও, মেয়ে!”`
+  - Para 43: undefined | Before: `সদ্য তৈরি ঘণ্টাটির কিনারা স্পর্শ করল নিচ থেকে উঠে আসা অ্যাশ-গাস্টের ঝাপটা।` -> After: `নিচ থেকে উঠে আসা অ্যাশ-গাস্টের ঝাপটা সদ্য তৈরি ঘণ্টাটির কিনারা স্পর্শ করল।`
+  - Para 45: undefined | Before: `ওজনের দড়ির মতো ঝুলে পড়ল` -> After: `ওজনের দড়ির মতো ঝুলে পড়ল`
+  - Para 47: undefined | Before: `বড় বড় হয়ে জ্বলজ্বলে সাদা ঘণ্টাটির দিকে তাকিয়ে রইল` -> After: `চোখজোড়া উইঞ্চের ওপর থরথর করে কাঁপতে থাকা জ্বলজ্বলে সাদা ঘণ্টাটির দিকে স্থির হয়ে রইল`
+  - Para 49: undefined | Before: `সে বলল, পুরো পাহাড়ের গা যেন শব্দ করছিল` -> After: `সে বলল, "পুরো পাহাড়ের গা যেন শব্দ করছিল`
+  - Para 52: undefined | Before: `তেরো নম্বর ঘণ্টাটিকে` -> After: `তেরো নম্বর ঢালাইকে`
+  - Para 53: undefined | Before: `সেরা কোমরে থাকা টিউনিং-ফর্কের ঠান্ডা কাঠের বাঁটটি ছুঁয়ে বলল, তিনি ইতিমধ্যেই জানেন। তিনি বলেছিলেন, বাতাস যখন উত্তাল হয়, তখন পাথরের কেবল একটিই স্বর থাকে, শহরের মানুষ একে যে নামেই ডাকুক না কেন। ঠিক তখনই ওরুন গিরিখাতের ওপর ঝিরঝিরে উত্তাপ পেরিয়ে প্রথম তারার দেখা মিলল।` -> After: `সেরা বলল, তিনি ইতিমধ্যেই জানেন। ওরুন গিরিখাতের ওপর ঝিরঝিরে উত্তাপ পেরিয়ে প্রথম তারার দেখা মিলতেই সে কোমরে থাকা টিউনিং-ফর্কের ঠান্ডা কাঠের বাঁটটি ছুঁল। তিনি বলেছিলেন, বাতাস যখন উত্তাল হয়, তখন পাথরের কেবল একটিই স্বর থাকে, শহরের মানুষ একে যে নামেই ডাকুক না কেন।`
+- **Stage 4 Actual Diffs (Paragraphs where Stage 3 != Stage 4):**
+  - **P6**
+    - EN: "Lift the damper a finger's breadth, Sera," Master Orin said from the stone bench beside the southern arch.
+    - S3: দক্ষিণের খিলানের পাশে পাথুরে বেঞ্চে বসে থাকা মাস্টার ওরিন বললেন, সেরা, ড্যাম্পারটি এক আঙুল পরিমাণ তুলে দাও।
+    - S4: দক্ষিণের খিলানের পাশে পাথুরে বেঞ্চে বসে থাকা মাস্টার ওরিন বললেন, "সেরা, ড্যাম্পারটি এক আঙুল পরিমাণ তুলে দাও।"
+  - **P8**
+    - EN: "I lifted it at sundown, Master Orin," Sera answered, easing the iron pin up another notch. "The draft from the northern rim is stronger tonight. The flue is drawing fast."
+    - S3: সেরা লোহার পিনটি আরেক ধাপ আলগা করে উত্তর দিয়ে বলল, মাস্টার ওরিন, আমি সূর্যাস্তের সময়ই সেটি তুলে দিয়েছিলাম। উত্তরের কিনারা থেকে আসা বাতাসের ঝাপটা আজ রাতে বেশি জোরালো। ফ্লু খুব দ্রুত বাতাস টেনে নিচ্ছে।
+    - S4: সেরা লোহার পিনটি আরেক ধাপ আলগা করে উত্তর দিয়ে বলল, "মাস্টার ওরিন, আমি সূর্যাস্তের সময়ই সেটি তুলে দিয়েছিলাম। উত্তরের কিনারা থেকে আসা বাতাসের ঝাপটা আজ রাতে বেশি জোরালো। ফ্লু খুব দ্রুত বাতাস টেনে নিচ্ছে।"
+  - **P9**
+    - EN: "Stronger from the rim, or rising straight up out of the throat?" Master Orin asked, tilting his head toward the open arch.
+    - S3: মাস্টার ওরিন খোলা খিলানের দিকে মাথা হেলিয়ে জিজ্ঞেস করলেন, কিনার থেকে বেশি জোরালো, নাকি সরাসরি গিরিখাতের মুখ থেকে উঠে আসছে?
+    - S4: মাস্টার ওরিন খোলা খিলানের দিকে মাথা হেলিয়ে জিজ্ঞেস করলেন, "কিনার থেকে বেশি জোরালো, নাকি সরাসরি গিরিখাতের মুখ থেকে উঠে আসছে?"
+  - **P11**
+    - EN: In the guildhouse ledgers and among the glass-founders, that basalt spur was called the Anvil, because the chasm updrafts struck its flat upper table like a smith's hammer before splitting toward the town. Down on the lower ledges, however, the orchard-climbers and rope-riggers who anchored their harvest tackle in its leeward hollow never called it anything but the Cradle.
+    - S3: গিল্ডহাউসের খতিয়ান এবং কাঁচ-প্রতিষ্ঠাতাদের কাছে সেই ব্যাসল্ট পাথরের স্পারটিকে অ্যানভিল বলা হতো, কারণ গিরিখাতের উর্ধ্বমুখী বাতাস কামারের হাতুড়ির মতো আছড়ে পড়ত এর সমতল উপরিভাগে এবং তারপর দুই ভাগে বিভক্ত হয়ে শহরের দিকে ছুটে যেত। তবে নিচের দিকের খাঁজে থাকা ডুমুর চাষি এবং দড়ির কাজ করা শ্রমিকরা, যারা তাদের ফসল সংগ্রহের সরঞ্জাম এর আড়ালে নিরাপদ করত, তারা এটিকে দোলনা বা ক্র্যাডল ছাড়া অন্য কিছু বলত না।
+    - S4: গিল্ডহাউসের খতিয়ান এবং কাঁচ-প্রতিষ্ঠাতাদের কাছে সেই ব্যাসল্ট পাথরের শৈলশিরাটিকে অ্যানভিল বলা হতো, কারণ গিরিখাতের উর্ধ্বমুখী বাতাস কামারের হাতুড়ির মতো আছড়ে পড়ত এর সমতল উপরিভাগে এবং তারপর দুই ভাগে বিভক্ত হয়ে শহরের দিকে ছুটে যেত। তবে নিচের দিকের খাঁজে থাকা ডুমুর চাষি এবং দড়ির কাজ করা শ্রমিকরা, যারা তাদের ফসল সংগ্রহের সরঞ্জাম এর আড়ালে নিরাপদ করত, তারা এটিকে ক্র্যাডল ছাড়া অন্য কিছু বলত না।
+  - **P13**
+    - EN: "The climber's lantern out on the Anvil is steady," Sera said, squinting through the dusk, "but the air above the stone is rippling as if it were noon."
+    - S3: অ্যানভিলের ওপর থাকা পর্বতারোহীর লণ্ঠনটি স্থির আছে, সেরা আবছা অন্ধকারে চোখ সরু করে বলল, কিন্তু পাথরের ওপরের বাতাস এমনভাবে কাঁপছে যেন এখন দুপুরবেলা।
+    - S4: "অ্যানভিলের ওপর থাকা পর্বতারোহীর লণ্ঠনটি স্থির আছে," সেরা আবছা অন্ধকারে চোখ সরু করে বলল, "কিন্তু পাথরের ওপরের বাতাস এমনভাবে কাঁপছে যেন এখন দুপুরবেলা।"
+  - **P14**
+    - EN: Master Orin's fingers tightened around the stem of his walnut tuning-fork. "Take the small mallet and tap the seventh bell on the northern beam."
+    - S3: মাস্টার ওরিনের আঙুলগুলো তাঁর আখরোট কাঠের টিউনিং-ফর্কের বাঁটটি শক্ত করে চেপে ধরল। তিনি বললেন, ছোট হাতুড়িটা নাও আর উত্তরের বিমে ঝোলানো সপ্তম ঘণ্টাটিতে টোকা দাও।
+    - S4: মাস্টার ওরিনের আঙুলগুলো তাঁর আখরোট কাঠের টিউনিং-ফর্কের বাঁটটি শক্ত করে চেপে ধরল। তিনি বললেন, "ছোট হাতুড়িটা নাও আর উত্তরের বিমে ঝোলানো সপ্তম ঘণ্টাটিতে টোকা দাও।"
+  - **P17**
+    - EN: "It is turning opaque," Sera whispered. "Three weeks before the solstice. The ash-gust has never risen in the middle of the fig harvest."
+    - S3: সেরা ফিসফিস করে বলল, এটা অস্বচ্ছ হয়ে যাচ্ছে। অয়নান্তের তিন সপ্তাহ আগে। ডুমুর তোলার মরশুমের মাঝপথে অ্যাশ-গাস্ট কখনো উঠে আসেনি।
+    - S4: “এটি অস্বচ্ছ হয়ে যাচ্ছে,” সেরা ফিসফিস করে বলল। “অয়নান্তের তিন সপ্তাহ আগে। ডুমুর তোলার মরশুমের মাঝপথে অ্যাশ-গাস্ট কখনো উঠে আসেনি।”
+  - **P18**
+    - EN: "The chasm does not read the orchardman's almanac," Master Orin said, rising to his feet with his hand on the stone pillar. "Where is your cousin Tovan's crew working tonight?"
+    - S3: গিরিখাত ডুমুর চাষিদের পঞ্জিকা মেনে চলে না, মাস্টার ওরিন পাথরের স্তম্ভে হাত রেখে উঠে দাঁড়াতে দাঁড়াতে বললেন। তোমার ভাই তোভানের দল আজ রাতে কোথায় কাজ করছে?
+    - S4: “গিরিখাত ডুমুর চাষিদের পঞ্জিকা মেনে চলে না,” মাস্টার ওরিন পাথরের স্তম্ভে হাত রেখে উঠে দাঁড়াতে দাঁড়াতে বললেন। “তোমার ভাই তোভানের দল আজ রাতে কোথায় কাজ করছে?”
+  - **P19**
+    - EN: "On the fourth terrace directly below the basalt spur," Sera said, her throat tightening. "Tovan told me at noon that they were leaving their rope-winches rigged in the hollow of the Cradle until the moon rose, so they could haul up the last thirty baskets of figs before dawn."
+    - S3: সেরা গলার স্বর চেপে ধরে বলল, ব্যাসল্ট পাথরের শৈলশিরার ঠিক নিচে চতুর্থ সোপানে। তোভান দুপুরে বলেছিল, ওরা ক্র্যাডলের ওই খাঁজে দড়ির উইঞ্চগুলো ঝুলিয়ে রেখে গেছে, যেন চাঁদ ওঠার আগেই ভোরের ডুমুরের শেষ ত্রিশ ঝুড়ি ওপরে টেনে তুলতে পারে।
+    - S4: “ব্যাসল্ট পাথরের শৈলশিরার ঠিক নিচে চতুর্থ সোপানে,” সেরা বলল, তার গলাটা যেন শক্ত হয়ে আসছে। “তোভান দুপুরে বলেছিল, ওরা ক্র্যাডলের ওই খাঁজে দড়ির উইঞ্চগুলো ঝুলিয়ে রেখে গেছে, যেন চাঁদ ওঠার আগেই ভোরের ডুমুরের শেষ ত্রিশ ঝুড়ি ওপরে টেনে তুলতে পারে।”
+  - **P20**
+    - EN: "If they are hanging on hemp ropes under that overhang when the ash-gust wells up the cliff, the dry updraft will char the hemp fibres in their hands before they can climb ten feet," Master Orin said gravely.
+    - S3: মাস্টার ওরিন গম্ভীরভাবে বললেন, অ্যাশ-গাস্ট যখন পাহাড়ের গা বেয়ে উঠে আসবে, তখন ওরা যদি সেই ঝোলা পাথরের নিচে পাটশনের দড়িতে ঝুলে থাকে, তবে দশ ফুট ওপরে ওঠার আগেই সেই শুকনো উর্ধ্বমুখী বাতাস ওদের হাতের পাটশনের দড়িগুলোকে পুড়িয়ে কয়লা করে দেবে।
+    - S4: “অ্যাশ-গাস্ট যখন পাহাড়ের গা বেয়ে উঠে আসবে, তখন ওরা যদি সেই ঝোলা পাথরের নিচে পাটশনের দড়িতে ঝুলে থাকে, তবে দশ ফুট ওপরে ওঠার আগেই সেই শুকনো উর্ধ্বমুখী বাতাস ওদের হাতের পাটশনের দড়িগুলোকে পুড়িয়ে কয়লা করে দেবে,” মাস্টার ওরিন গম্ভীরভাবে বললেন।
+  - **P21**
+    - EN: "Then we must drop the iron alarm bar across the great bells now," Sera said, reaching for the braided copper lanyard beside the pillar.
+    - S3: তাহলে আমাদের এখনই বড় ঘণ্টাগুলোর ওপর লোহার অ্যালার্ম বারটি ফেলে দিতে হবে, সেরা স্তম্ভের পাশে থাকা তামার বিনুনি করা দড়ির দিকে হাত বাড়িয়ে বলল।
+    - S4: “তাহলে আমাদের এখনই বড় ঘণ্টাগুলোর ওপর লোহার অ্যালার্ম বারটি ফেলে দিতে হবে,” সেরা স্তম্ভের পাশে থাকা তামার বিনুনি করা দড়ির দিকে হাত বাড়িয়ে বলল।
+  - **P22**
+    - EN: "Look at the northern beam first," Master Orin said, pointing with his tuning-fork toward the arch where the largest sentinel bell hung above the abyss. "Do you hear it?"
+    - S3: মাস্টার ওরিন তাঁর টিউনিং-ফর্ক দিয়ে খিলানটির দিকে ইঙ্গিত করে বললেন, আগে উত্তরের বিমটার দিকে তাকাও। যেখানে বিশাল সেন্টিনেল ঘণ্টাটি অতল গহ্বরের ওপরে ঝুলে আছে। তুমি কি শুনতে পাচ্ছ?
+    - S4: “আগে উত্তরের বিমটার দিকে তাকাও,” মাস্টার ওরিন তাঁর টিউনিং-ফর্ক দিয়ে খিলানটির দিকে ইঙ্গিত করে বললেন, যেখানে বিশাল সেন্টিনেল ঘণ্টাটি অতল গহ্বরের ওপরে ঝুলে আছে। “তুমি কি শুনতে পাচ্ছ?”
+  - **P25**
+    - EN: "The northern sentinel is cracked through," Sera said, her voice shaking. "If I strike it with the iron bar, it will shatter in its frame, and the wind will carry the smaller chimes away from the lower terraces. The climbers under the overhang will never hear the loft bells."
+    - S3: সেরা কাঁপা গলায় বলল, উত্তরের সেন্টিনেল ঘণ্টাটি পুরোপুরি ফেটে গেছে। আমি যদি লোহার বার দিয়ে এতে আঘাত করি, তবে এটি তার ফ্রেমের মধ্যেই চুরমার হয়ে যাবে, আর বাতাস তখন ছোট ঘণ্টাগুলোর শব্দ নিচের সোপানগুলো থেকে দূরে সরিয়ে নিয়ে যাবে। ঝুলন্ত পাথরের নিচে থাকা পর্বতারোহীরা লফ্টের ঘণ্টাগুলো কখনোই শুনতে পাবে না।
+    - S4: “উত্তরের সেন্টিনেল ঘণ্টাটি পুরোপুরি ফেটে গেছে,” সেরা কাঁপা গলায় বলল। “আমি যদি লোহার বার দিয়ে এতে আঘাত করি, তবে এটি তার ফ্রেমের মধ্যেই চুরমার হয়ে যাবে, আর বাতাস তখন ছোট ঘণ্টাগুলোর শব্দ নিচের সোপানগুলো থেকে দূরে সরিয়ে নিয়ে যাবে। ঝুলন্ত পাথরের নিচে থাকা পর্বতারোহীরা লফ্টের ঘণ্টাগুলো কখনোই শুনতে পাবে না।”
+  - **P26**
+    - EN: "Then the sound must come from the rock above their heads," Master Orin said without hesitation. "Is the thirteenth bell in the annealing kiln cool enough to bear the tongs?"
+    - S3: মাস্টার ওরিন কোনো দ্বিধা না করে বললেন, তবে সেই শব্দ তাদের মাথার ওপরের পাথর থেকেই আসতে হবে। অ্যানিলিং কিলনের ভেতর থাকা তেরো নম্বর ঘণ্টাটি কি চিমটা ধরার মতো ঠান্ডা হয়েছে?
+    - S4: “তবে সেই শব্দ তাদের মাথার ওপরের পাথর থেকেই আসতে হবে,” মাস্টার ওরিন কোনো দ্বিধা না করে বললেন। “অ্যানিলিং কিলনের ভেতর থাকা তেরো নম্বর ঘণ্টাটি কি চিমটা ধরার মতো ঠান্ডা হয়েছে?”
+  - **P28**
+    - EN: "It is still warm enough to blister bare skin," she said.
+    - S3: সে বলল, এটি এখনো এতটাই গরম যে খালি চামড়ায় ফোস্কা পড়ে যাবে।
+    - S4: “এটি এখনো এতটাই গরম যে খালি চামড়ায় ফোস্কা পড়ে যাবে,” সে বলল।
+  - **P29**
+    - EN: "Wrap the carrying-pole in wet sacking and sling it between your shoulders," Master Orin commanded. "If you hang that bell from the iron winch-frame out on the Anvil, its note will drop straight down the cliff face into the orchards."
+    - S3: মাস্টার ওরিন নির্দেশ দিলেন, বহন করার খুঁটিটিকে ভেজা চট দিয়ে মুড়িয়ে কাঁধে তুলে নাও। তুমি যদি সেই ঘণ্টাটি অ্যানভিলের লোহার উইঞ্চ-ফ্রেম থেকে ঝুলিয়ে দিতে পারো, তবে তার সুর সোজাসুজি পাহাড়ের গা বেয়ে নিচে ডুমুর বাগানে নেমে যাবে।
+    - S4: “বহন করার খুঁটিটিকে ভেজা চট দিয়ে মুড়িয়ে কাঁধে তুলে নাও,” মাস্টার ওরিন নির্দেশ দিলেন। “তুমি যদি সেই ঘণ্টাটি অ্যানভিলের লোহার উইঞ্চ-ফ্রেম থেকে ঝুলিয়ে দিতে পারো, তবে তার সুর সোজাসুজি পাহাড়ের গা বেয়ে নিচে ডুমুর বাগানে নেমে যাবে।”
+  - **P30**
+    - EN: "Master Orin, the path along the rim is narrow, and the quartz has barely settled!"
+    - S3: মাস্টার ওরিন, কিনারার পথটা অত্যন্ত সরু, আর কোয়ার্টজটার তাপ এখনো পুরোপুরি কমে আসেনি!
+    - S4: “মাস্টার ওরিন, কিনারার পথটা অত্যন্ত সরু, আর কোয়ার্টজটার তাপ এখনো পুরোপুরি কমে আসেনি!”
+  - **P31**
+    - EN: "Cinder-quartz does not ask to be coddled in wool, Sera," the old man said, pressing his walnut tuning-fork into her belt. "It asks only to be hung where the chasm can speak through it. Go quickly—and remember that what we call the Anvil is the very ledge your cousin's crew calls the Cradle. Do not look for the guild iron on the upper flat; hang the bell inside the lower hollow where their ropes are tied."
+    - S3: সিন্ডার-কোয়ার্টজকে উল দিয়ে মুড়িয়ে আদর করার প্রয়োজন নেই, সেরা, বৃদ্ধ লোকটি এই কথা বলে তাঁর আখরোট কাঠের টিউনিং-ফর্কটি ওর কোমরের বেল্টে গুঁজে দিলেন। এটি কেবল সেখানেই ঝোলাতে হয় যেখানে গিরিখাত তার ভেতর দিয়ে কথা বলতে পারে। দ্রুত যাও—আর মনে রেখো, আমরা যেটিকে অ্যানভিল বলি, তোমার ভাইয়ের দল সেটিকে ক্র্যাডল বলে ডাকে। উপরের সমতলে গিল্ডের লোহার খোঁজে সময় নষ্ট করো না; ঘণ্টাটি নিচের ওই খাঁজে ঝোলাবে যেখানে ওদের দড়িগুলো বাঁধা আছে।
+    - S4: “সিন্ডার-কোয়ার্টজকে উল দিয়ে মুড়িয়ে আদর করার প্রয়োজন নেই, সেরা,” বৃদ্ধ লোকটি এই কথা বলে তাঁর আখরোট কাঠের টিউনিং-ফর্কটি ওর কোমরের বেল্টে গুঁজে দিলেন। “এটি কেবল সেখানেই ঝোলাতে হয় যেখানে গিরিখাত তার ভেতর দিয়ে কথা বলতে পারে। দ্রুত যাও—আর মনে রেখো, আমরা যেটিকে অ্যানভিল বলি, তোমার ভাইয়ের দল সেটিকে ক্র্যাডল বলে ডাকে। উপরের সমতলে গিল্ডের লোহার খোঁজে সময় নষ্ট করো না; ঘণ্টাটি নিচের ওই খাঁজে ঝোলাবে যেখানে ওদের দড়িগুলো বাঁধা আছে।”
+  - **P35**
+    - EN: "Turn back, girl!" one of the men shouted, wiping dry sweat from his eyes. "The air coming over the Cradle is hot enough to bake bread, and the mules won't set a hoof near the cliff!"
+    - S3: পিছনে ফিরে যাও, মেয়ে! একজন লোক চোখের শুকনো ঘাম মুছতে মুছতে চেঁচিয়ে বলল। ক্র্যাডলের ওপর দিয়ে আসা বাতাস রুটি সেঁকার মতো গরম, আর খচ্চরগুলো ক্লিফের কাছে পা-ও ফেলতে চাইছে না!
+    - S4: “পিছনে ফিরে যাও, মেয়ে!” একজন লোক চোখের শুকনো ঘাম মুছতে মুছতে চেঁচিয়ে বলল। “ক্র্যাডলের ওপর দিয়ে আসা বাতাস রুটি সেঁকার মতো গরম, আর খচ্চরগুলো ক্লিফের কাছে পা-ও ফেলতে চাইছে না!”
+  - **P36**
+    - EN: "Where is Tovan?" Sera called out, steadying the hot, swinging weight of the cinder-quartz bell against her padded shoulder.
+    - S3: তোভান কোথায়? সেরা তার প্যাড লাগানো কাঁধের ওপর গরম, দুলতে থাকা সিন্ডার-কোয়ার্টজ ঘণ্টার ভার সামলাতে সামলাতে চিৎকার করে জিজ্ঞেস করল।
+    - S4: “তোভান কোথায়?” সেরা তার প্যাড লাগানো কাঁধের ওপর গরম, দুলতে থাকা সিন্ডার-কোয়ার্টজ ঘণ্টার ভার সামলাতে সামলাতে চিৎকার করে জিজ্ঞেস করল।
+  - **P37**
+    - EN: "Still down on the fourth terrace with the two apprentices!" the man cried, pointing toward the dark curve of the basalt spur ahead. "We shouted down from the Cradle five minutes ago, but the wind under the arch carries a man's voice straight up into the sky! They think the warm breeze is only an evening draft!"
+    - S3: নিচে চতুর্থ সোপানে দুই শিক্ষানবিশকে নিয়ে এখনো কাজ করছে! লোকটি সামনে ব্যাসল্ট পাথরের কালো বাঁকের দিকে নির্দেশ করে চিৎকার করে বলল। আমরা পাঁচ মিনিট আগে ক্র্যাডল থেকে নিচে চিৎকার করেছিলাম, কিন্তু খিলানের নিচের বাতাস মানুষের গলার স্বর সোজা আকাশের দিকে উড়িয়ে নিয়ে যায়! ওরা ভাবছে এই উষ্ণ বাতাস কেবলই সন্ধ্যার ঝোড়ো হাওয়া!
+    - S4: “নিচে চতুর্থ সোপানে দুই শিক্ষানবিশকে নিয়ে এখনো কাজ করছে!” লোকটি সামনে ব্যাসল্ট পাথরের কালো বাঁকের দিকে নির্দেশ করে চিৎকার করে বলল। “আমরা পাঁচ মিনিট আগে ক্র্যাডল থেকে নিচে চিৎকার করেছিলাম, কিন্তু খিলানের নিচের বাতাস মানুষের গলার স্বর সোজা আকাশের দিকে উড়িয়ে নিয়ে যায়! ওরা ভাবছে এই উষ্ণ বাতাস কেবলই সন্ধ্যার ঝোড়ো হাওয়া!”
+  - **P43**
+    - EN: Even before she could draw Master Orin's walnut tuning-fork from her belt, the rising breath of the ash-gust caught the lip of the newly cast bell.
+    - S3: সেরা তার কোমর থেকে মাস্টার ওরিনের আখরোট কাঠের টিউনিং-ফর্কটি বের করার আগেই, সদ্য তৈরি ঘণ্টাটির কিনারা স্পর্শ করল নিচ থেকে উঠে আসা অ্যাশ-গাস্টের ঝাপটা।
+    - S4: সেরা তার কোমর থেকে মাস্টার ওরিনের আখরোট কাঠের টিউনিং-ফর্কটি বের করার আগেই, নিচ থেকে উঠে আসা অ্যাশ-গাস্টের ঝাপটা সদ্য তৈরি ঘণ্টাটির কিনারা স্পর্শ করল।
+  - **P47**
+    - EN: Then the hemp rope on the wooden drum jerked twice—the climber's signal—and Tovan's head and shoulders rose over the stone lip of the ledge, his face streaked with chalky dust and his eyes wide as he stared at the glowing white bell vibrating above the winch.
+    - S3: তারপর কাঠের ড্রামের পাটের দড়িটি দুবার কেঁপে উঠল—পাহাড়ে চড়াদের সংকেত—আর পাথরের কিনারা ছাড়িয়ে ওপরে উঠে এল তোভানের মাথা ও কাঁধ; তার মুখ চুনকাম করা ধুলোয় মাখা এবং তার চোখগুলো বড় বড় হয়ে জ্বলজ্বলে সাদা ঘণ্টাটির দিকে তাকিয়ে রইল, যেটি তখনও উইঞ্চের ওপর থরথর করে কাঁপছিল।
+    - S4: তারপর কাঠের ড্রামের পাটের দড়িটি দুবার কেঁপে উঠল—পাহাড়ে চড়াদের সংকেত—আর পাথরের কিনারা ছাড়িয়ে ওপরে উঠে এল তোভানের মাথা ও কাঁধ; তার মুখ চুনকাম করা ধুলোয় মাখা এবং তার চোখজোড়া উইঞ্চের ওপর থরথর করে কাঁপতে থাকা জ্বলজ্বলে সাদা ঘণ্টাটির দিকে স্থির হয়ে রইল।
+  - **P49**
+    - EN: "We heard it all the way down by the fig roots!" Tovan gasped, tumbling into the stone hollow beside Sera and slashing the hemp tie-line so the heavy protective tarpaulins unrolled down the terrace hooks below. "The whole cliffside sounded as if the rock itself were ringing! Why didn't you strike the great bell in the Chime-Loft?"
+    - S3: আমরা ডুমুর গাছের শিকড় পর্যন্ত একদম নিচ থেকে ঘণ্টা শুনতে পেয়েছি! তোভান হাঁপাতে হাঁপাতে সেরার পাশে পাথুরে গর্তে গড়িয়ে পড়ল এবং পাটের বাঁধন কেটে দিল, যাতে ভারী সুরক্ষা-তিরপালগুলো নিচের টেরেসের হুকগুলোতে গড়িয়ে নামতে পারে। সে বলল, পুরো পাহাড়ের গা যেন শব্দ করছিল, মনে হচ্ছিল স্বয়ং পাথরটাই বেজে উঠছে! তুমি চাইম-লফ্টের বড় ঘণ্টাটিতে কেন আঘাত করলে না?
+    - S4: "আমরা ডুমুর গাছের শিকড় পর্যন্ত একদম নিচ থেকে ঘণ্টা শুনতে পেয়েছি!" তোভান হাঁপাতে হাঁপাতে সেরার পাশে পাথুরে গর্তে গড়িয়ে পড়ল এবং পাটের বাঁধন কেটে দিল, যাতে ভারী সুরক্ষা-তিরপালগুলো নিচের টেরেসের হুকগুলোতে গড়িয়ে নামতে পারে। সে বলল, "পুরো পাহাড়ের গা যেন শব্দ করছিল, মনে হচ্ছিল স্বয়ং পাথরটাই বেজে উঠছে! তুমি চাইম-লফ্টের বড় ঘণ্টাটিতে কেন আঘাত করলে না?"
+  - **P50**
+    - EN: "The northern sentinel cracked in its frame," Sera said, leaning back against the warm basalt wall as her hands trembled inside her scorched gloves. "Master Orin told me the only place that could throw a note past the updraft was here."
+    - S3: সেরা পোড়া দস্তানা পরা হাতগুলো নিয়েই উষ্ণ ব্যাসল্ট পাথরের দেয়ালে পিঠ ঠেকিয়ে বলল, উত্তরের সেন্টিনেল ঘণ্টাটি তার কাঠামোতে ফেটে গিয়েছিল। মাস্টার ওরিন আমাকে বলেছিলেন, একমাত্র এই জায়গাটাই উপরি-বায়ুর প্রতিকূলে সুর পৌঁছে দিতে পারে।
+    - S4: "উত্তরের সেন্টিনেল ঘণ্টাটি তার কাঠামোতে ফেটে গিয়েছিল," সেরা পোড়া দস্তানা পরা হাতগুলো নিয়ে উষ্ণ ব্যাসল্ট পাথরের দেয়ালে পিঠ ঠেকিয়ে বলল। "মাস্টার ওরিন আমাকে বলেছিলেন, একমাত্র এই জায়গাটাই উপরি-বায়ুর প্রতিকূলে সুর পৌঁছে দিতে পারে।"
+  - **P51**
+    - EN: Tovan looked up at the milky-white bell still humming softly above the winch-drum, and then out at the flat upper table of the basalt spur where the dry mineral wind was now whistling harmlessly over the sealed terraces.
+    - S3: তোভান উইঞ্চ-ড্রামের ওপর মৃদু কাঁপতে থাকা দুধ-সাদা ঘণ্টাটির দিকে তাকাল, আর তারপর তাকাল ব্যাসল্ট শৈলশিরার ওপরের সমতল টেবিলের দিকে, যেখানে শুকনো খনিজ বাতাস এখন বন্ধ করে রাখা টেরেসগুলোর ওপর দিয়ে কোনো ক্ষতি না করেই শোঁ শোঁ করে বয়ে যাচ্ছে।
+    - S4: তোভান উইঞ্চ-ড্রামের ওপর মৃদু কাঁপতে থাকা দুধ-সাদা ঘণ্টাটির দিকে তাকাল, আর তারপর তাকাল ব্যাসল্ট শৈলশিরার ওপরের সমতল অংশের দিকে, যেখানে শুকনো খনিজ বাতাস এখন বন্ধ করে রাখা টেরেসগুলোর ওপর দিয়ে কোনো ক্ষতি না করেই বয়ে যাচ্ছে।
+  - **P52**
+    - EN: "For six years Master Orin has scolded us for calling this ledge the Cradle instead of the Anvil," Tovan said, a shaky grin breaking through the dust on his face. "Wait until he hears that it was our winch-frame in the Cradle that saved his thirteenth casting."
+    - S3: তোভান তার ধুলোমাখা মুখে একটি কাঁপা কাঁপা হাসি ফুটিয়ে বলল, ছয় বছর ধরে মাস্টার ওরিন আমাদের বকাঝকা করেছেন এই শৈলশিরাকে অ্যানভিল না বলে ক্র্যাডল ডাকার জন্য। তিনি যখন শুনবেন যে এই ক্র্যাডলের উইঞ্চ-ফ্রেমই তাঁর তেরো নম্বর ঘণ্টাটিকে বাঁচিয়েছে, তখন কী বলেন দেখি!
+    - S4: "ছয় বছর ধরে মাস্টার ওরিন আমাদের বকাঝকা করেছেন এই শৈলশিরাকে অ্যানভিল না বলে ক্র্যাডল ডাকার জন্য," তোভান বলল, ধুলোমাখা মুখে তার একটি কাঁপা কাঁপা হাসি ফুটে উঠল। "তিনি যখন শুনবেন যে এই ক্র্যাডলের উইঞ্চ-ফ্রেমই তাঁর তেরো নম্বর ঢালাইকে বাঁচিয়েছে, তখন কী বলেন দেখি!"
+  - **P53**
+    - EN: "He already knows," Sera said, touching the cool wooden stem of the tuning-fork at her waist as the first true stars cleared the shimmering heat above the Orun. "He said the stone has only one voice when the wind rises, no matter what the town calls it."
+    - S3: সেরা কোমরে থাকা টিউনিং-ফর্কের ঠান্ডা কাঠের বাঁটটি ছুঁয়ে বলল, তিনি ইতিমধ্যেই জানেন। তিনি বলেছিলেন, বাতাস যখন উত্তাল হয়, তখন পাথরের কেবল একটিই স্বর থাকে, শহরের মানুষ একে যে নামেই ডাকুক না কেন। ঠিক তখনই ওরুন গিরিখাতের ওপর ঝিরঝিরে উত্তাপ পেরিয়ে প্রথম তারার দেখা মিলল।
+    - S4: "তিনি ইতিমধ্যেই জানেন," সেরা বলল। ওরুন গিরিখাতের ওপর ঝিরঝিরে উত্তাপ পেরিয়ে প্রথম তারার দেখা মিলতেই সে কোমরে থাকা টিউনিং-ফর্কের ঠান্ডা কাঠের বাঁটটি ছুঁল। "তিনি বলেছিলেন, বাতাস যখন উত্তাল হয়, তখন পাথরের কেবল একটিই স্বর থাকে, শহরের মানুষ একে যে নামেই ডাকুক না কেন।"
+- **Stage 5 Verification:** overallScore=82%, status=completed, issues=6
+  - [P19] (low / terminology / ai_stage5): In paragraph 18, 'hollow of the Cradle' uses the specific name 'Cradle'. The translation used 'খাঁজে' (hollow/cleft) but omitted the name 'ক্র্যাডল'. While the meaning is clear, consistent terminology is preferred.
+  - [P29] (medium / changed_meaning / ai_stage5): The translation interprets 'orchards' as specifically 'fig orchards' (ডুমুর বাগান) in paragraphs 28 and 33. While orchards exist, the source text refers to them generally as 'orchards' in relation to the workers; adding 'fig' is an unnecessary narrowing of the scope.
+  - [P31] (medium / terminology / ai_stage5): In paragraph 30, Tovan is referred to as 'তোমার ভাই' (your brother). However, the character memory clearly defines Tovan as Sera's 'cousin'.
+  - [P37] (medium / changed_meaning / ai_stage5): The English text says the wind carries the voice straight up 'into the sky', while the Bangla says 'উড়িয়ে নিয়ে যায়' (blows/carries it away into the sky), which is a minor shift from the source emphasizing the vertical direction of the sound. Additionally, 'evening draft' (ঝড়ো হাওয়া) usually implies a stronger wind than a 'draft' (হাওয়া/বাতাসের ঝাপটা).
+  - [P39] (medium / changed_meaning / ai_stage5): The phrase 'bone-dry heat' is translated as 'হাড়-জ্বালানো গরম', which literally means 'bone-burning heat'. While idiomatic, 'bone-dry' refers to extreme lack of moisture, not temperature. A more accurate translation for 'bone-dry heat' would be 'প্রচণ্ড শুষ্ক তাপ'.
+  - [P1] (low / added_info / ai_stage5): The Bangla translation adds 'সে বলল' (He said) to Paragraph 48, which is not present in the English source. While it aids flow, it is a minor addition to the dialogue attribution.
+- **Model Execution Telemetry:** totalCalls=15, modelsUsed={"gemini-3.1-flash-lite":15}, fallbackCount=15

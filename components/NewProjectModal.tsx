@@ -16,6 +16,7 @@ import {
   type TranslationProject,
   type TranslationStyleControls,
 } from '@/lib/types';
+import { parseJsonResponse } from '@/lib/api-client';
 
 interface NewProjectModalProps {
   isOpen: boolean;
@@ -79,10 +80,11 @@ export default function NewProjectModal({
           method: 'POST',
           body: formData,
         });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Failed to parse DOCX file');
-        }
+        const data = await parseJsonResponse<{ text?: string }>(
+          res,
+          '/api/parse-docx',
+          'Failed to parse DOCX file'
+        );
         setManuscriptText(data.text || '');
       } else {
         throw new Error('Unsupported file format. Please upload a .txt or .docx file.');

@@ -1,0 +1,5 @@
+{
+  "summary":  "Read-only Protocol 3A Reproducibility Audit report covering dependency reproducibility, snapshot completeness and durability, execution harness parameter reconciliation, model reproducibility, paired comparison fairness, and blinding integrity, with PASS/WARNING/BLOCKER classifications and remediation steps.",
+  "updatedAt":  "2026-11-13T09:35:01.877925418Z",
+  "userFacing":  true
+}

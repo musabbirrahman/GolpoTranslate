@@ -92,6 +92,9 @@ export async function POST(req: NextRequest) {
           banglaParagraphs: body.banglaParagraphs || [],
           characters: body.characters || [],
           terminology: body.terminology || [],
+          windowSize:
+            typeof body.windowSize === 'number' ? body.windowSize : undefined,
+          modelOverride,
         });
         return NextResponse.json({ report });
       }
