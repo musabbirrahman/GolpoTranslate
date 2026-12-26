@@ -11,14 +11,16 @@ import {
 } from 'lucide-react';
 import type {
   EditorialChange,
+  NaturalnessFidelityConflict,
   VerificationIssue,
   VerificationReport,
 } from '@/lib/types';
-import { isNumericalDeterministicIssue } from '@/lib/terminology';
+import { isCoverageHardIssue, isNumericalDeterministicIssue } from '@/lib/terminology';
 
 interface VerificationAndEditorialPanelProps {
   editorialNotes: string[];
   editorialChanges: EditorialChange[];
+  naturalnessConflicts?: NaturalnessFidelityConflict[];
   verificationReport: VerificationReport | null;
   isVerificationComplete?: boolean;
   isAnyStageRunning?: boolean;
@@ -34,9 +36,44 @@ interface VerificationAndEditorialPanelProps {
 
 const BANGLA_SCRIPT_RE = /[\u0980-\u09FF]/;
 
+function getIssueCategoryBadgeLabel(issue: VerificationIssue): string {
+  if (isCoverageHardIssue(issue)) {
+    return 'Coverage Flag';
+  }
+  if (isNumericalDeterministicIssue(issue) || issue.termId?.startsWith('numerical:')) {
+    return 'Numerical Fact Check';
+  }
+  if (issue.source === 'deterministic_lint' && issue.type === 'terminology') {
+    return 'Glossary Rule Check';
+  }
+  if (
+    issue.source === 'deterministic_lint' &&
+    (issue.termId?.startsWith('register:') ||
+      issue.termId?.startsWith('kinship:') ||
+      issue.type === 'character_reference')
+  ) {
+    return 'Register & Kinship';
+  }
+  if (
+    issue.source === 'deterministic_lint' &&
+    (issue.termId?.startsWith('detail:') || issue.termId?.startsWith('tone:'))
+  ) {
+    return 'Added Detail / Tone';
+  }
+  return issue.source === 'deterministic_lint' ? 'Rule Check' : 'Literary QA';
+}
+
+function isHardReliabilityFlag(issue: VerificationIssue): boolean {
+  if (issue.resolved) return false;
+  if (isCoverageHardIssue(issue)) return true;
+  if (issue.severity === 'high' && issue.source === 'deterministic_lint') return true;
+  return issue.severity === 'high';
+}
+
 export default function VerificationAndEditorialPanel({
   editorialNotes,
   editorialChanges,
+  naturalnessConflicts = [],
   verificationReport,
   isVerificationComplete = false,
   isAnyStageRunning = false,
@@ -59,6 +96,13 @@ export default function VerificationAndEditorialPanel({
   );
   const unresolvedIssues =
     verificationReport?.issues.filter((i) => !i.resolved) ?? [];
+  const hardReliabilityFlags =
+    verificationReport?.issues.filter((i) => isHardReliabilityFlag(i)) ?? [];
+  const unresolvedCoverageFlags = unresolvedIssues.filter((i) =>
+    isCoverageHardIssue(i)
+  );
+  const secondaryIssues =
+    verificationReport?.issues.filter((i) => !isHardReliabilityFlag(i)) ?? [];
   const unresolvedHighCount = unresolvedIssues.filter(
     (i) => i.severity === 'high'
   ).length;
@@ -67,6 +111,7 @@ export default function VerificationAndEditorialPanel({
   ).length;
   const hasUnresolvedHigh = unresolvedHighCount > 0;
   const hasUnresolvedMedium = unresolvedMediumCount > 0;
+  const hasUnresolvedCoverage = unresolvedCoverageFlags.length > 0;
 
   // Whether the Stage 5 AI audit covered all current chapter paragraphs
   const isAuditCoverageComplete = Boolean(
@@ -152,13 +197,150 @@ export default function VerificationAndEditorialPanel({
 
         {verificationReport ? (
           <div className="space-y-5">
-            {/* Summary Banner */}
+            {/* Hard Reliability Flags MUST appear BEFORE the Audit Score card */}
+            {hardReliabilityFlags.length > 0 && (
+              <div className="space-y-3 p-4 rounded-xl bg-[#FEF2F2] border border-[#DC2626]/40">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#991B1B]">
+                    <AlertTriangle className="w-4 h-4 text-[#DC2626]" />
+                    <span>
+                      Hard Reliability Flags — Verify First ({hardReliabilityFlags.length})
+                    </span>
+                  </div>
+                  {hasUnresolvedCoverage && (
+                    <span className="text-[11px] font-semibold text-[#991B1B] bg-white px-2 py-0.5 rounded border border-[#DC2626]/30">
+                      {unresolvedCoverageFlags.length} Coverage Flag
+                      {unresolvedCoverageFlags.length === 1 ? '' : 's'} · Score Capped
+                    </span>
+                  )}
+                </div>
+
+                {hardReliabilityFlags.map((issue) => {
+                  const hasValidParagraphIndex =
+                    typeof issue.paragraphIndex === 'number' &&
+                    Number.isFinite(issue.paragraphIndex) &&
+                    Number.isInteger(issue.paragraphIndex) &&
+                    issue.paragraphIndex >= 0;
+                  const canApplyFix =
+                    hasValidParagraphIndex &&
+                    issue.source !== 'deterministic_lint' &&
+                    typeof issue.suggestedFix === 'string' &&
+                    issue.suggestedFix.trim().length > 0 &&
+                    BANGLA_SCRIPT_RE.test(issue.suggestedFix);
+                  const isRefiningThisParagraph =
+                    hasValidParagraphIndex &&
+                    refiningParagraphIndex === issue.paragraphIndex;
+
+                  return (
+                    <div
+                      key={issue.id}
+                      className="p-3.5 rounded-lg bg-white border border-[#DC2626]/30 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-[#FEE2E2] text-[#991B1B]">
+                            {getIssueCategoryBadgeLabel(issue)}
+                          </span>
+                          <span className="font-semibold text-[#1C1917] font-mono-num">
+                            {hasValidParagraphIndex
+                              ? `Paragraph ${issue.paragraphIndex! + 1}`
+                              : 'Chapter-Wide'}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-[#57534E] capitalize">
+                            {issue.type.replace(/_/g, ' ')}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {hasValidParagraphIndex && onRepairParagraphWithIssue && (
+                            <button
+                              type="button"
+                              disabled={stage5Disabled || isRefiningThisParagraph}
+                              onClick={() => onRepairParagraphWithIssue(issue)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-white bg-[#9A3412] rounded-md hover:bg-[#7C2D12] disabled:opacity-60 cursor-pointer"
+                            >
+                              <Sparkles className="w-3 h-3" />
+                              <span>
+                                {isRefiningThisParagraph
+                                  ? 'Repairing...'
+                                  : 'Repair Paragraph'}
+                              </span>
+                            </button>
+                          )}
+                          {canApplyFix && (
+                            <button
+                              type="button"
+                              onClick={() => onApplySuggestedFix(issue)}
+                              className="px-2.5 py-1 text-xs font-semibold text-[#9A3412] bg-[#FAF8F5] border border-[#9A3412]/40 rounded-md hover:bg-[#F3EFEA] cursor-pointer"
+                            >
+                              Apply Suggested Fix
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => onMarkIssueResolved(issue.id)}
+                            className="px-2.5 py-1 text-xs font-medium text-[#57534E] bg-[#F3EFEA] rounded-md hover:text-[#1C1917] cursor-pointer"
+                          >
+                            Dismiss / Resolved
+                          </button>
+                        </div>
+                      </div>
+
+                      <p className="text-xs text-[#1C1917]">{issue.description}</p>
+
+                      {(issue.englishExcerpt || issue.banglaExcerpt) && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 p-2 bg-[#FAF8F5] border border-[#E5E0D8] rounded text-xs">
+                          {issue.englishExcerpt && (
+                            <div>
+                              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#78716C] block mb-0.5">
+                                Source English
+                              </span>
+                              <span className="text-[#1C1917]">{issue.englishExcerpt}</span>
+                            </div>
+                          )}
+                          {issue.banglaExcerpt && (
+                            <div>
+                              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#78716C] block mb-0.5">
+                                Flagged Bangla
+                              </span>
+                              <span className="font-bangla text-[#1C1917]">
+                                {issue.banglaExcerpt}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {canApplyFix && (
+                        <div className="p-2.5 bg-[#FAF8F5] border border-[#E5E0D8] rounded">
+                          <div className="text-[11px] text-[#78716C] mb-1">
+                            Suggested Bangla Paragraph Revision:
+                          </div>
+                          <p className="font-bangla text-sm text-[#1C1917]">
+                            {issue.suggestedFix}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Audit Score Summary Banner (ALWAYS shown AFTER hard flags) */}
             <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1.5 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#1C1917]">
                   <span>Verification Coverage</span>
                   <span aria-hidden="true">·</span>
                   <span className={coverageStatusColor}>{coverageStatusLabel}</span>
+                  {hasUnresolvedCoverage && (
+                    <span className="px-1.5 py-0.5 rounded bg-[#FEE2E2] text-[10px] font-semibold text-[#991B1B]">
+                      {unresolvedCoverageFlags.length} Coverage Flag
+                      {unresolvedCoverageFlags.length === 1 ? '' : 's'} Active
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-[#57534E]">
                   <span>Editorial Review Status</span>
@@ -183,9 +365,18 @@ export default function VerificationAndEditorialPanel({
                 ) : isAuditCoverageComplete ? (
                   <>
                     <div className="text-[11px] text-[#78716C]">Fidelity Score</div>
-                    <div className="font-display text-3xl font-semibold text-[#1C1917] font-mono-num">
+                    <div
+                      className={`font-display text-3xl font-semibold font-mono-num ${
+                        hasUnresolvedCoverage ? 'text-[#DC2626]' : 'text-[#1C1917]'
+                      }`}
+                    >
                       {verificationReport.overallScore}%
                     </div>
+                    {hasUnresolvedCoverage && (
+                      <div className="text-[10px] text-[#991B1B] font-medium">
+                        Capped — resolve coverage flags above first
+                      </div>
+                    )}
                   </>
                 ) : (
                   <>
@@ -196,14 +387,16 @@ export default function VerificationAndEditorialPanel({
                       {verificationReport.overallScore}%
                     </div>
                     <div className="text-[10px] text-[#9A3412] font-medium">
-                      Re-run Stage 5 for current chapter score
+                      {hasUnresolvedCoverage
+                        ? 'Capped — resolve coverage flags above first'
+                        : 'Re-run Stage 5 for current chapter score'}
                     </div>
                   </>
                 )}
               </div>
             </div>
 
-            {/* Issues List */}
+            {/* Secondary / Resolved Issues List */}
             {verificationReport.issues.length === 0 ? (
               <div className="p-6 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-center space-y-2">
                 <CheckCircle2 className="w-6 h-6 text-[#16A34A] mx-auto" />
@@ -214,12 +407,12 @@ export default function VerificationAndEditorialPanel({
                   No missing sentences, omitted dialogues, or altered character meanings were found.
                 </p>
               </div>
-            ) : (
+            ) : secondaryIssues.length > 0 ? (
               <div className="space-y-3">
                 <div className="text-xs font-semibold text-[#1C1917]">
-                  Flagged Items for Human Review ({verificationReport.issues.length})
+                  Additional Review &amp; Resolved Items ({secondaryIssues.length})
                 </div>
-                {verificationReport.issues.map((issue) => {
+                {secondaryIssues.map((issue) => {
                   const hasValidParagraphIndex =
                     typeof issue.paragraphIndex === 'number' &&
                     Number.isFinite(issue.paragraphIndex) &&
@@ -356,7 +549,7 @@ export default function VerificationAndEditorialPanel({
                   );
                 })}
               </div>
-            )}
+            ) : null}
           </div>
         ) : (
           <div className="p-8 text-center bg-[#FAF8F5] rounded-xl border border-[#E5E0D8] text-xs text-[#57534E]">
@@ -390,6 +583,39 @@ export default function VerificationAndEditorialPanel({
             <span>{isRunningStage4 ? 'Polishing Prose...' : 'Run Literary Edit (Stage 4)'}</span>
           </button>
         </div>
+
+        {naturalnessConflicts.length > 0 && (
+          <div className="space-y-2.5 p-3.5 rounded-lg bg-[#FFFBEB] border border-[#F59E0B]/50">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#92400E]">
+              <AlertTriangle className="w-3.5 h-3.5 text-[#D97706]" />
+              <span>
+                Naturalness–Fidelity Conflicts ({naturalnessConflicts.length}) · Draft Retained
+              </span>
+            </div>
+            {naturalnessConflicts.map((c, idx) => (
+              <div
+                key={idx}
+                className="p-2.5 rounded bg-white border border-[#F59E0B]/30 space-y-1.5 text-xs"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#92400E]">
+                    Paragraph {c.paragraphIndex + 1} · {c.categories.join(', ')}
+                  </span>
+                  <span className="text-[10px] font-medium text-[#57534E]">
+                    Fidelity draft won
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#57534E]">{c.reason}</p>
+                <div className="text-[11px] font-bangla text-[#78716C] line-through">
+                  {c.rejectedRewriteBangla}
+                </div>
+                <div className="text-[11px] font-bangla text-[#1C1917] font-medium">
+                  {c.draftBangla}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {editorialNotes.length > 0 && (
           <div className="space-y-2">

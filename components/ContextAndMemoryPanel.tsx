@@ -3,7 +3,9 @@
 import React, { useState } from 'react';
 import { BookMarked, Lock, Plus, Sparkles, Trash2, Unlock, Users } from 'lucide-react';
 import type {
+  BanglaSecondPersonRegister,
   CharacterMemoryItem,
+  DirectedAddressRule,
   StoryContextProfile,
   TerminologyCategory,
   TerminologyMemoryItem,
@@ -92,22 +94,26 @@ interface ContextAndMemoryPanelProps {
   storyContext: StoryContextProfile | null;
   characters: CharacterMemoryItem[];
   terminology: TerminologyMemoryItem[];
+  directedAddressRules?: DirectedAddressRule[];
   isRunningStage1: boolean;
   onRunStage1: () => void;
   onUpdateStoryContext: (ctx: StoryContextProfile) => void;
   onUpdateCharacters: (chars: CharacterMemoryItem[]) => void;
   onUpdateTerminology: (terms: TerminologyMemoryItem[]) => void;
+  onUpdateDirectedAddressRules?: (rules: DirectedAddressRule[]) => void;
 }
 
 export default function ContextAndMemoryPanel({
   storyContext,
   characters,
   terminology,
+  directedAddressRules,
   isRunningStage1,
   onRunStage1,
   onUpdateStoryContext,
   onUpdateCharacters,
   onUpdateTerminology,
+  onUpdateDirectedAddressRules,
 }: ContextAndMemoryPanelProps) {
   // New Character Form State
   const [newCharEng, setNewCharEng] = useState('');
@@ -129,6 +135,57 @@ export default function ContextAndMemoryPanel({
     {}
   );
   const [avoidDraftById, setAvoidDraftById] = useState<Record<string, string>>({});
+
+  // Directed Address Rule Form State
+  const effectiveRules =
+    directedAddressRules ?? storyContext?.directedAddressRules ?? [];
+  const [newRuleSpeaker, setNewRuleSpeaker] = useState('');
+  const [newRuleAddressee, setNewRuleAddressee] = useState('');
+  const [newRuleRegister, setNewRuleRegister] =
+    useState<BanglaSecondPersonRegister>('তুমি');
+  const [newRuleNumber, setNewRuleNumber] = useState<'singular' | 'plural'>(
+    'singular'
+  );
+  const [newRuleKinship, setNewRuleKinship] = useState('');
+
+  const registerToTier = (
+    reg: BanglaSecondPersonRegister
+  ): 'apni' | 'tumi' | 'tui' => {
+    if (reg === 'আপনি') return 'apni';
+    if (reg === 'তুই') return 'tui';
+    return 'tumi';
+  };
+
+  const handleAddRule = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onUpdateDirectedAddressRules) return;
+    const sp = newRuleSpeaker.trim();
+    const ad = newRuleAddressee.trim();
+    if (!sp || !ad) return;
+    const created: DirectedAddressRule = {
+      speaker: sp,
+      addressee: ad,
+      defaultRegister: newRuleRegister,
+      imperativeVerbTier: registerToTier(newRuleRegister),
+      grammaticalNumber: newRuleNumber,
+      ...(newRuleKinship.trim()
+        ? { lockedKinshipOrVocative: newRuleKinship.trim() }
+        : {}),
+      lockedByUser: true,
+      authorityLevel: 'A',
+    };
+    const filtered = effectiveRules.filter(
+      (r) =>
+        !(
+          r.speaker.toLowerCase() === sp.toLowerCase() &&
+          r.addressee.toLowerCase() === ad.toLowerCase()
+        )
+    );
+    onUpdateDirectedAddressRules([...filtered, created]);
+    setNewRuleSpeaker('');
+    setNewRuleAddressee('');
+    setNewRuleKinship('');
+  };
 
   const handleAddCharacter = (e: React.FormEvent) => {
     e.preventDefault();
@@ -756,6 +813,122 @@ export default function ContextAndMemoryPanel({
           </div>
         </div>
       </div>
+
+      {/* Directed Address & Register Locks (Speaker → Addressee) */}
+      {onUpdateDirectedAddressRules && (
+        <div className="bg-white border border-[#E5E0D8] rounded-xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D8] pb-3">
+            <div>
+              <h3 className="font-display text-xl font-semibold text-[#1C1917]">
+                Directed Address &amp; Register Locks ({effectiveRules.length})
+              </h3>
+              <p className="text-xs text-[#57534E]">
+                Lock Speaker → Addressee pronoun register (আপনি / তুমি / তুই), number (singular / plural), and optional kinship term per pair
+              </p>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleAddRule}
+            className="grid grid-cols-1 sm:grid-cols-6 gap-2.5 p-3.5 bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg"
+          >
+            <input
+              type="text"
+              value={newRuleSpeaker}
+              onChange={(e) => setNewRuleSpeaker(e.target.value)}
+              placeholder="Speaker (e.g., Sue)"
+              aria-label="Rule Speaker"
+              className="px-2.5 py-1.5 text-xs bg-white border border-[#D6CFC5] rounded-md"
+            />
+            <input
+              type="text"
+              value={newRuleAddressee}
+              onChange={(e) => setNewRuleAddressee(e.target.value)}
+              placeholder="Addressee (e.g., Johnsy)"
+              aria-label="Rule Addressee"
+              className="px-2.5 py-1.5 text-xs bg-white border border-[#D6CFC5] rounded-md"
+            />
+            <select
+              value={newRuleRegister}
+              onChange={(e) =>
+                setNewRuleRegister(e.target.value as BanglaSecondPersonRegister)
+              }
+              aria-label="Rule Register"
+              className="px-2.5 py-1.5 text-xs font-bangla bg-white border border-[#D6CFC5] rounded-md"
+            >
+              <option value="আপনি">আপনি</option>
+              <option value="তুমি">তুমি</option>
+              <option value="তুই">তুই</option>
+            </select>
+            <select
+              value={newRuleNumber}
+              onChange={(e) =>
+                setNewRuleNumber(e.target.value as 'singular' | 'plural')
+              }
+              aria-label="Rule Grammatical Number"
+              className="px-2.5 py-1.5 text-xs bg-white border border-[#D6CFC5] rounded-md"
+            >
+              <option value="singular">Singular</option>
+              <option value="plural">Plural</option>
+            </select>
+            <input
+              type="text"
+              value={newRuleKinship}
+              onChange={(e) => setNewRuleKinship(e.target.value)}
+              placeholder="Kinship/vocative (optional)"
+              aria-label="Rule Locked Kinship"
+              className="px-2.5 py-1.5 text-xs font-bangla bg-white border border-[#D6CFC5] rounded-md"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-[#9A3412] rounded-md hover:bg-[#7C2D12] cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Lock Pair</span>
+            </button>
+          </form>
+
+          {effectiveRules.length > 0 && (
+            <div className="space-y-2">
+              {effectiveRules.map((rule, rIdx) => (
+                <div
+                  key={`${rule.speaker}->${rule.addressee}-${rIdx}`}
+                  className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] text-xs"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-[#1C1917]">
+                      {rule.speaker} → {rule.addressee}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-white border border-[#D6CFC5] font-bangla font-semibold text-[#9A3412]">
+                      {rule.defaultRegister}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-[#F3EFEA] text-[10px] uppercase text-[#57534E]">
+                      {rule.grammaticalNumber ?? 'singular'}
+                    </span>
+                    {rule.lockedKinshipOrVocative && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#FFF7ED] border border-[#FDBA74] font-bangla text-[11px] text-[#9A3412]">
+                        {rule.lockedKinshipOrVocative}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateDirectedAddressRules(
+                        effectiveRules.filter((_, idx) => idx !== rIdx)
+                      )
+                    }
+                    aria-label={`Remove address rule ${rule.speaker} to ${rule.addressee}`}
+                    className="p-1 text-[#78716C] hover:text-[#991B1B] cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

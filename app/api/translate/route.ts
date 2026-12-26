@@ -57,6 +57,9 @@ export async function POST(req: NextRequest) {
           storyContext: body.storyContext || null,
           characters: body.characters || [],
           terminology: body.terminology || [],
+          directedAddressRules: Array.isArray(body.directedAddressRules)
+            ? body.directedAddressRules
+            : undefined,
           styleControls: body.styleControls,
           modelOverride,
         });
@@ -78,6 +81,9 @@ export async function POST(req: NextRequest) {
           storyContext: body.storyContext || null,
           characters: body.characters || [],
           terminology: body.terminology || [],
+          directedAddressRules: Array.isArray(body.directedAddressRules)
+            ? body.directedAddressRules
+            : undefined,
           styleControls: body.styleControls,
           windowSize:
             typeof body.windowSize === 'number' ? body.windowSize : undefined,
@@ -92,6 +98,10 @@ export async function POST(req: NextRequest) {
           banglaParagraphs: body.banglaParagraphs || [],
           characters: body.characters || [],
           terminology: body.terminology || [],
+          storyContext: body.storyContext || null,
+          directedAddressRules: Array.isArray(body.directedAddressRules)
+            ? body.directedAddressRules
+            : undefined,
           windowSize:
             typeof body.windowSize === 'number' ? body.windowSize : undefined,
           modelOverride,
@@ -114,6 +124,9 @@ export async function POST(req: NextRequest) {
           styleProfile: body.styleProfile || null,
           characters: body.characters || [],
           terminology: body.terminology || [],
+          directedAddressRules: Array.isArray(body.directedAddressRules)
+            ? body.directedAddressRules
+            : undefined,
           styleControls: body.styleControls,
           modelOverride,
         });

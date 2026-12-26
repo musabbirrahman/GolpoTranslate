@@ -28,6 +28,53 @@ import {
   joinParagraphsWithSceneBreaks,
   type TextChunk,
 } from './chunker';
+import {
+  buildEffectiveGlossaryWithCharacters,
+  computeBanglaTextSimilarity,
+  computeEnglishTextSimilarity,
+  detectDriftedBanglaNameVariant,
+  englishQuoteAddressesPlural,
+  evaluateNaturalnessRewriteFidelityGate,
+  extractSecondPersonNumberProfile,
+  isCoverageHardIssue,
+  isSadhuAllowedByContext,
+  lintChapterCoverage,
+  lintChapterRegisterAndKinship,
+  lintParagraphAddedDetailsAndTone,
+  lintParagraphOddsDatesAndDigits,
+  mergeAndDeduplicateDirectedAddressRules,
+  splitBanglaSentencesReliable,
+  splitEnglishSentencesReliable,
+  type ChapterCoverageLintResult,
+  type CoverageFinding,
+  type NaturalnessGateResult,
+  type OddsDateDigitFinding,
+  type SecondPersonNumberProfile,
+} from './reliability';
+
+export {
+  buildEffectiveGlossaryWithCharacters,
+  computeBanglaTextSimilarity,
+  computeEnglishTextSimilarity,
+  detectDriftedBanglaNameVariant,
+  englishQuoteAddressesPlural,
+  evaluateNaturalnessRewriteFidelityGate,
+  extractSecondPersonNumberProfile,
+  isCoverageHardIssue,
+  isSadhuAllowedByContext,
+  lintChapterCoverage,
+  lintChapterRegisterAndKinship,
+  lintParagraphAddedDetailsAndTone,
+  lintParagraphOddsDatesAndDigits,
+  mergeAndDeduplicateDirectedAddressRules,
+  splitBanglaSentencesReliable,
+  splitEnglishSentencesReliable,
+  type ChapterCoverageLintResult,
+  type CoverageFinding,
+  type NaturalnessGateResult,
+  type OddsDateDigitFinding,
+  type SecondPersonNumberProfile,
+};
 
 declare module './types' {
   interface TerminologyMemoryItem {
@@ -3371,7 +3418,11 @@ export function lintParagraphTerminology(
         });
       }
 
-      const detectedVariantText = unapprovedVariantSpan?.matchedText;
+      const detectedVariantText =
+        unapprovedVariantSpan?.matchedText ??
+        (STRICT_IDENTITY_CATEGORIES.has(item.category) && item.lockedByUser
+          ? detectDriftedBanglaNameVariant(banglaText, expectedBangla)
+          : undefined);
       const establishedElsewhere = Boolean(
         options.establishedTermIdsInChapter?.has(item.id)
       );
@@ -5038,10 +5089,27 @@ export function mergeVerificationReportWithTerminologyLint(
   } = params;
 
   const lintResult =
-    providedLintResult ?? lintChapterTerminology(paragraphs, terminology);
+    providedLintResult ??
+    lintChapterTerminology(
+      paragraphs,
+      buildEffectiveGlossaryWithCharacters(terminology, characters)
+    );
+  const effectiveGlossaryForChecks = buildEffectiveGlossaryWithCharacters(
+    terminology,
+    characters
+  );
 
   const numericalLintResult =
-    providedNumericalLint ?? lintChapterNumericalConsistency(paragraphs);
+    providedNumericalLint ??
+    lintChapterNumericalConsistency(paragraphs, {
+      glossary: effectiveGlossaryForChecks,
+    });
+
+  const coverageLintResult = lintChapterCoverage(paragraphs, {
+    glossary: effectiveGlossaryForChecks,
+  });
+
+  const allowSadhuBhasha = isSadhuAllowedByContext(null, storyContext);
 
   const paragraphByIndex = new Map<number, ParagraphPair>();
   for (const p of paragraphs) {
@@ -5123,8 +5191,29 @@ export function mergeVerificationReportWithTerminologyLint(
       );
 
       const baseIssue = numericalFindingToVerificationIssue(finding);
+      const exactTermIdFromSig = (() => {
+        const sig = findingSignature;
+        if (sig.startsWith('deterministic_lint::numerical::odds::')) {
+          const parts = sig.split('::');
+          return `numerical:odds:${parts[3] ?? ''}`;
+        }
+        if (sig.startsWith('deterministic_lint::numerical::quoted_digits::')) {
+          const parts = sig.split('::');
+          return `numerical:quoted_digits:${parts[3] ?? ''}`;
+        }
+        if (sig.startsWith('deterministic_lint::numerical::date::')) {
+          const parts = sig.split('::');
+          return `numerical:date:${parts[3] ?? ''}`;
+        }
+        if (sig.startsWith('deterministic_lint::numerical::measurement::')) {
+          const parts = sig.split('::');
+          return `numerical:measurement:${parts[3] ?? ''}`;
+        }
+        return baseIssue.termId;
+      })();
       return {
         ...baseIssue,
+        ...(exactTermIdFromSig ? { termId: exactTermIdFromSig } : {}),
         id: matchingPreviousDet?.id ?? baseIssue.id,
         resolved: matchingPreviousDet ? Boolean(matchingPreviousDet.resolved) : false,
         paragraphContentFingerprint,
@@ -5174,11 +5263,132 @@ export function mergeVerificationReportWithTerminologyLint(
     previousDeterministicIssues,
   });
 
+  // Helper to preserve resolved state strictly on matching fingerprint + signature
+  const reconcileDetIssue = (iss: VerificationIssue): VerificationIssue => {
+    const pIdx = iss.paragraphIndex;
+    const para = pIdx !== undefined ? paragraphByIndex.get(pIdx) : undefined;
+    const paragraphContentFingerprint = para
+      ? computeParagraphContentFingerprint(para.englishText, para.banglaText)
+      : '';
+    const findingSignature =
+      iss.findingSignature ?? `deterministic_lint::${iss.termId ?? iss.id}`;
+    const matchingPreviousDet = previousDeterministicIssues.find(
+      (prev) =>
+        prev.source === 'deterministic_lint' &&
+        prev.paragraphIndex === pIdx &&
+        Boolean(paragraphContentFingerprint) &&
+        prev.paragraphContentFingerprint === paragraphContentFingerprint &&
+        prev.findingSignature === findingSignature
+    );
+    return {
+      ...iss,
+      id: matchingPreviousDet?.id ?? iss.id,
+      resolved: matchingPreviousDet ? Boolean(matchingPreviousDet.resolved) : false,
+      paragraphContentFingerprint,
+      findingSignature,
+    };
+  };
+
+  // Item 2: Coverage hard flags (missing paragraphs, duplicated paragraphs, dropped sentences/dialogue)
+  const reconciledCoverageIssues: VerificationIssue[] =
+    coverageLintResult.issues.map(reconcileDetIssue);
+
+  // Item 3 (supplementary): Odds expressions, quoted digit strings, dates, explicit measurements
+  // Deduplicate against `reconciledNumericalIssues` if same paragraph & detected/expected value already reported
+  const reconciledOddsDateDigitIssues: VerificationIssue[] = [];
+  for (const para of paragraphs) {
+    if (!para.englishText?.trim() || !para.banglaText?.trim() || para.missingTranslation) {
+      continue;
+    }
+    const extraFindings = lintParagraphOddsDatesAndDigits(
+      para,
+      effectiveGlossaryForChecks
+    );
+    for (const ef of extraFindings) {
+      const alreadyReported = reconciledNumericalIssues.some(
+        (ni) =>
+          ni.paragraphIndex === ef.paragraphIndex &&
+          ((ef.kind === 'quoted_digits' &&
+            ni.termId?.startsWith('numerical:verbatim_literal:')) ||
+            (ef.kind === 'measurement' &&
+              ni.expectedBangla &&
+              ef.expectedText.includes(ni.expectedBangla)) ||
+            (ni.findingSignature === ef.findingSignature))
+      );
+      if (alreadyReported) continue;
+      reconciledOddsDateDigitIssues.push(
+        reconcileDetIssue({
+          id: ef.id,
+          severity: ef.severity,
+          type: 'changed_meaning',
+          paragraphIndex: ef.paragraphIndex,
+          description: ef.description,
+          englishExcerpt: ef.englishExcerpt,
+          banglaExcerpt: ef.banglaExcerpt,
+          expectedBangla: ef.expectedText,
+          ...(ef.detectedBanglaText
+            ? { detectedBanglaVariant: ef.detectedBanglaText }
+            : {}),
+          suggestedFix: undefined,
+          resolved: false,
+          source: 'deterministic_lint',
+          termId: ef.termId,
+          findingSignature: ef.findingSignature,
+        })
+      );
+    }
+  }
+
+  // Item 4: Extended register (singular/plural, intra-quote, unruled drift) & ambiguous/drifted kinship
+  const rawRegisterKinshipIssues = lintChapterRegisterAndKinship(paragraphs, {
+    characters,
+    storyContext,
+    directedAddressRules,
+    glossary: effectiveGlossaryForChecks,
+  });
+  const reconciledRegisterKinshipIssues: VerificationIssue[] = [];
+  for (const rk of rawRegisterKinshipIssues) {
+    const dupWithDirected = reconciledDirectedPronounIssues.some(
+      (dp) =>
+        dp.paragraphIndex === rk.paragraphIndex &&
+        rk.termId?.startsWith('register:rule_shift:') &&
+        dp.description.includes('register_violation')
+    );
+    if (dupWithDirected) continue;
+    const dupFlatCousin = reconciledDirectedPronounIssues.some(
+      (dp) =>
+        dp.paragraphIndex === rk.paragraphIndex &&
+        rk.termId === 'kinship:flattened:cousin' &&
+        (dp.description.includes('narrative_kinship_bare_bhai') ||
+          dp.description.includes('vocative_kinship_bare_bhai'))
+    );
+    if (dupFlatCousin) continue;
+    reconciledRegisterKinshipIssues.push(reconcileDetIssue(rk));
+  }
+
+  // Item 5: Added details (early color, translator gloss), heavy lexical traps (মর্ষকামী), flattened tone, সাধু mixing
+  const reconciledAddedDetailToneIssues: VerificationIssue[] = [];
+  for (const para of paragraphs) {
+    if (!para.englishText?.trim() || !para.banglaText?.trim() || para.missingTranslation) {
+      continue;
+    }
+    const detailIssues = lintParagraphAddedDetailsAndTone(para, {
+      allowSadhuBhasha,
+    });
+    for (const di of detailIssues) {
+      reconciledAddedDetailToneIssues.push(reconcileDetIssue(di));
+    }
+  }
+
   const reconciledDeterministicIssues: VerificationIssue[] = [
-    ...reconciledGlossaryIssues,
+    ...reconciledCoverageIssues,
     ...reconciledNumericalIssues,
-    ...reconciledQualityControlIssues,
+    ...reconciledOddsDateDigitIssues,
+    ...reconciledGlossaryIssues,
     ...reconciledDirectedPronounIssues,
+    ...reconciledRegisterKinshipIssues,
+    ...reconciledAddedDetailToneIssues,
+    ...reconciledQualityControlIssues,
   ];
 
   // Determine which AI issues to keep based on `mode`
@@ -5213,11 +5423,17 @@ export function mergeVerificationReportWithTerminologyLint(
 
   const survivingAiIssues: VerificationIssue[] = [];
   let deduplicatedAiPenalty = 0;
+  let skippedIncomingDetPenalty = 0;
   for (const aiIss of rawAiSourceIssues) {
     if (!aiIss || typeof aiIss !== 'object') {
       continue;
     }
     if (aiIss.source === 'deterministic_lint') {
+      if (!aiIss.resolved) {
+        skippedIncomingDetPenalty += getVerificationIssueScorePenalty(
+          normalizeStage5IssueSeverity(aiIss.severity)
+        );
+      }
       continue;
     }
 
@@ -5417,15 +5633,36 @@ export function mergeVerificationReportWithTerminologyLint(
     survivingAiIssues.push(normalizedIssue);
   }
 
+  // Order deterministic hard reliability flags FIRST (coverage -> numbers/odds -> glossary -> register/kinship -> added detail),
+  // followed by surviving AI issues in their original relative order.
+  const getDeterministicSortBucket = (iss: VerificationIssue): number => {
+    if (isCoverageHardIssue(iss)) return 0;
+    if (iss.termId?.startsWith('numerical:')) return 1;
+    if (iss.type === 'terminology') return 2;
+    if (iss.type === 'character_reference') return 3;
+    if (iss.type === 'added_info' || iss.type === 'changed_meaning') return 4;
+    if (iss.severity === 'high') return 5;
+    if (iss.severity === 'medium') return 6;
+    return 7;
+  };
+  const sortedDeterministicIssues = [...reconciledDeterministicIssues].sort((a, b) => {
+    const ba = getDeterministicSortBucket(a);
+    const bb = getDeterministicSortBucket(b);
+    if (ba !== bb) return ba - bb;
+    return (a.paragraphIndex ?? -1) - (b.paragraphIndex ?? -1);
+  });
   const combinedIssues: VerificationIssue[] = [
+    ...sortedDeterministicIssues,
     ...survivingAiIssues,
-    ...reconciledDeterministicIssues,
   ];
 
   // Calculate fidelity score accounting for both unresolved deterministic findings and unresolved AI findings
   const hasMissingParagraphs = paragraphs.some(
     (p) => Boolean(p.missingTranslation) || (Boolean(p.englishText?.trim()) && !p.banglaText?.trim())
   );
+  const unresolvedCoverageHardCount = reconciledCoverageIssues.filter(
+    (i) => !i.resolved
+  ).length;
 
   const unresolvedDet = reconciledDeterministicIssues.filter((i) => !i.resolved);
   const detPenalty = unresolvedDet.reduce(
@@ -5458,7 +5695,7 @@ export function mergeVerificationReportWithTerminologyLint(
         ? 70
         : 95);
 
-  const adjustedScore =
+  const adjustedScoreRaw =
     mode === 'stage5_full'
       ? (() => {
           // If an AI issue was resolved via `previousReport` reconciliation or deduplicated against a deterministic finding,
@@ -5471,7 +5708,10 @@ export function mergeVerificationReportWithTerminologyLint(
             );
           const restoredAiBase = Math.min(
             100,
-            baseScore + resolvedViaMergePenalty + deduplicatedAiPenalty
+            baseScore +
+              resolvedViaMergePenalty +
+              deduplicatedAiPenalty +
+              skippedIncomingDetPenalty
           );
           const cappedAiBase = Math.min(
             restoredAiBase,
@@ -5504,6 +5744,15 @@ export function mergeVerificationReportWithTerminologyLint(
             Math.min(100, Math.min(baseScore, 100 - aiPenalty) - detPenalty)
           );
 
+  // Never allow the audit score to look healthy while unresolved coverage flags exist
+  const adjustedScore =
+    unresolvedCoverageHardCount > 0
+      ? Math.min(
+          adjustedScoreRaw,
+          Math.max(0, 65 - 10 * Math.max(0, unresolvedCoverageHardCount - 1))
+        )
+      : adjustedScoreRaw;
+
   const hasUnresolvedHigh = combinedIssues.some(
     (i) => !i.resolved && i.severity === 'high'
   );
@@ -5535,21 +5784,35 @@ export function mergeVerificationReportWithTerminologyLint(
       : !hasMissingParagraphs;
 
   const isComplete =
-    baseIsComplete && !hasMissingParagraphs && !hasUnresolvedHigh;
+    baseIsComplete &&
+    !hasMissingParagraphs &&
+    unresolvedCoverageHardCount === 0 &&
+    !hasUnresolvedHigh;
 
   const rawSummary =
     aiReport?.fidelitySummary?.trim() ||
     previousReport?.fidelitySummary?.trim() ||
     'Verification completed.';
 
-  const unresolvedNumericalCount = reconciledNumericalIssues.filter(
-    (i) => !i.resolved
-  ).length;
-  const baseSummary =
+  const unresolvedNumericalCount =
+    reconciledNumericalIssues.filter((i) => !i.resolved).length +
+    reconciledOddsDateDigitIssues.filter((i) => !i.resolved).length;
+  const summaryParts: string[] = [];
+  if (unresolvedCoverageHardCount > 0) {
+    summaryParts.push(
+      `[COVERAGE FLAGS: ${unresolvedCoverageHardCount}] Resolve missing/duplicated/dropped-line coverage flag(s) shown above before trusting the audit score.`
+    );
+  }
+  summaryParts.push(rawSummary);
+  if (
     unresolvedNumericalCount > 0 &&
     !rawSummary.toLowerCase().includes('numerical')
-      ? `${rawSummary} Deterministic numerical verification flagged ${unresolvedNumericalCount} factual number mismatch(es).`
-      : rawSummary;
+  ) {
+    summaryParts.push(
+      `Deterministic numerical verification flagged ${unresolvedNumericalCount} factual number/odds/digit mismatch(es).`
+    );
+  }
+  const baseSummary = summaryParts.join(' ');
 
   return {
     overallScore: adjustedScore,
@@ -8369,6 +8632,9 @@ export interface ReconcileVerificationAfterLocalEditParams {
   previousParagraphs?: ReadonlyArray<ParagraphPair> | null;
   latestParagraphs: ReadonlyArray<ParagraphPair>;
   latestGlossary: ReadonlyArray<TerminologyMemoryItem>;
+  characters?: ReadonlyArray<CharacterMemoryItem>;
+  storyContext?: StoryContextProfile | null;
+  directedAddressRules?: ReadonlyArray<DirectedAddressRule>;
   checkedAt?: string;
 }
 
@@ -8388,6 +8654,9 @@ export function reconcileVerificationReportAfterLocalEdit(
     previousParagraphs = null,
     latestParagraphs,
     latestGlossary,
+    characters = [],
+    storyContext = null,
+    directedAddressRules = [],
     checkedAt = new Date().toISOString(),
   } = params;
 
@@ -8395,7 +8664,10 @@ export function reconcileVerificationReportAfterLocalEdit(
     return null;
   }
 
-  const hydratedGlossary = hydrateProjectGlossary(latestGlossary);
+  const hydratedGlossary = buildEffectiveGlossaryWithCharacters(
+    hydrateProjectGlossary(latestGlossary),
+    characters
+  );
   const lintResult = lintChapterTerminology(latestParagraphs, hydratedGlossary);
 
   const mapping = previousParagraphs
@@ -8573,6 +8845,10 @@ export function reconcileVerificationReportAfterLocalEdit(
   const merged = mergeVerificationReportWithTerminologyLint({
     aiReport: null,
     lintResult,
+    terminology: hydratedGlossary,
+    characters,
+    storyContext,
+    directedAddressRules,
     paragraphs: latestParagraphs,
     previousReport: filteredPreviousReport,
     priorUnresolvedPenaltyOverride: priorUnresolvedPenalty,
@@ -8940,6 +9216,9 @@ export interface ReconcileStage5ResultParams {
   latestParagraphs: ReadonlyArray<ParagraphPair>;
   aiReport: VerificationReport;
   latestGlossary: ReadonlyArray<TerminologyMemoryItem>;
+  characters?: ReadonlyArray<CharacterMemoryItem>;
+  storyContext?: StoryContextProfile | null;
+  directedAddressRules?: ReadonlyArray<DirectedAddressRule>;
   previousVerificationReport?: VerificationReport | null;
   checkedAt?: string;
 }
@@ -8983,6 +9262,9 @@ export function reconcileStage5ResultWithLatestState(
     latestParagraphs,
     aiReport,
     latestGlossary,
+    characters = [],
+    storyContext = null,
+    directedAddressRules = [],
     previousVerificationReport = null,
     checkedAt = aiReport?.checkedAt ?? new Date().toISOString(),
   } = params;
@@ -9018,11 +9300,24 @@ export function reconcileStage5ResultWithLatestState(
 
   let discardedStaleIssueCount = 0;
   let rejectedInvalidIssueCount = 0;
+  let skippedIncomingDetPenalty = 0;
+  let skippedIncomingDetCoverageCount = 0;
   const filteredRemappedAiIssues: VerificationIssue[] = [];
 
   for (const rawIss of aiReport?.issues ?? []) {
     if (!rawIss || typeof rawIss !== 'object') {
       rejectedInvalidIssueCount++;
+      continue;
+    }
+    if (rawIss.source === 'deterministic_lint') {
+      if (!rawIss.resolved) {
+        skippedIncomingDetPenalty += getVerificationIssueScorePenalty(
+          normalizeStage5IssueSeverity(rawIss.severity)
+        );
+        if (isCoverageHardIssue(rawIss)) {
+          skippedIncomingDetCoverageCount++;
+        }
+      }
       continue;
     }
 
@@ -9158,12 +9453,18 @@ export function reconcileStage5ResultWithLatestState(
     };
   }
 
-  const hydratedLatestGlossary = hydrateProjectGlossary(latestGlossary);
+  const hydratedLatestGlossary = buildEffectiveGlossaryWithCharacters(
+    hydrateProjectGlossary(latestGlossary),
+    characters
+  );
   const lintResult = lintChapterTerminology(
     latestParagraphs,
     hydratedLatestGlossary
   );
-  const numericalLintResult = lintChapterNumericalConsistency(latestParagraphs);
+  const numericalLintResult = lintChapterNumericalConsistency(
+    latestParagraphs,
+    { glossary: hydratedLatestGlossary }
+  );
 
   const isAiReportStructurallyValid =
     Boolean(aiReport) &&
@@ -9199,12 +9500,19 @@ export function reconcileStage5ResultWithLatestState(
     PARTIAL_VERIFICATION_PREFIX_REGEX.test(aiReport?.fidelitySummary ?? '') ||
     /^Deterministic terminology check/i.test(aiReport?.fidelitySummary ?? '');
 
+  const restoredRawAiScore = hasValidInRangeAiScore
+    ? skippedIncomingDetCoverageCount > 0 && filteredRemappedAiIssues.length === 0
+      ? Math.min(
+          100,
+          Math.max(Math.round(aiReport.overallScore) + skippedIncomingDetPenalty, 95)
+        )
+      : Math.min(100, Math.round(aiReport.overallScore) + skippedIncomingDetPenalty)
+    : isAiReportStructurallyValid
+      ? 95
+      : 85;
+
   const sanitizedAiReport: VerificationReport = {
-    overallScore: hasValidInRangeAiScore
-      ? Math.round(aiReport.overallScore)
-      : isAiReportStructurallyValid
-        ? 95
-        : 85,
+    overallScore: restoredRawAiScore,
     fidelitySummary:
       typeof aiReport?.fidelitySummary === 'string' &&
       aiReport.fidelitySummary.trim()
@@ -9224,6 +9532,10 @@ export function reconcileStage5ResultWithLatestState(
   const mergedReport = mergeVerificationReportWithTerminologyLint({
     aiReport: sanitizedAiReport,
     lintResult,
+    terminology: hydratedLatestGlossary,
+    characters,
+    storyContext,
+    directedAddressRules,
     numericalLintResult,
     paragraphs: latestParagraphs,
     previousReport: alignedPreviousReport,
@@ -12603,7 +12915,10 @@ export function lintParagraphNumericalConsistency(
         englishText: string;
         banglaText: string;
         missingTranslation?: boolean;
-      }
+      },
+  options?: {
+    glossary?: ReadonlyArray<TerminologyMemoryItem>;
+  }
 ): ParagraphNumericalLintResult {
   const pIndex =
     typeof (paragraph as ParagraphPair).index === 'number'
@@ -12697,18 +13012,51 @@ export function lintParagraphNumericalConsistency(
     }
   }
 
+  const oddsDateDigitFindings = lintParagraphOddsDatesAndDigits(
+    paragraph,
+    options?.glossary ?? []
+  );
+  const oddsDateDigitMismatches: NumericalVerificationFinding[] =
+    oddsDateDigitFindings.map((ef) => ({
+      id: ef.id,
+      paragraphIndex: ef.paragraphIndex,
+      displayParagraphNumber: ef.displayParagraphNumber,
+      status: 'confirmed_mismatch' as const,
+      kind: ef.kind === 'measurement' ? 'compound_measurement' : ef.kind === 'quoted_digits' ? 'verbatim_literal' : 'cardinal',
+      expectedValue: 0,
+      matchedEnglishText: ef.englishExcerpt,
+      expectedBangla: ef.expectedText,
+      acceptedBanglaForms: [],
+      ...(ef.detectedBanglaText ? { detectedBanglaText: ef.detectedBanglaText } : {}),
+      severity: 'high' as const,
+      englishExcerpt: ef.englishExcerpt,
+      banglaExcerpt: ef.banglaExcerpt,
+      description: ef.description,
+      suggestedFix: undefined,
+      findingSignature: ef.findingSignature,
+    }));
+  const oddsDateDigitIssuesMap = new Map(
+    oddsDateDigitFindings.map((ef) => [ef.findingSignature, ef.termId])
+  );
+  const toIssueWithExactTermId = (f: NumericalVerificationFinding): VerificationIssue => {
+    const base = numericalFindingToVerificationIssue(f);
+    const exactTermId = oddsDateDigitIssuesMap.get(f.findingSignature);
+    return exactTermId ? { ...base, termId: exactTermId } : base;
+  };
+
   if (englishFacts.length === 0) {
+    const combinedEarly = [...halfUnitMismatches, ...oddsDateDigitMismatches];
     return {
       paragraphIndex: pIndex,
       englishFacts,
       banglaTokens,
-      comparisons: [...halfUnitMismatches],
-      findings: [...halfUnitMismatches],
-      confirmedMismatches: [...halfUnitMismatches],
+      comparisons: combinedEarly,
+      findings: combinedEarly,
+      confirmedMismatches: combinedEarly,
       missingNumbers: [],
       ambiguousComparisons: [],
       matchedComparisons: [],
-      issues: halfUnitMismatches.map(numericalFindingToVerificationIssue),
+      issues: combinedEarly.map(toIssueWithExactTermId),
     };
   }
 
@@ -13276,6 +13624,20 @@ export function lintParagraphNumericalConsistency(
       comparisons.push(comp);
     }
   }
+  for (const extra of oddsDateDigitMismatches) {
+    const alreadyCovered = comparisons.some(
+      (c) =>
+        c.status === 'confirmed_mismatch' &&
+        (c.findingSignature === extra.findingSignature ||
+          (extra.id.startsWith('num-quoted-') && c.kind === 'verbatim_literal') ||
+          (extra.id.startsWith('num-meas-') &&
+            c.expectedBangla &&
+            extra.expectedBangla.includes(c.expectedBangla)))
+    );
+    if (!alreadyCovered) {
+      comparisons.push(extra);
+    }
+  }
 
   const confirmedMismatches = comparisons.filter(
     (c) => c.status === 'confirmed_mismatch'
@@ -13300,7 +13662,7 @@ export function lintParagraphNumericalConsistency(
     missingNumbers,
     ambiguousComparisons,
     matchedComparisons,
-    issues: confirmedMismatches.map(numericalFindingToVerificationIssue),
+    issues: confirmedMismatches.map(toIssueWithExactTermId),
   };
 }
 
@@ -13309,7 +13671,10 @@ export function lintParagraphNumericalConsistency(
  * Pure and side-effect free: never mutates `paragraphs`.
  */
 export function lintChapterNumericalConsistency(
-  paragraphs: ReadonlyArray<ParagraphPair>
+  paragraphs: ReadonlyArray<ParagraphPair>,
+  options?: {
+    glossary?: ReadonlyArray<TerminologyMemoryItem>;
+  }
 ): ChapterNumericalLintResult {
   const paragraphResults: ParagraphNumericalLintResult[] = [];
   const confirmedMismatches: NumericalVerificationFinding[] = [];
@@ -13323,7 +13688,7 @@ export function lintChapterNumericalConsistency(
     if (p.englishText?.trim() && p.banglaText?.trim() && !p.missingTranslation) {
       totalParagraphsChecked++;
     }
-    const res = lintParagraphNumericalConsistency(p);
+    const res = lintParagraphNumericalConsistency(p, options);
     paragraphResults.push(res);
     confirmedMismatches.push(...res.confirmedMismatches);
     missingNumbers.push(...res.missingNumbers);
@@ -13337,7 +13702,23 @@ export function lintChapterNumericalConsistency(
     missingNumbers,
     ambiguousComparisons,
     matchedComparisons,
-    issues: confirmedMismatches.map(numericalFindingToVerificationIssue),
+    issues: confirmedMismatches.map((f) => {
+      const base = numericalFindingToVerificationIssue(f);
+      const sig = f.findingSignature ?? '';
+      if (sig.startsWith('deterministic_lint::numerical::odds::')) {
+        return { ...base, termId: `numerical:odds:${sig.split('::')[3] ?? ''}` };
+      }
+      if (sig.startsWith('deterministic_lint::numerical::quoted_digits::')) {
+        return { ...base, termId: `numerical:quoted_digits:${sig.split('::')[3] ?? ''}` };
+      }
+      if (sig.startsWith('deterministic_lint::numerical::date::')) {
+        return { ...base, termId: `numerical:date:${sig.split('::')[3] ?? ''}` };
+      }
+      if (sig.startsWith('deterministic_lint::numerical::measurement::')) {
+        return { ...base, termId: `numerical:measurement:${sig.split('::')[3] ?? ''}` };
+      }
+      return base;
+    }),
     paragraphResults,
     summary: {
       totalParagraphsChecked,
@@ -17158,10 +17539,10 @@ function collectStage5DirectedPronounIssues(params: {
     previousDeterministicIssues,
   } = params;
 
-  const explicitRules = [
-    ...(storyContext?.directedAddressRules ?? []),
-    ...(directedAddressRules ?? []),
-  ];
+  const explicitRules = mergeAndDeduplicateDirectedAddressRules(
+    storyContext?.directedAddressRules,
+    directedAddressRules
+  );
 
   if (explicitRules.length === 0 && stage4RegisterLocks.length === 0) {
     return [];

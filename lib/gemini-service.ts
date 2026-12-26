@@ -5,6 +5,7 @@ import type {
   DirectedAddressRule,
   DirectedRegisterAuthorityLevel,
   EditorialChange,
+  NaturalnessFidelityConflict,
   ParagraphPair,
   ParagraphRefinementAction,
   ParagraphRepairIssueInput,
@@ -24,10 +25,14 @@ import {
   applyContextualVocabularyRepairs,
   banglaRegisterToFamily,
   buildChapterDialogueRegisterLedger,
+  buildEffectiveGlossaryWithCharacters,
   collectParagraphStage4QualityIssues,
+  computeBanglaTextSimilarity,
+  computeEnglishTextSimilarity,
   convertDialogueOccurrenceRegisterSpans,
   detectSiblingCompoundCollisions,
   directedPronounFindingToVerificationIssue,
+  evaluateNaturalnessRewriteFidelityGate,
   extractContextualSenseKey,
   extractDialogueSecondPersonRegisterSignatures,
   extractEnglishSurfaceAndSense,
@@ -40,11 +45,14 @@ import {
   getVerificationIssueScorePenalty,
   hydrateProjectGlossary,
   isCraftFounderEnglishContext,
+  lintChapterCoverage,
   lintChapterNumericalConsistency,
   lintChapterTerminology,
   lintParagraphDirectedPronouns,
   lintParagraphNumericalConsistency,
+  lintParagraphOddsDatesAndDigits,
   lintParagraphTerminology,
+  mergeAndDeduplicateDirectedAddressRules,
   mergeStage1WindowResults,
   normalizeBanglaUnicode,
   normalizeEnglishTerm,
@@ -2172,10 +2180,11 @@ export function buildCrossChunkContinuityBlock(params: {
       : '';
 
   // PPH-4.3 §5.6: Build 2nd-person DIALOGUE REGISTER section (tracks hasApni, hasTumi, hasTui + cumulative ledger locks)
-  const explicitRules: DirectedAddressRule[] = [
-    ...(params.directedAddressRules ?? []),
-    ...(params.storyContext?.directedAddressRules ?? []),
-  ];
+  const explicitRules: DirectedAddressRule[] =
+    mergeAndDeduplicateDirectedAddressRules(
+      params.storyContext?.directedAddressRules,
+      params.directedAddressRules
+    );
   const ledger = buildChapterDialogueRegisterLedger(priorPairs, explicitRules, {
     characters: params.characters,
   });
@@ -2433,6 +2442,7 @@ export async function translateChunkFaithfully(params: {
   storyContext: StoryContextProfile | null;
   characters: CharacterMemoryItem[];
   terminology: TerminologyMemoryItem[];
+  directedAddressRules?: ReadonlyArray<DirectedAddressRule>;
   styleControls: TranslationStyleControls;
   maxRetries?: number;
   retryDelayMs?: number;
@@ -2443,7 +2453,10 @@ export async function translateChunkFaithfully(params: {
   const maxRetries = params.maxRetries ?? 2;
   const retryDelayMs = params.retryDelayMs ?? (params.chunkExecutor ? 0 : 800);
 
-  const hydratedSnapshotGlossary = hydrateProjectGlossary(params.terminology);
+  const hydratedSnapshotGlossary = buildEffectiveGlossaryWithCharacters(
+    hydrateProjectGlossary(params.terminology),
+    params.characters
+  );
   const styleBlock = formatStyleDirectiveBlock(params.styleProfile, params.styleControls);
   const memoryBlock = formatStageMemoryPromptBlock(
     params.characters,
@@ -2458,6 +2471,10 @@ export async function translateChunkFaithfully(params: {
     storyContext: params.storyContext,
     characters: params.characters,
     terminology: hydratedSnapshotGlossary,
+    directedAddressRules: mergeAndDeduplicateDirectedAddressRules(
+      params.storyContext?.directedAddressRules,
+      params.directedAddressRules
+    ),
   });
 
   const previousChunkSection =
@@ -2533,8 +2550,12 @@ MANDATORY LITERARY TRANSLATION RULES:
    - NEVER embellish the text by inventing actions, objects, emotions, or sensory details not present in the English source.
 8. MARKDOWN ITALICS PRESERVATION (*...*):
    - Every single span wrapped in Markdown asterisks (*...*) in an English source paragraph MUST remain wrapped in matching single asterisks (*...*) in your Bangla translation—including italicized ledger entries, bracketed notes, letter inscriptions, internal thoughts, and remembered phrases. Never strip outer *...* markers, and do not add italics where the source does not have them.
-9. STRICT COMPLETENESS, NUMERICAL ACCURACY & ALIGNMENT:
-   - Preserve every number, age, house/street number, quantity, measurement, and time reference with 100% accuracy. NEVER summarize, shorten, or omit any sentence, clause, description, or dialogue. Return EXACTLY ${params.paragraphs.length} translated Bangla paragraphs in the JSON array, corresponding 1-to-1 with [Paragraph 0] through [Paragraph ${params.paragraphs.length - 1}].
+9. STRICT COMPLETENESS, NUMERICAL, ODDS & ALIGNMENT FIDELITY:
+   - Preserve every number, age, house/street number, quantity, measurement, date, and quoted digit string (such as "84729" or "04-19-88") with 100% accuracy.
+   - Preserve idiomatic ODDS expressions by MEANING, not literal flipped digits: "ten to one" means strong odds in favour (matching the project glossary phrasing if Part 1 defined one; NEVER "সম্ভাবনা দশে এক" or "দশের মধ্যে নয় ভাগ"); "one in ten" means 1-in-10 low odds; "even chances" means equal 50/50 odds ("সমান সম্ভাবনা" / "আধাআধি").
+   - NEVER summarize, shorten, or omit any sentence, teasing line, comparison, description, or dialogue. Return EXACTLY ${params.paragraphs.length} translated Bangla paragraphs in the JSON array, corresponding 1-to-1 with [Paragraph 0] through [Paragraph ${params.paragraphs.length - 1}].
+   - NEVER copy or repeat the previous paragraph's Bangla translation into the next paragraph. Every paragraph [Paragraph k] must translate its own English sentences.
+   - Natural Bangladeshi চলিত বাংলা standard: simple, everyday চলিত Bangla (no সাধু mixing unless the tone explicitly calls for it), everyday collocations over heavy Sanskritised words (e.g., "অসুস্থ খেয়াল" not "মর্ষকামী খেয়াল"), and authentic spoken warmth/roughness in dialogue (e.g., "Dear, dear!" → "আহা রে, সোনা!" instead of literal "প্রিয়, প্রিয়!").
 10. Optionally include in "discoveredTerms" any recurring terms, proper names, titled entities, places, or specialized domain terms that literally appear in the English source paragraphs and your Bangla translation but are not yet in Established Memory.
 
 SOURCE PARAGRAPHS TO TRANSLATE:
@@ -2574,7 +2595,25 @@ ${numberedSource}`;
       ) {
         return {};
       }
-      return candidateObj as RawStage3ChunkResponse;
+      const typed = candidateObj as RawStage3ChunkResponse;
+      // Cross-paragraph duplication guard: if paragraph k duplicates paragraph k-1 while English differs, retry chunk
+      if (Array.isArray(typed.translatedParagraphs) && typed.translatedParagraphs.length >= 2) {
+        for (let k = 1; k < Math.min(params.paragraphs.length, typed.translatedParagraphs.length); k++) {
+          const prevBn = String(typed.translatedParagraphs[k - 1] ?? '').trim();
+          const curBn = String(typed.translatedParagraphs[k] ?? '').trim();
+          if (
+            prevBn.length >= 16 &&
+            curBn.length >= 16 &&
+            computeBanglaTextSimilarity(prevBn, curBn) >= 0.78 &&
+            computeEnglishTextSimilarity(params.paragraphs[k - 1], params.paragraphs[k]) < 0.55
+          ) {
+            throw new Error(
+              `Stage 3 returned a duplicated translation for paragraph ${k + 1} (matches paragraph ${k}). Retrying chunk.`
+            );
+          }
+        }
+      }
+      return typed;
     },
     maxRetries,
     retryDelayMs
@@ -3042,16 +3081,14 @@ export function sanitizeStage4EditedParagraph(params: {
   }
 
   // 3. Guard against introducing new deterministic numerical mismatches in Stage 4
-  const draftNumLint = lintParagraphNumericalConsistency({
-    index: 0,
-    englishText: english,
-    banglaText: draft,
-  });
-  const editedNumLint = lintParagraphNumericalConsistency({
-    index: 0,
-    englishText: english,
-    banglaText: edited,
-  });
+  const draftNumLint = lintParagraphNumericalConsistency(
+    { index: 0, englishText: english, banglaText: draft },
+    { glossary: params.hydratedGlossary }
+  );
+  const editedNumLint = lintParagraphNumericalConsistency(
+    { index: 0, englishText: english, banglaText: edited },
+    { glossary: params.hydratedGlossary }
+  );
   if (editedNumLint.issues.length > draftNumLint.issues.length) {
     return draft;
   }
@@ -3366,6 +3403,7 @@ export async function runLiteraryEditingPass(params: {
   editedParagraphs: string[];
   editorialNotes: string[];
   editorialChanges: EditorialChange[];
+  naturalnessConflicts: NaturalnessFidelityConflict[];
 }> {
   if (
     !Array.isArray(params.englishParagraphs) ||
@@ -3409,7 +3447,10 @@ export async function runLiteraryEditingPass(params: {
   const maxRetries = params.maxRetries ?? 2;
   const retryDelayMs = params.retryDelayMs ?? (executor ? 0 : 800);
 
-  const hydratedGlossary = hydrateProjectGlossary(params.terminology);
+  const hydratedGlossary = buildEffectiveGlossaryWithCharacters(
+    hydrateProjectGlossary(params.terminology),
+    params.characters
+  );
   const styleBlock = formatStyleDirectiveBlock(params.styleProfile, params.styleControls);
   const storyContextBlock = formatStoryContextPromptBlock(params.storyContext);
 
@@ -3437,11 +3478,12 @@ export async function runLiteraryEditingPass(params: {
     characterDyads,
     params.storyContext ?? null
   );
-  const baseExplicitRules: DirectedAddressRule[] = [
-    ...(params.directedAddressRules ?? []),
-    ...(params.storyContext?.directedAddressRules ?? []),
-    ...normalizedRules,
-  ];
+  const baseExplicitRules: DirectedAddressRule[] =
+    mergeAndDeduplicateDirectedAddressRules(
+      normalizedRules,
+      params.storyContext?.directedAddressRules,
+      params.directedAddressRules
+    );
 
   const crossWindowLedger: Stage4CrossWindowLedger = {
     directedRegisterLocks: new Map<string, BanglaSecondPersonRegister>(),
@@ -3452,6 +3494,7 @@ export async function runLiteraryEditingPass(params: {
   const assembledEditedParagraphs: string[] = [];
   const assembledEditorialNotes: string[] = [];
   const assembledEditorialChanges: EditorialChange[] = [];
+  const assembledNaturalnessConflicts: NaturalnessFidelityConflict[] = [];
 
   const systemInstruction =
     'You are GolpoTranslate’s Chief Literary Editor for Bangla Fiction. You polish translated Bangla prose to literary perfection while guarding 100% semantic, factual, and stylistic fidelity to the English source.';
@@ -3500,7 +3543,9 @@ export async function runLiteraryEditingPass(params: {
       englishText: eng,
       banglaText: win.banglaParagraphs[localIdx],
     }));
-    const numericalLint = lintChapterNumericalConsistency(windowPairs);
+    const numericalLint = lintChapterNumericalConsistency(windowPairs, {
+      glossary: hydratedGlossary,
+    });
     const glossaryLint = lintChapterTerminology(windowPairs, windowFilteredGlossary);
     const qualityControlIssues = windowPairs.flatMap((pair) =>
       collectParagraphStage4QualityIssues(pair)
@@ -3592,16 +3637,19 @@ ${styleBlock}
 
 ${memoryBlock}
 ${precedingContinuitySection}${crossWindowRegisterBlock ? `${crossWindowRegisterBlock}\n` : ''}${lintGuidanceBlock ? `${lintGuidanceBlock}\n` : ''}${verbatimAndMeasurementBlock ? `${verbatimAndMeasurementBlock}\n` : ''}${compoundNounBoundaryBlock ? `${compoundNounBoundaryBlock}\n` : ''}${contextualVocabularyBlock ? `${contextualVocabularyBlock}\n` : ''}
-EDITORIAL OBJECTIVES & LITERARY BANGLA CRAFT PRINCIPLES:
-1. NATURAL BANGLA CLAUSE RESTRUCTURING & RHYTHM (ছন্দ ও প্রবাহ):
-   - Stage 4 is an editorial refinement pass, NOT a mandatory rewriting stage: elevate sentence flow, reading cadence, and idiomatic চলিত বাংলা where the DRAFT BANGLA is genuinely awkward, unnatural, or translationese ("আক্ষরিক অনুবাদ-গন্ধ"), while leaving sentences that are already accurate, natural, and true to the character's voice unchanged. Never rewrite a sentence merely to demonstrate stylistic activity, and never sacrifice semantic fidelity for elegance.
-   - Restructure English post-nominal relative clauses, participial modifiers, and layered closing sentences into natural Bangla word order (e.g., "with the conviction of a woman who has never been caught" → "এমন এক নারীর দৃঢ় প্রত্যয় নিয়ে, যে জীবনে কখনো হাতেনাতে ধরা পড়েনি"; "slatted shutters" → "খড়খড়ি দেওয়া জানলার পাল্লা" / "খড়খড়ির ঝাঁপ"; and in atmospheric closing sentences such as a tide turning on a river, place the temporal/environmental movement naturally so the quiet final image lands with poetic resonance).
-   - EDITORIAL RESTRAINT & PACING FIDELITY (FUNCTION AS AN EDITOR, NOT A CO-AUTHOR): Respect the original author's exact degree of expressiveness and restraint. Never intensify an ordinary physical action or simple verb merely to make it sound more "literary"; never insert somatic reactions, sensory details, stock idioms, or decorative reduplicatives (ধ্বন্যাত্মক ও দ্বিরুক্ত শব্দ) that are absent from the ORIGINAL ENGLISH; and never alter narrative pacing through inappropriate converb compression (use immediate "-তেই" / "-তে না -তেই" only when the source expresses immediate succession, and preserve gradual, simultaneous, continuous, or deliberate actions intact).
+EDITORIAL OBJECTIVES & CONSTRAINED BANGLADESHI LITERARY NATURALNESS PASS:
+1. SIMPLE চলিত BANGLA & NATURAL BANGLA SENTENCE SHAPE (ছন্দ ও প্রবাহ):
+   - Stage 4 is an editorial refinement pass, NOT a mandatory rewriting stage: write simple চলিত Bangla that a Bangladeshi reader reads effortlessly without stumbling. Do NOT mix সাধু forms (করিয়া/হইয়া/বলিল/তাহার) unless the project tone explicitly requests সাধু.
+   - Use natural Bangla sentence shape, NOT English word order wearing Bangla words. You may split or merge sentences inside a paragraph where Bangla rhythm genuinely needs it, WITHOUT dropping a single fact, line, or detail.
+   - Prefer everyday Bangladeshi collocations over dictionary-first, heavy Sanskritised, or rare words whenever a simple word carries the same meaning (e.g., "অসুস্থ খেয়াল" instead of "মর্ষকামী খেয়াল").
+   - Leave sentences that already read natural and faithful unchanged. Never add translator's explanations, never add connectives that change logic, never add details absent from English (e.g., never insert "সবুজ" before the source mentions green), and never smooth away deliberate repetition or abruptness in the source.
+   - Restructure English post-nominal relative clauses, participial modifiers, and layered closing sentences into natural Bangla word order (e.g., "with the conviction of a woman who has never been caught" → "এমন এক নারীর দৃঢ় প্রত্যয় নিয়ে, যে জীবনে কখনো হাতেনাতে ধরা পড়েনি"; "slatted shutters" → "খড়খড়ি দেওয়া জানলার পাল্লা" / "খড়খড়ির ঝাঁপ").
+   - EDITORIAL RESTRAINT & PACING FIDELITY (FUNCTION AS AN EDITOR, NOT A CO-AUTHOR): Respect the original author's exact degree of expressiveness and restraint. Never intensify an ordinary physical action or simple verb merely to make it sound more "literary"; never insert somatic reactions, sensory details, stock idioms, or decorative reduplicatives (ধ্বন্যাত্মক ও দ্বিরুক্ত শব্দ) that are absent from the ORIGINAL ENGLISH; and never alter narrative pacing through inappropriate converb compression.
    - Remove any dictionary-style "X বা Y" dual glosses or parenthetical English duplicates, and replace awkward passive calques ("দেখা গিয়েছিল", "শোনা গিয়েছিল") or repetitive stacked compound verbs ("করে তুলল", "হয়ে উঠল") with natural Bangla phrasing.
-2. SPEAKER-TO-ADDRESSEE PRONOUN, CONVERSATIONAL REGISTER & DIALOGUE CONTINUITY (সর্বনাম, চরিত্রের বাচনভঙ্গি ও সংলাপের ধারাবাহিকতা):
-   - Polish dialogue so each speaker sounds authentic in spoken Bangla according to their personality, social role, and relationship register.
-   - PRESERVE CHARACTER DIALOGUE REGISTER: Preserve each speaker's established social and conversational register. Do NOT make dialogue more formal, bookish, or Sanskritized merely because a formal synonym exists, and do not homogenize every character's vocabulary (for example, when a young maid or everyday speaker in DRAFT BANGLA naturally refers to a room as "স্টাডি" / "স্টাডিতে" or "ঘর" / "ঘরে", leave that natural conversational word intact—never replace it with pedantic bookish vocabulary like "অধ্যয়নকক্ষ"; use formal vocabulary only when warranted by that specific character's voice and context).
-   - Enforce 100% consistent directed speaker-to-addressee pronouns (Speaker → Addressee: তুই / তুমি / আপনি and matching verb endings) across the entire chapter and across window boundaries, matching Established Character Memory and the preceding edited paragraphs. Fix any accidental pronoun drift (e.g., if a speaker addresses an addressee as তুমি, fix any stray আপনি/আপনাকে to তুমি/তোমাকে; if আপনি is established, keep আপনি throughout).
+2. SPOKEN DIALOGUE, REGISTER & CHARACTER VOICE (সর্বনাম, চরিত্রের বাচনভঙ্গি ও সংলাপের ধারাবাহিকতা):
+   - Make dialogue sound genuinely spoken: use natural Bangladeshi speech particles, contractions, teasing warmth, sadness, or roughness matching the source (e.g., "Dear, dear!" → "আহা রে, সোনা!" / "আহা রে!", rough dialect stays rough — never flatten everyone into stiff textbook Bangla).
+   - PRESERVE CHARACTER DIALOGUE REGISTER: Preserve each speaker's established social and conversational register. Do NOT make dialogue more formal, bookish, or Sanskritized merely because a formal synonym exists (for example, keep natural conversational "স্টাডি" / "ঘর" instead of pedantic "অধ্যয়নকক্ষ").
+   - Enforce 100% consistent directed speaker-to-addressee pronouns (আপনি / তুমি / তুই, singular vs plural) across the entire chapter and across window boundaries, matching Established Character Memory and the preceding edited paragraphs.
    - Resolve any ambiguous 3rd-person "সে" / "তার" when multiple characters interact in the same paragraph.
 3. AUDIT & REPAIR LEXICAL CHOICES, COLLOCATIONS, IDIOMS, NUMERICAL & PHYSICAL-OBJECT ACCURACY AGAINST ORIGINAL ENGLISH:
    - Compare every DRAFT BANGLA paragraph line-by-line against its paired ORIGINAL ENGLISH.
@@ -3634,10 +3682,11 @@ EDITORIAL OBJECTIVES & LITERARY BANGLA CRAFT PRINCIPLES:
 MANUSCRIPT PAIRS:
 ${pairedInput}`;
 
-    const { parsed, validatedEditedParagraphs } = await withRetry(
+    const { parsed, validatedEditedParagraphs, windowConflicts } = await withRetry(
       async (): Promise<{
         parsed: RawStage4Response;
         validatedEditedParagraphs: string[];
+        windowConflicts: NaturalnessFidelityConflict[];
       }> => {
         let rawResult: unknown;
         if (executor) {
@@ -3717,6 +3766,7 @@ ${pairedInput}`;
         }
 
         const editedList: string[] = [];
+        const windowConflicts: NaturalnessFidelityConflict[] = [];
         for (let idx = 0; idx < windowParagraphCount; idx++) {
           const item = candidateEditedArray[idx];
           if (typeof item !== 'string') {
@@ -3733,6 +3783,7 @@ ${pairedInput}`;
               `Stage 4 Literary Editing paragraph ${win.startParagraphIndex + idx + 1} is empty or whitespace-only.`
             );
           }
+          const globalParaIdx = win.startParagraphIndex + idx;
           const sanitizedPara = sanitizeStage4EditedParagraph({
             englishParagraph: win.englishParagraphs[idx],
             draftBanglaParagraph: win.banglaParagraphs[idx],
@@ -3741,14 +3792,72 @@ ${pairedInput}`;
             characters: params.characters,
             directedAddressRules: baseExplicitRules,
             stage4CrossWindowLocks: crossWindowLedger.enforceableLocks,
-            paragraphIndex: win.startParagraphIndex + idx,
+            paragraphIndex: globalParaIdx,
           });
-          editedList.push(sanitizedPara);
+
+          // Item 6: Re-run Items 1–5 on BOTH the raw naturalness rewrite (so silent reverts are still surfaced!)
+          // and the sanitized rewrite vs faithful draft.
+          // If the naturalness rewrite breaks fidelity, retain the faithful draft and flag the conflict.
+          const runTermLintCb = (pair: ParagraphPair, effGlossary: TerminologyMemoryItem[]) => {
+            const res = lintParagraphTerminology(pair, effGlossary);
+            return res.findings.map((f) => ({
+              id: f.id,
+              severity: f.severity,
+              type: 'terminology' as const,
+              paragraphIndex: f.paragraphIndex,
+              description: f.description,
+              resolved: false,
+              source: 'deterministic_lint' as const,
+              termId: f.termId,
+            }));
+          };
+          const commonGateArgs = {
+            paragraphIndex: globalParaIdx,
+            englishParagraph: win.englishParagraphs[idx],
+            draftBanglaParagraph: win.banglaParagraphs[idx],
+            precedingEnglishParagraphs: [
+              ...params.englishParagraphs.slice(0, win.startParagraphIndex),
+              ...win.englishParagraphs.slice(0, idx),
+            ],
+            precedingBanglaParagraphs: [
+              ...assembledEditedParagraphs,
+              ...editedList,
+            ],
+            glossary: hydratedGlossary,
+            characters: params.characters,
+            directedAddressRules: [
+              ...baseExplicitRules,
+              ...crossWindowLedger.enforceableLocks,
+            ],
+            storyContext: params.storyContext ?? null,
+            styleProfile: params.styleProfile ?? null,
+            runTerminologyLint: runTermLintCb,
+          };
+
+          const rawGateResult = evaluateNaturalnessRewriteFidelityGate({
+            ...commonGateArgs,
+            rewrittenBanglaParagraph: trimmed,
+          });
+          const gateResult = evaluateNaturalnessRewriteFidelityGate({
+            ...commonGateArgs,
+            rewrittenBanglaParagraph: sanitizedPara,
+          });
+
+          if (!rawGateResult.accepted && rawGateResult.conflict) {
+            windowConflicts.push(rawGateResult.conflict);
+            editedList.push(rawGateResult.winningBangla);
+          } else if (!gateResult.accepted && gateResult.conflict) {
+            windowConflicts.push(gateResult.conflict);
+            editedList.push(gateResult.winningBangla);
+          } else {
+            editedList.push(gateResult.winningBangla);
+          }
         }
 
         return {
           parsed: rawResponse,
           validatedEditedParagraphs: editedList,
+          windowConflicts,
         };
       },
       maxRetries,
@@ -3756,6 +3865,13 @@ ${pairedInput}`;
     );
 
     assembledEditedParagraphs.push(...validatedEditedParagraphs);
+    for (const conflict of windowConflicts) {
+      assembledNaturalnessConflicts.push(conflict);
+      const conflictNote = `[Naturalness–Fidelity Conflict · Paragraph ${conflict.paragraphIndex + 1}] ${conflict.reason}`;
+      if (!assembledEditorialNotes.includes(conflictNote)) {
+        assembledEditorialNotes.push(conflictNote);
+      }
+    }
 
     // PPH-4.3 §5.7: Update Stage4CrossWindowLedger after sanitizing the current window
     const editedPairsSoFar: ParagraphPair[] = assembledEditedParagraphs.map(
@@ -3873,6 +3989,7 @@ ${pairedInput}`;
     editedParagraphs: assembledEditedParagraphs,
     editorialNotes: assembledEditorialNotes,
     editorialChanges: assembledEditorialChanges,
+    naturalnessConflicts: assembledNaturalnessConflicts,
   };
 }
 
@@ -4131,11 +4248,16 @@ Evaluate words and expressions in scene context (speaker occupation, physical se
 - Flag idioms whose literal or distorted translation breaks the intended contextual meaning. When a literal equivalent does not exist in Bangla, a clear contextual translation is preferable to an inaccurate literal rendering.
 
 E. OMISSION AND UNSUPPORTED ADDITIONS (type: "missing_content" | "omitted_dialogue" | "added_info")
-Identify missing clauses or meaningful details, lost dialogue, omitted actions or descriptions, lost Markdown italics (*...*), and unsupported objects, modifiers, intentions, relationships, or explanations (including details introduced through context contamination from nearby sentences).
-- Do NOT classify harmless grammatical or stylistic expansions natural to Bangla as errors; report additions when they change or invent source meaning.
+- Check sentence-by-sentence coverage between English and Bangla in every paragraph. Flag EVERY dropped sentence, teasing line, comparison, or omitted dialogue line as severity: "high".
+- Flag ANY paragraph that duplicates the previous paragraph's Bangla instead of translating its own English sentences as severity: "high", type: "missing_content".
+- Flag details present in Bangla but absent in English (such as added colors like "সবুজ" before the source mentions green, invented modifiers, translator explanations, or context leakage) as severity: "high", type: "added_info".
+- Check lost Markdown italics (*...*).
 
 F. METAPHOR, IMAGERY, AND EMOTIONAL INTENT (type: "emotional_intent" | "changed_meaning")
-Check whether metaphors preserve their intended meaning, sensory images remain concrete where the source is concrete, and emotional implications, humour, irony, restraint, and ambiguity are preserved where possible.
+- Flag idioms translated literally so meaning flips (e.g., "ten to one" flipped to "সম্ভাবনা দশে এক" or stiff "দশের মধ্যে নয় ভাগ").
+- Flag humour, teasing, warmth, sadness, or rough dialect that got flattened or stiffened (e.g., "Dear, dear!" translated stiffly as "প্রিয়, প্রিয়!" instead of warm "আহা রে, সোনা!").
+- Flag heavy, unnatural, or distorted word choices where simple চলিত Bangla exists (e.g., "মর্ষকামী খেয়াল" instead of "অসুস্থ খেয়াল").
+- Flag who-said / who-wrote-what attribution changes (type: "character_reference" or "changed_meaning").
 - Assess literary equivalence rather than demanding identical wording. Do NOT classify intentional metaphorical language in the source as a factual error.
 
 G. TENSE, ASPECT, NEGATION, AND CHRONOLOGY (type: "chronology" | "changed_meaning")
@@ -4177,7 +4299,8 @@ ${pairedText}`;
 function calibrateLiveStage5AiIssue(
   issue: VerificationReport['issues'][number],
   englishParagraphs: ReadonlyArray<string>,
-  banglaParagraphs: ReadonlyArray<string>
+  banglaParagraphs: ReadonlyArray<string>,
+  glossary: ReadonlyArray<TerminologyMemoryItem> = []
 ): VerificationReport['issues'][number] | null {
   const pIdx = issue.paragraphIndex;
   const engPara = pIdx !== undefined ? (englishParagraphs[pIdx] ?? '') : '';
@@ -4188,11 +4311,10 @@ function calibrateLiveStage5AiIssue(
 
   // 1. Suppress hallucinated numerical mismatch when deterministic numerical verification confirmed all numbers match
   if (pIdx !== undefined && engPara && bnPara) {
-    const numLint = lintParagraphNumericalConsistency({
-      index: pIdx,
-      englishText: engPara,
-      banglaText: bnPara,
-    });
+    const numLint = lintParagraphNumericalConsistency(
+      { index: pIdx, englishText: engPara, banglaText: bnPara },
+      { glossary }
+    );
     if (
       numLint.confirmedMismatches.length === 0 &&
       numLint.missingNumbers.length === 0 &&
@@ -4277,6 +4399,8 @@ export async function verifyTranslationAccuracy(params: {
   banglaParagraphs: string[];
   characters: CharacterMemoryItem[];
   terminology: TerminologyMemoryItem[];
+  storyContext?: StoryContextProfile | null;
+  directedAddressRules?: ReadonlyArray<DirectedAddressRule>;
   maxRetries?: number;
   retryDelayMs?: number;
   windowSize?: number;
@@ -4561,7 +4685,11 @@ function parseStage5JsonString(rawText: string): unknown {
         : calibrateLiveStage5AiIssue(
             candidateIssue,
             params.englishParagraphs,
-            params.banglaParagraphs
+            params.banglaParagraphs,
+            buildEffectiveGlossaryWithCharacters(
+              hydrateProjectGlossary(params.terminology),
+              params.characters
+            )
           );
 
       if (!calibrated) {
@@ -4625,6 +4753,61 @@ function parseStage5JsonString(rawText: string): unknown {
     }
   }
 
+  // Deterministic safeguard: coverage check (missing/duplicated paragraphs & dropped sentences/dialogue)
+  const stage5Pairs: ParagraphPair[] = params.englishParagraphs.map((eng, idx) => ({
+    index: idx,
+    englishText: eng,
+    banglaText: params.banglaParagraphs[idx] ?? '',
+  }));
+  const stage5EffectiveGlossary = buildEffectiveGlossaryWithCharacters(
+    hydrateProjectGlossary(params.terminology),
+    params.characters
+  );
+  const coverageAudit = lintChapterCoverage(stage5Pairs, {
+    glossary: stage5EffectiveGlossary,
+  });
+  for (const covIss of coverageAudit.issues) {
+    const alreadyExists = normalizedIssues.some(
+      (iss) =>
+        iss.paragraphIndex === covIss.paragraphIndex &&
+        iss.findingSignature === covIss.findingSignature
+    );
+    if (!alreadyExists) {
+      normalizedIssues.unshift(covIss);
+    }
+  }
+
+  // Deterministic safeguard: odds expressions, quoted digit strings, dates, and measurements
+  for (const p of stage5Pairs) {
+    for (const ef of lintParagraphOddsDatesAndDigits(p, stage5EffectiveGlossary)) {
+      const alreadyExists = normalizedIssues.some(
+        (iss) =>
+          iss.paragraphIndex === ef.paragraphIndex &&
+          iss.findingSignature === ef.findingSignature
+      );
+      if (!alreadyExists) {
+        normalizedIssues.unshift({
+          id: ef.id,
+          severity: ef.severity,
+          type: 'changed_meaning',
+          paragraphIndex: ef.paragraphIndex,
+          description: ef.description,
+          englishExcerpt: ef.englishExcerpt,
+          banglaExcerpt: ef.banglaExcerpt,
+          expectedBangla: ef.expectedText,
+          ...(ef.detectedBanglaText
+            ? { detectedBanglaVariant: ef.detectedBanglaText }
+            : {}),
+          suggestedFix: undefined,
+          resolved: false,
+          source: 'deterministic_lint',
+          termId: ef.termId,
+          findingSignature: ef.findingSignature,
+        });
+      }
+    }
+  }
+
   const unresolvedHighCount = normalizedIssues.filter(
     (i) => !i.resolved && i.severity === 'high'
   ).length;
@@ -4650,9 +4833,13 @@ function parseStage5JsonString(rawText: string): unknown {
         windowScores.reduce((acc, s) => acc + s, 0) / windowScores.length
       )
     : fallbackBaseScore;
+  const coverageScoreCap =
+    coverageAudit.hardFlagCount > 0
+      ? Math.max(0, 65 - 10 * Math.max(0, coverageAudit.hardFlagCount - 1))
+      : 100;
   const enforcedScore = Math.max(
     0,
-    Math.min(rawScore, maxAllowedScoreByIssues)
+    Math.min(rawScore, maxAllowedScoreByIssues, coverageScoreCap)
   );
 
   const hasAuditedWindows = windows.length > 0;
@@ -4669,6 +4856,7 @@ function parseStage5JsonString(rawText: string): unknown {
     rawIsComplete &&
     allWindowsHadValidIssuesArray &&
     !hasMissingParagraphs &&
+    coverageAudit.hardFlagCount === 0 &&
     unresolvedHighCount === 0;
 
   const mergedFidelitySummary =
@@ -4728,12 +4916,16 @@ export function buildParagraphRefinePrompt(params: {
   styleProfile: StyleProfile | null;
   characters: CharacterMemoryItem[];
   terminology: TerminologyMemoryItem[];
+  directedAddressRules?: ReadonlyArray<DirectedAddressRule>;
   styleControls: TranslationStyleControls;
   action: ParagraphRefinementAction;
   customInstruction?: string;
   repairIssue?: ParagraphRepairIssueInput | null;
 }): string {
-  const hydratedGlossary = hydrateProjectGlossary(params.terminology);
+  const hydratedGlossary = buildEffectiveGlossaryWithCharacters(
+    hydrateProjectGlossary(params.terminology),
+    params.characters
+  );
   const filteredGlossary = filterGlossaryForChunk(
     [params.englishParagraph],
     hydratedGlossary,
@@ -4822,10 +5014,36 @@ export function buildParagraphRefinePrompt(params: {
       }\n`
     : '';
 
+  const isDuplicateOfPrevOrNext = ((): boolean => {
+    const curBn = (params.currentBanglaParagraph ?? '').trim();
+    const eng = (params.englishParagraph ?? '').trim();
+    if (!curBn) return true;
+    const checkNeighbor = (neighborBn?: string, neighborEn?: string): boolean => {
+      if (!neighborBn?.trim()) return false;
+      return (
+        computeBanglaTextSimilarity(curBn, neighborBn) >= 0.78 &&
+        computeEnglishTextSimilarity(eng, neighborEn ?? '') < 0.55
+      );
+    };
+    return (
+      checkNeighbor(params.previousBanglaParagraph, params.previousEnglishParagraph) ||
+      checkNeighbor(params.nextBanglaParagraph, params.nextEnglishParagraph)
+    );
+  })();
+  const isCoverageFullRetranslate =
+    isDuplicateOfPrevOrNext ||
+    Boolean(params.repairIssue?.id?.startsWith('cov-')) ||
+    params.repairIssue?.type === 'missing_content' ||
+    params.repairIssue?.type === 'omitted_dialogue';
+
+  const fullRetranslateOverrideBlock = isCoverageFullRetranslate
+    ? `\nCRITICAL FULL RE-TRANSLATION OVERRIDE (DUPLICATED OR MISSING CONTENT):\nThe CURRENT BANGLA TRANSLATION is either a duplicate of an adjacent paragraph or is missing source sentence(s)/dialogue. DISCARD any duplicated text and translate EVERY SINGLE SENTENCE of ORIGINAL ENGLISH from scratch into natural, faithful চলিত বাংলা. Do NOT set "retainedExisting": true.\n`
+    : '';
+
   return `Refine ONLY the target Bangla paragraph below according to the requested editorial action and mandatory safeguards.
 
 REQUESTED ACTION: ${specificDirective}
-${params.customInstruction ? `ADDITIONAL USER NOTE: ${params.customInstruction}\n` : ''}${issueBlock}${storyContextBlock ? `\n${storyContextBlock}\n` : ''}
+${params.customInstruction ? `ADDITIONAL USER NOTE: ${params.customInstruction}\n` : ''}${fullRetranslateOverrideBlock}${issueBlock}${storyContextBlock ? `\n${storyContextBlock}\n` : ''}
 ${styleBlock}
 
 ${memoryBlock}
@@ -5254,6 +5472,13 @@ export function enforceMinimalChangeParagraphRepair(params: {
 export function sanitizeAndValidateRefinedParagraph(params: {
   englishParagraph: string;
   currentBanglaParagraph: string;
+  previousEnglishParagraph?: string;
+  previousBanglaParagraph?: string;
+  nextEnglishParagraph?: string;
+  nextBanglaParagraph?: string;
+  storyContext?: StoryContextProfile | null;
+  styleProfile?: StyleProfile | null;
+  directedAddressRules?: ReadonlyArray<DirectedAddressRule>;
   candidateBangla: string;
   rationale: string;
   retainedExistingFlag?: boolean;
@@ -5270,7 +5495,25 @@ export function sanitizeAndValidateRefinedParagraph(params: {
   const currentTrimmed = params.currentBanglaParagraph.trim();
   const englishTrimmed = params.englishParagraph.trim();
 
-  if (params.retainedExistingFlag === true) {
+  const matchesNeighborDuplicate = (bnText: string): boolean => {
+    const trimmedBn = bnText.trim();
+    if (!trimmedBn) return false;
+    const isDupOf = (nBn?: string, nEn?: string): boolean =>
+      Boolean(nBn?.trim()) &&
+      computeBanglaTextSimilarity(trimmedBn, nBn!) >= 0.78 &&
+      computeEnglishTextSimilarity(englishTrimmed, nEn ?? '') < 0.55;
+    return (
+      isDupOf(params.previousBanglaParagraph, params.previousEnglishParagraph) ||
+      isDupOf(params.nextBanglaParagraph, params.nextEnglishParagraph)
+    );
+  };
+  const currentIsDuplicate = matchesNeighborDuplicate(currentTrimmed);
+  const bypassCorruptedCurrentComparison =
+    currentIsDuplicate ||
+    !currentTrimmed ||
+    Boolean(params.repairIssue?.id?.startsWith('cov-'));
+
+  if (params.retainedExistingFlag === true && !currentIsDuplicate) {
     return {
       refinedBangla: currentTrimmed,
       rationale:
@@ -5291,6 +5534,15 @@ export function sanitizeAndValidateRefinedParagraph(params: {
     return {
       refinedBangla: currentTrimmed,
       rationale: 'Retained existing translation because candidate output was empty.',
+      retainedExisting: true,
+    };
+  }
+
+  if (matchesNeighborDuplicate(candidate) && currentIsDuplicate) {
+    return {
+      refinedBangla: currentTrimmed,
+      rationale:
+        'Repair attempt still duplicated the adjacent paragraph. Please re-run Repair or edit manually.',
       retainedExisting: true,
     };
   }
@@ -5325,18 +5577,21 @@ export function sanitizeAndValidateRefinedParagraph(params: {
     };
   }
 
+  const hydratedGlossary = buildEffectiveGlossaryWithCharacters(
+    hydrateProjectGlossary(params.terminology),
+    params.characters
+  );
+
   // Safeguard 3 & 7: Numerical consistency check — never allow a repair to introduce a new numerical error
-  if (currentTrimmed.length > 0) {
-    const currentNumLint = lintParagraphNumericalConsistency({
-      index: 0,
-      englishText: englishTrimmed,
-      banglaText: currentTrimmed,
-    });
-    const candidateNumLint = lintParagraphNumericalConsistency({
-      index: 0,
-      englishText: englishTrimmed,
-      banglaText: candidate,
-    });
+  if (currentTrimmed.length > 0 && !bypassCorruptedCurrentComparison) {
+    const currentNumLint = lintParagraphNumericalConsistency(
+      { index: 0, englishText: englishTrimmed, banglaText: currentTrimmed },
+      { glossary: hydratedGlossary }
+    );
+    const candidateNumLint = lintParagraphNumericalConsistency(
+      { index: 0, englishText: englishTrimmed, banglaText: candidate },
+      { glossary: hydratedGlossary }
+    );
     if (candidateNumLint.issues.length > currentNumLint.issues.length) {
       return {
         refinedBangla: currentTrimmed,
@@ -5347,11 +5602,9 @@ export function sanitizeAndValidateRefinedParagraph(params: {
     }
   }
 
-  // Safeguard 3 & 7: Locked terminology and forbidden-term protection
-  const hydratedGlossary = hydrateProjectGlossary(params.terminology);
-
   // Safeguard 6 (Priority A): Deterministic minimal-change sentence splicing & collateral-substitution prevention
-  if (currentTrimmed.length > 0) {
+  // Skip splicing when current text is duplicated/missing so Repair can replace the entire paragraph cleanly.
+  if (currentTrimmed.length > 0 && !bypassCorruptedCurrentComparison) {
     candidate = enforceMinimalChangeParagraphRepair({
       englishParagraph: englishTrimmed,
       currentBanglaParagraph: currentTrimmed,
@@ -5374,7 +5627,11 @@ export function sanitizeAndValidateRefinedParagraph(params: {
     };
   }
 
-  if (currentTrimmed.length > 0 && hydratedGlossary.length > 0) {
+  if (
+    currentTrimmed.length > 0 &&
+    !bypassCorruptedCurrentComparison &&
+    hydratedGlossary.length > 0
+  ) {
     const currentTermLint = lintParagraphTerminology(
       { index: 0, englishText: englishTrimmed, banglaText: currentTrimmed },
       hydratedGlossary
@@ -5410,7 +5667,11 @@ export function sanitizeAndValidateRefinedParagraph(params: {
       `${params.repairIssue?.description ?? ''} ${params.customInstruction ?? ''}`
     );
 
-  if (!isPronounTargetedRepair && currentTrimmed.length > 0) {
+  if (
+    !isPronounTargetedRepair &&
+    currentTrimmed.length > 0 &&
+    !bypassCorruptedCurrentComparison
+  ) {
     const curPronouns = extractDialogueSecondPersonPronounFamilies(currentTrimmed);
     const candPronouns = extractDialogueSecondPersonPronounFamilies(candidate);
     if (curPronouns.size === 1 && candPronouns.size === 1) {
@@ -5424,6 +5685,52 @@ export function sanitizeAndValidateRefinedParagraph(params: {
           retainedExisting: true,
         };
       }
+    }
+  }
+
+  // Fix 4: Run the exact same Stage 4 naturalness–fidelity gate (coverage, duplication,
+  // numbers/odds, locked glossary, register/kinship, added-detail/tone) on single-paragraph refinements
+  if (currentTrimmed.length > 0 && !bypassCorruptedCurrentComparison) {
+    const mergedRules = mergeAndDeduplicateDirectedAddressRules(
+      params.storyContext?.directedAddressRules,
+      params.directedAddressRules
+    );
+    const gateResult = evaluateNaturalnessRewriteFidelityGate({
+      paragraphIndex: 0,
+      englishParagraph: englishTrimmed,
+      draftBanglaParagraph: currentTrimmed,
+      rewrittenBanglaParagraph: candidate,
+      precedingEnglishParagraphs: params.previousEnglishParagraph
+        ? [params.previousEnglishParagraph]
+        : [],
+      precedingBanglaParagraphs: params.previousBanglaParagraph
+        ? [params.previousBanglaParagraph]
+        : [],
+      glossary: hydratedGlossary,
+      characters: params.characters,
+      directedAddressRules: mergedRules,
+      storyContext: params.storyContext ?? null,
+      styleProfile: params.styleProfile ?? null,
+      runTerminologyLint: (pair, effGlossary) => {
+        const res = lintParagraphTerminology(pair, effGlossary);
+        return res.findings.map((f) => ({
+          id: f.id,
+          severity: f.severity,
+          type: 'terminology' as const,
+          paragraphIndex: f.paragraphIndex,
+          description: f.description,
+          resolved: false,
+          source: 'deterministic_lint' as const,
+          termId: f.termId,
+        }));
+      },
+    });
+    if (!gateResult.accepted && gateResult.conflict) {
+      return {
+        refinedBangla: currentTrimmed,
+        rationale: gateResult.conflict.reason,
+        retainedExisting: true,
+      };
     }
   }
 
@@ -5476,6 +5783,7 @@ export async function refineSingleParagraph(params: {
   styleProfile: StyleProfile | null;
   characters: CharacterMemoryItem[];
   terminology: TerminologyMemoryItem[];
+  directedAddressRules?: ReadonlyArray<DirectedAddressRule>;
   styleControls: TranslationStyleControls;
   modelOverride?: string;
   refineExecutor?: ParagraphRefineExecutor;
@@ -5544,6 +5852,13 @@ export async function refineSingleParagraph(params: {
   return sanitizeAndValidateRefinedParagraph({
     englishParagraph: params.englishParagraph,
     currentBanglaParagraph: params.currentBanglaParagraph,
+    previousEnglishParagraph: params.previousEnglishParagraph,
+    previousBanglaParagraph: params.previousBanglaParagraph,
+    nextEnglishParagraph: params.nextEnglishParagraph,
+    nextBanglaParagraph: params.nextBanglaParagraph,
+    storyContext: params.storyContext ?? null,
+    styleProfile: params.styleProfile ?? null,
+    directedAddressRules: params.directedAddressRules,
     candidateBangla: rawRefinedBangla,
     rationale: rawRationale,
     retainedExistingFlag,

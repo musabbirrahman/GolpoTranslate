@@ -32,11 +32,23 @@ export interface DirectedAddressRule {
   addressee: string;
   defaultRegister: BanglaSecondPersonRegister;
   imperativeVerbTier: 'apni' | 'tumi' | 'tui';
+  grammaticalNumber?: 'singular' | 'plural';
+  lockedByUser?: boolean;
   lockedKinshipOrVocative?: string;
   forbiddenVocativeSubstitutions?: string[];
   allowedShiftCondition?: string;
   authorityLevel?: DirectedRegisterAuthorityLevel;
   provenance?: number[];
+}
+
+export interface NaturalnessFidelityConflict {
+  paragraphIndex: number;
+  reason: string;
+  categories: string[];
+  englishExcerpt: string;
+  draftBangla: string;
+  rejectedRewriteBangla: string;
+  resolution: 'fidelity_draft_retained';
 }
 
 export interface StoryContextProfile {
@@ -274,6 +286,7 @@ export interface Chapter {
   stageCompleted: StageCompletionState;
   editorialNotes: string[];
   editorialChanges: EditorialChange[];
+  naturalnessConflicts?: NaturalnessFidelityConflict[];
   verificationReport: VerificationReport | null;
   stage1Coverage?: Stage1CoverageMetadata;
   chunkCount: number;

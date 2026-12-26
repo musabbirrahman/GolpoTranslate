@@ -26,6 +26,7 @@ import type {
   Chapter,
   EditorialChange,
   HistoryActionType,
+  NaturalnessFidelityConflict,
   ParagraphPair,
   ParagraphRefinementAction,
   StoryContextProfile,
@@ -312,6 +313,9 @@ export function applyTerminologyUpdateToProject(
             previousParagraphs: ch.paragraphs,
             latestParagraphs: ch.paragraphs,
             latestGlossary: nextGlossary,
+            characters: latestProj.characterMemory,
+            storyContext: latestProj.storyContext,
+            directedAddressRules: latestProj.directedAddressRules,
           });
 
           const nextReport: VerificationReport | null = reconciledReport
@@ -747,6 +751,9 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
               previousParagraphs,
               latestParagraphs: nextParagraphs,
               latestGlossary: latestProj.terminologyMemory,
+              characters: latestProj.characterMemory,
+              storyContext: latestProj.storyContext,
+              directedAddressRules: latestProj.directedAddressRules,
             })
           : null;
 
@@ -1723,6 +1730,7 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
             storyContext: chunkStartProj.storyContext,
             characters: chunkStartProj.characterMemory,
             terminology: chunkGlossarySnapshot,
+            directedAddressRules: chunkStartProj.directedAddressRules || [],
             styleControls: chunkStartProj.styleControls,
           }),
         });
@@ -2330,6 +2338,7 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
           storyContext: preRequestProj.storyContext || null,
           characters: snapshotCharacters,
           terminology: snapshotGlossary,
+          directedAddressRules: preRequestProj.directedAddressRules || [],
           styleControls: snapshotStyleControls,
         }),
       });
@@ -2338,6 +2347,7 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
         editedParagraphs?: string[];
         editorialNotes?: string[];
         editorialChanges?: EditorialChange[];
+        naturalnessConflicts?: NaturalnessFidelityConflict[];
       }>(res, '/api/translate', 'Stage 4 Literary Editing failed');
 
       if (!Array.isArray(data.editedParagraphs)) {
@@ -2440,6 +2450,9 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
           currentStage: 4,
           editorialNotes: reconciledStage4.editorialNotes,
           editorialChanges: reconciledStage4.editorialChanges,
+          naturalnessConflicts: Array.isArray(data.naturalnessConflicts)
+            ? data.naturalnessConflicts
+            : [],
           verificationReport: reconciledStage4.verificationReport,
           status: effectiveChapterStatus,
           stageCompleted: {
@@ -2585,6 +2598,8 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
           banglaParagraphs: bnParagraphs,
           characters: snapshotCharacters,
           terminology: snapshotGlossary,
+          storyContext: preRequestProj.storyContext || null,
+          directedAddressRules: preRequestProj.directedAddressRules || [],
         }),
       });
 
@@ -2628,6 +2643,9 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
         latestParagraphs: latestChapter.paragraphs,
         aiReport: data.report,
         latestGlossary: latestProj.terminologyMemory,
+        characters: latestProj.characterMemory,
+        storyContext: latestProj.storyContext,
+        directedAddressRules: latestProj.directedAddressRules,
         previousVerificationReport: latestChapter.verificationReport,
       });
 
@@ -3031,6 +3049,7 @@ export function createWorkspaceStageExecutors(ctx: WorkspaceExecutionContext) {
           styleProfile: preRequestProj.styleProfile,
           characters: preRequestProj.characterMemory,
           terminology: preRequestProj.terminologyMemory,
+          directedAddressRules: preRequestProj.directedAddressRules || [],
           styleControls: preRequestProj.styleControls,
         }),
       });
@@ -4994,6 +5013,7 @@ export default function WorkspaceView({
           storyContext={project.storyContext}
           characters={project.characterMemory}
           terminology={project.terminologyMemory}
+          directedAddressRules={project.directedAddressRules}
           isRunningStage1={runningStage === 1}
           onRunStage1={async () => {
             const pinnedChId = activeChapter.id;
@@ -5049,10 +5069,26 @@ export default function WorkspaceView({
           }}
           onUpdateCharacters={(chars) => {
             if (!projectRef.current || projectRef.current.id !== project.id) return;
+            const now = new Date().toISOString();
+            const updatedChapters = projectRef.current.chapters.map((ch) => {
+              if (!ch.verificationReport) return ch;
+              const refreshed = reconcileVerificationReportAfterLocalEdit({
+                previousReport: ch.verificationReport,
+                previousParagraphs: ch.paragraphs,
+                latestParagraphs: ch.paragraphs,
+                latestGlossary: projectRef.current.terminologyMemory,
+                characters: chars,
+                storyContext: projectRef.current.storyContext,
+                directedAddressRules: projectRef.current.directedAddressRules,
+                checkedAt: now,
+              });
+              return { ...ch, verificationReport: refreshed, updatedAt: now };
+            });
             const nextProj: TranslationProject = {
               ...projectRef.current,
               characterMemory: chars,
-              updatedAt: new Date().toISOString(),
+              chapters: updatedChapters,
+              updatedAt: now,
             };
             projectRef.current = nextProj;
             onUpdateProject(nextProj);
@@ -5066,6 +5102,39 @@ export default function WorkspaceView({
             projectRef.current = nextProj;
             onUpdateProject(nextProj);
           }}
+          onUpdateDirectedAddressRules={(rules) => {
+            if (!projectRef.current || projectRef.current.id !== project.id) return;
+            const now = new Date().toISOString();
+            const nextStoryContext = projectRef.current.storyContext
+              ? {
+                  ...projectRef.current.storyContext,
+                  directedAddressRules: rules,
+                }
+              : null;
+            const updatedChapters = projectRef.current.chapters.map((ch) => {
+              if (!ch.verificationReport) return ch;
+              const refreshed = reconcileVerificationReportAfterLocalEdit({
+                previousReport: ch.verificationReport,
+                previousParagraphs: ch.paragraphs,
+                latestParagraphs: ch.paragraphs,
+                latestGlossary: projectRef.current.terminologyMemory,
+                characters: projectRef.current.characterMemory,
+                storyContext: nextStoryContext,
+                directedAddressRules: rules,
+                checkedAt: now,
+              });
+              return { ...ch, verificationReport: refreshed, updatedAt: now };
+            });
+            const nextProj: TranslationProject = {
+              ...projectRef.current,
+              directedAddressRules: rules,
+              storyContext: nextStoryContext,
+              chapters: updatedChapters,
+              updatedAt: now,
+            };
+            projectRef.current = nextProj;
+            onUpdateProject(nextProj);
+          }}
         />
       )}
 
@@ -5074,6 +5143,7 @@ export default function WorkspaceView({
         <VerificationAndEditorialPanel
           editorialNotes={activeChapter.editorialNotes}
           editorialChanges={activeChapter.editorialChanges}
+          naturalnessConflicts={activeChapter.naturalnessConflicts}
           verificationReport={activeChapter.verificationReport}
           isVerificationComplete={activeChapter.stageCompleted.verification}
           isAnyStageRunning={isAnyOperationRunning}
